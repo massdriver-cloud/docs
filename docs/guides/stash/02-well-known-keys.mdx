@@ -37,7 +37,7 @@ These are the widget keys:
 
 The server rejects a write to an `md/` key when:
 
-- The key is not a key on this page. This includes a key without a version, such as `md/health`. The error names the key to use, such as `md/v1/health`.
+- No widget in the catalog reads the key. This includes a key without a version, such as `md/health`. The error names the key to use, such as `md/v1/health`.
 - The key is set on the wrong kind of entity.
 - A segment of the key is not one of its allowed values.
 - The format is not the one in the table.
