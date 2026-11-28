@@ -34,9 +34,25 @@ mass dashboard --stash 1s
 
 Each read covers every stash in view, so a shorter interval costs more requests. `--stash 0` reads the stash only with each refresh.
 
-### On the map
+### On the map and the ticker
 
-Each key that is set or deleted goes on the ticker in yellow, such as `stash set Billing / Development · md/v1/health = degraded`. Its environment ripples and raises 📌 for a key that is set or 🗑 for one that is deleted, or the key itself with `--flashes words`. A key that changes again replaces its own line on the ticker, so a script that writes every second does not fill the ticker.
+Only keys that a widget draws are news: the [well-known keys](#widgets-from-well-known-keys), and any key a widget you pinned reads. When one is set or deleted, its environment ripples, a flash rises over it, and a line lands on the ticker. Every other key, such as a script's own bookkeeping, stays quiet. It is still read, and a note or pinned widget that uses it still shows it.
+
+The ticker draws the new value the way its widget looks, without the key:
+
+| Key | Flash | On the ticker |
+|---|---|---|
+| `md/v1/health` | 🩺 | A dot in the health's color and the health, such as `● degraded` |
+| `md/v1/usage` | 📊 | A small bar and the usage, colored like the side panel's bar |
+| `md/v1/traffic` | 📈 | The rate, errors, and p95 latency, such as `1.2k/s · ✕12 · 340ms` |
+| `md/v1/banner` | 📣 | `⚑` and the message, colored by level |
+| `md/v1/links` | 🔗 | `🔗` and the names of the links, such as `🔗 Grafana, Runbook` |
+
+A key a widget you pinned reads rises and draws as that widget. A deleted key rises as 🗑 and shows the key's name, dimmed. A value no widget can draw shows as text, and a JSON value shows as its fields, such as `version: 1.2 · ok: true`.
+
+A full line reads like `2s 🩺 Billing / Development · ● degraded`. With `--flashes words`, the event's name, `stash set`, leads the line instead of the emoji. A key that changes again replaces its own line on the ticker, so a script that writes every second does not fill the ticker.
+
+The audit log also records stash changes. The ticker leaves those out, because the stash feed already shows them.
 
 When a read fails for one project, that project keeps the entries from the last read that worked. Nothing is reported as deleted.
 

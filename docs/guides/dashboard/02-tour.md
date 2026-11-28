@@ -15,7 +15,23 @@ This tour uses your own organization. Some steps write to the stash, approve or 
 
 Use a terminal at least 120 columns wide, so the side panel shows next to the map.
 
-## 1. Open the map
+## 1. New to the map? Start here
+
+```bash
+mass dashboard --tutorial
+```
+
+The tutorial walks through what everything on the map means, one thing at a time, on a made-up organization that shows every state at once: rings, instances, alarms, deployments, the selection, sparks, forks, the blast radius, upgrades, banners, notes and links, 🔭, no access, flashes, the ticker, the side panel, and the keys. It needs no profile and reads nothing from Massdriver.
+
+| Key | What it does |
+|---|---|
+| `→`, `space`, `enter` | Next step |
+| `←` | Previous step |
+| `q`, `esc` | Quit |
+
+Past the last step, the made-up organization is yours to explore with every key in this tour. `--palette`, `--render`, and `--flashes` work with `--tutorial`. `--theme`, `--watch`, `--read-only`, `--env`, `--depth`, and `--playback` do not.
+
+## 2. Open the map
 
 ```bash
 mass dashboard --env billing-dev
@@ -33,7 +49,7 @@ Environments one hop past the edge show dimmed, with a 🔭 under the name. Envi
 
 The key line at the bottom shows only the keys that do something where you are. Press `?` to see every key, and what each mark and color means, in the side panel. Press `?` or `esc` to close it.
 
-## 2. Move around
+## 3. Move around
 
 Press the arrow keys, or `h`, `j`, `k`, and `l`. The selection jumps to the nearest environment in that direction. `tab` and `shift+tab` step through every environment, top to bottom.
 
@@ -41,7 +57,7 @@ The side panel follows the selection. It lists the environment's instances with 
 
 Rest on an environment for a moment. It becomes the new focus. The map reads what is around it, every node glides to its new place, and environments that were past the edge come into frame from the new focus. Select a 🔭 environment to bring it in. Press `enter` to move the focus at once.
 
-## 3. Find an environment
+## 4. Find an environment
 
 Press `/` and type part of a name, an id, a project, or an instance id. The selection jumps to the first match in view, and the other environments dim.
 
@@ -49,7 +65,7 @@ Press `enter`. When nothing in view matches, Massdriver Constellation searches e
 
 Press `esc` to clear the search.
 
-## 4. Follow the resources
+## 5. Follow the resources
 
 Each link is drawn from the environment that produces a resource to the environment that uses it. Sparks run along each link in that direction. A link with more resources carries more sparks.
 
@@ -66,7 +82,7 @@ Turn on more detail:
 
 Each of these keys flips its toggle and shows where all five stand on the bottom line for a few seconds, such as `blast ●  ·  apps ○  ·  cost ○  ·  projects ○  ·  producers on top ○`.
 
-## 5. Change how it looks
+## 6. Change how it looks
 
 Press `v` to switch themes:
 
@@ -90,7 +106,7 @@ mass dashboard --render blocks
 
 Press `v` until you are back on `constellation` for the rest of the tour.
 
-## 6. Write to the stash and watch it land
+## 7. Write to the stash and watch it land
 
 Massdriver Constellation streams the stash, so each key shows the moment it is set. Streaming needs a personal access token. With a service account, the stash is read every 3 seconds instead. See [The stash feed](/guides/dashboard/stash-and-annotations#the-stash-feed).
 
@@ -100,7 +116,15 @@ Open a second terminal and set a few [well-known keys](/guides/stash/well-known-
 mass stash set billing-dev-app.md/v1/health degraded
 ```
 
-A yellow line lands on the ticker, `billing-dev` ripples, and a 📌 rises out of it. Start with `--flashes words` to see the key itself rise instead. In the side panel, the instance's dot turns amber.
+`billing-dev` ripples and a 🩺 rises out of it. The ticker draws the change the way the widget looks, without the key: `🩺 Billing / Development · ● degraded`, with the dot in amber. In the side panel, the instance's dot turns amber too. Start with `--flashes words` to see the event's name in both places instead of the emoji.
+
+Only keys that a widget draws reach the ticker or rise over the map. Set a key of your own:
+
+```bash
+mass stash set billing-dev-app.build-number 1234
+```
+
+Nothing happens on the map or the ticker, because no widget draws `build-number`. Pin a widget to it in the web app, and its changes show like a well-known key's.
 
 Give the instance some traffic:
 
@@ -108,7 +132,7 @@ Give the instance some traffic:
 mass stash set billing-dev-app.md/v1/traffic '{"rps": 1200, "errors_5m": 12, "p95_ms": 340}' --format json
 ```
 
-The links that leave `billing-dev` pick up a label like `1.2k/s 340ms ✕12`. The sparks speed up, and some turn red, because 10 or more errors is many. With 1 to 9 errors they turn amber.
+The links that leave `billing-dev` pick up a label like `1.2k/s 340ms ✕12`. The sparks speed up, and some turn red, because 10 or more errors is many. With 1 to 9 errors they turn amber. A 📈 rises, and the ticker shows `1.2k/s · ✕12 · 340ms`.
 
 Put up a banner and some links:
 
@@ -117,7 +141,7 @@ mass stash set billing-dev.md/v1/banner '{"message": "Ledger failover test tonig
 mass stash set billing-dev.md/v1/links '{"links": [{"label": "Grafana", "url": "https://grafana.example.com"}]}' --format json
 ```
 
-The banner runs across the top of the map in amber, and a ⚑ appears next to `billing-dev`. `↗ Grafana` appears under the environment's name in the side panel. In terminals that support links, such as iTerm2, Ghostty, WezTerm, and kitty, you can click it.
+The banner runs across the top of the map in amber, and a ⚑ appears next to `billing-dev`. `↗ Grafana` appears under the environment's name in the side panel. In terminals that support links, such as iTerm2, Ghostty, WezTerm, and kitty, you can click it. On the ticker, the banner arrives as 📣 with `⚑ Ledger failover test tonight`, and the links as 🔗 with `🔗 Grafana`.
 
 Show a usage bar:
 
@@ -125,7 +149,7 @@ Show a usage bar:
 mass stash set billing-dev-app.md/v1/usage '{"value": 86, "max": 100, "label": "connections"}' --format json
 ```
 
-The bar is amber from 80% and red from 95%.
+The bar is amber from 80% and red from 95%. A 📊 rises, and the ticker draws a small bar of its own.
 
 Set the health back when you are done:
 
@@ -135,7 +159,7 @@ mass stash set billing-dev-app.md/v1/health healthy
 
 See [Stash and annotations](/guides/dashboard/stash-and-annotations) for every widget, and for the notes and widgets you pin yourself.
 
-## 7. Follow a deployment's logs
+## 8. Follow a deployment's logs
 
 Select `billing-dev` and press `f`. The side panel widens to just over half the screen and follows the logs of the deployment running in the environment, or else its most recent one. On a terminal narrower than 90 columns, the logs take the whole screen.
 
@@ -150,14 +174,14 @@ Scroll back through the logs:
 | `pgup`, `ctrl+u` | Back a page |
 | `pgdown`, `ctrl+d` | Forward a page |
 | `shift+↑`, `shift+↓` | Back or forward a line |
-| `home` | Go to the first line |
+| `home` | Show the logs from the first line |
 | `end`, `G` | Go to the newest line and follow it again |
 
 While you are scrolled back, the heading shows `↑ N lines back · end follows`, and new lines keep arriving without moving what you are reading.
 
-Press `f` or `esc` to close the logs. Moving the selection or switching tabs closes them too.
+Press `f` or `esc` to close the logs. With the logs open, `esc` closes only the logs and leaves the rest of the view as it is. Moving the selection or switching tabs closes them too.
 
-## 8. Approve and deploy from the map
+## 9. Approve and deploy from the map
 
 An instance in the side panel shows `⏸ awaiting approval` when it has a proposed deployment.
 
@@ -174,7 +198,7 @@ To leave these keys off, for example on a shared screen, start with `--read-only
 mass dashboard --read-only
 ```
 
-## 9. Decide deployments on the Deployments tab
+## 10. Decide deployments on the Deployments tab
 
 Press `5`. The tab lists the deployments of the instances in view, in three sections:
 
@@ -202,19 +226,19 @@ The other keys on this tab:
 | `o` | Open the deployment's instance in the Massdriver web app |
 | `f` | Follow its logs across the whole screen. `f` or `esc` closes them. |
 
-## 10. Check your runtimes
+## 11. Check your runtimes
 
 Press `2`. Each runtime has a bar that shows how its instances split across runtime versions: green on the latest version, yellow a patch behind, orange a minor behind, and red a major behind.
 
 Use `↑` and `↓` to pick a runtime. Press `p`, `m`, or `M` to see what a patch, minor, or major release would leave behind. Press `0` to go back.
 
-## 11. Find what is firing and what can upgrade
+## 12. Find what is firing and what can upgrade
 
 Press `3` for every firing alarm in view, with how long it has fired and how much depends on its instance. Press `4` for every instance that can move to a newer bundle version.
 
 On either tab, press `enter` to show the selected row on the map with its blast radius, or `o` to open its instance in the Massdriver web app.
 
-## 12. Replay the last hour
+## 13. Replay the last hour
 
 Press `1` to go back to the map, then press `t`. Pick how far back to go with `←` and `→`, from 5 minutes to 24 hours, and press `enter`.
 
@@ -222,7 +246,7 @@ The audit log plays back onto the map in order. Each event ripples its environme
 
 A replay of any window finishes in under a minute at its starting speed.
 
-## 13. Leave it on a screen
+## 14. Leave it on a screen
 
 ```bash
 mass dashboard --watch
@@ -239,18 +263,32 @@ Press `esc` to put the banner away. When the alarm clears, the banner turns gree
 
 Alarms that were already firing when Massdriver Constellation started do not count as new.
 
-## 14. Write up an incident and play it back
+## 15. Write up an incident and play it back
 
-Press `w` on the map or on the Alarms tab. It writes up the incident behind the selected alarm or environment, or else the most recent incident. Two files land in the current directory, named for the alarmed instance, the alarm, and the minute the incident started, in UTC:
+Press `w` on the map or on the Alarms tab. The write-up of the incident behind the selected alarm or environment, or else the most recent incident, opens between the header and the key line, rendered from markdown. Nothing is written to disk until you save.
+
+The write-up has when the incident started and resolved and how long it lasted, the alarm and its message, its blast radius, a timeline of the deployments, alarms, and stash changes in that blast radius from shortly before it fired until it cleared, and sections for the root cause and follow-ups. It ends with the command that plays it back.
+
+Read it:
+
+| Key | What it does |
+|---|---|
+| `↑` `↓`, `j` `k`, `pgup`, `pgdown` | Scroll |
+| `g`, `home` | Go to the top |
+| `G`, `end` | Go to the bottom |
+
+Press `e` to edit the markdown, for example to fill in the root cause and follow-ups. Press `esc` to go back to reading the rendered text. The heading shows `● unsaved` while you have changes that are not saved.
+
+Press `ctrl+s`, while reading or editing, to save two files to the current directory, named for the alarmed instance, the alarm, and the minute the incident started, in UTC:
 
 ```text
 incident-billing-dev-app-cpu-high-20261126-1402.md
 incident-billing-dev-app-cpu-high-20261126-1402.json
 ```
 
-The markdown file has when the incident started and resolved and how long it lasted, the alarm and its message, its blast radius, a timeline of the deployments, alarms, and stash changes in that blast radius from shortly before it fired until it cleared, and sections for the root cause and follow-ups. It ends with the command that plays it back.
+The markdown file is the write-up. The JSON file is a recording: the environments in view when the alarm fired, their stash, and that timeline. Saving again replaces both files. Both are readable only by you, because stash values and alarm messages can be sensitive.
 
-The JSON file is a recording: the environments in view when the alarm fired, their stash, and that timeline. Both files are readable only by you, because stash values and alarm messages can be sensitive.
+Press `q` or `esc` to close the write-up. With unsaved changes, it asks `discard changes? y/n` first: `y` discards them, and any other key keeps them. Open the same incident again with `w` before you quit, and it shows the text you last saved.
 
 Play a recording back, offline:
 
@@ -260,13 +298,13 @@ mass dashboard --playback incident-billing-dev-app-cpu-high-20261126-1402.json
 
 Massdriver Constellation opens on the recording and replays it on the map. `space` pauses, and `[` and `]` change the speed. Nothing is read from or sent to Massdriver, so approving, rejecting, deploying, and opening the web app are off.
 
-## 15. Export the map
+## 16. Export the map
 
 Press `e` on the map. The map as it stands is saved as an SVG in the current directory, named for the organization and the minute, such as `constellation-acme-20261126-0905.svg`.
 
-The SVG keeps the theme, the palette, and the selection, and draws in vectors, so it stays sharp on a slide or in an incident write-up. The constellation theme also draws the blast radius, alarm pulses, and traffic. Metro and radar draw the blast radius in their links.
+The SVG keeps the theme, the palette, and the selection, and draws in vectors, so it stays sharp on a slide or in an incident write-up. The constellation theme also draws the blast radius, alarm pulses, and traffic. Metro and radar draw the blast radius in their links, and plain exports its list.
 
-## 16. Use it in a script
+## 17. Use it in a script
 
 When the output is not a terminal, `mass dashboard` prints the environments, firing alarms, and runtimes in view as tables:
 

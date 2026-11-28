@@ -55,19 +55,27 @@ Where something happens, the environment ripples and a flash rises over it. By d
 | 👍 | A deployment was approved |
 | 👎 | A deployment was rejected |
 | 🚨 | An alarm fired |
-| 📌 | A stash key was set |
-| 🗑 | A stash key was deleted |
+| 🩺 | An instance's health changed (`md/v1/health`) |
+| 📊 | An instance's usage changed (`md/v1/usage`) |
+| 📈 | An instance's traffic changed (`md/v1/traffic`) |
+| 📣 | An environment's banner changed (`md/v1/banner`) |
+| 🔗 | An environment's links changed (`md/v1/links`) |
+| 🗑 | A stash key that a widget draws was deleted |
 | 🛠 | An instance changed |
 | 🌍 | An environment or project changed |
 | ✨ | Anything else |
 
-`--flashes` chooses what rises:
+A stash change rises as what its key measures. A widget you pin to any other key rises as the widget it draws, so a pinned health widget rises as 🩺. Only keys a widget draws, well-known or pinned, rise or reach the ticker. A script's other keys stay quiet. See [The stash feed](/guides/dashboard/stash-and-annotations#the-stash-feed).
+
+The ticker leads each event with the same emoji.
+
+`--flashes` chooses what rises, and what leads each line on the ticker:
 
 | Value | Flash |
 |---|---|
 | `emoji` | The emoji for the event. The default. |
-| `words` | The event, or the stash key that changed |
-| `off` | Nothing. The ripple still shows. |
+| `words` | The event's name, such as `deployment completed` |
+| `off` | Nothing rises, and the ripple still shows. The ticker keeps its emoji. |
 
 ```bash
 mass dashboard --flashes words

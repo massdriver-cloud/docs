@@ -17,6 +17,14 @@ Massdriver Constellation runs in your terminal with `mass dashboard`. The comman
 
 ## Quick start
 
+To learn what everything on the map means first, take the tutorial. It runs on a made-up organization, needs no profile, and reads nothing from Massdriver:
+
+```bash
+mass dashboard --tutorial
+```
+
+Then open your own organization:
+
 ```bash
 mass dashboard
 ```

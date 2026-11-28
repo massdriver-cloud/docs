@@ -33,9 +33,12 @@ mass dashboard [flags]
 | `--render` | `braille` | How the map's dots are drawn: `braille` dots, or solid `blocks` for terminals that draw block characters themselves, such as Ghostty |
 | `--read-only` | Off | Turn off approving, rejecting, and deploying |
 | `--playback` | None | Replay an incident recording written with `w`, offline. Takes the path to the `.json` file. |
+| `--tutorial` | Off | Walk through what the map shows, offline, on a made-up organization. Needs no profile. |
 | `--profile` | The active profile | The configuration profile to sign in with |
 
 With `--playback`, only `--theme`, `--palette`, and `--render` apply. A playback reads nothing from Massdriver and is always read-only.
+
+With `--tutorial`, `--palette`, `--render`, and `--flashes` apply. `--theme`, `--watch`, `--read-only`, `--env`, `--depth`, and `--playback` cannot be combined with it, and the command stops with an error if you pass one.
 
 ## Keys
 
@@ -49,10 +52,10 @@ The key line at the bottom shows only the keys that do something where you are. 
 | `←` `↑` `↓` `→`, or `h` `j` `k` `l` | Move the selection |
 | `tab`, `shift+tab` | Step through the list |
 | `o` | Open the selection in the Massdriver web app: the environment on the map, the runtime on Runtimes, and the instance on Alarms, Upgrades, and Deployments |
-| `w` | Write up an incident: the one behind the selected alarm or environment, or else the most recent |
+| `w` | Open the write-up of an incident: the one behind the selected alarm or environment, or else the most recent |
 | `r` | Read the organization again now |
 | `?` | Show or hide the help for the tab, with every key |
-| `esc` | Clear the search, close the help, close the logs, unpick the picked instance, or put away an incident banner |
+| `esc` | Clear the search, close the help, unpick the picked instance, or put away an incident banner. With logs open, it closes only the logs. |
 | `q`, `ctrl+c` | Quit |
 
 ### Constellation
@@ -80,11 +83,44 @@ While you follow a deployment's logs with `f`, on the map or the Deployments tab
 | `pgup`, `ctrl+u` | Back a page |
 | `pgdown`, `ctrl+d` | Forward a page |
 | `shift+↑`, `shift+↓` | Back or forward a line |
-| `home` | Go to the first line |
+| `home` | Show the logs from the first line |
 | `end`, `G` | Go to the newest line and follow it again |
-| `f`, `esc` | Close the logs |
+| `f`, `esc` | Close the logs, and nothing else |
 
 While you are scrolled back, the heading shows `↑ N lines back · end follows`.
+
+### Write-up
+
+Opened by `w`. While reading:
+
+| Key | What it does |
+|---|---|
+| `↑` `↓`, `j` `k`, `pgup`, `pgdown` | Scroll |
+| `g`, `home` | Go to the top |
+| `G`, `end` | Go to the bottom |
+| `e` | Edit the markdown |
+| `ctrl+s` | Save the `.md` and `.json` files, replacing any saved before |
+| `q`, `esc` | Close. With unsaved changes, asks first. |
+
+While editing:
+
+| Key | What it does |
+|---|---|
+| Any text | Edit the markdown |
+| `ctrl+s` | Save |
+| `esc` | Go back to reading the rendered write-up |
+
+When closing with unsaved changes, the heading asks `discard changes? y/n`. `y` discards them, and any other key keeps them. `● unsaved` shows in the heading while changes are not saved. Opening the same incident again before you quit shows the text last saved.
+
+### Tutorial
+
+With `--tutorial`:
+
+| Key | What it does |
+|---|---|
+| `→`, `space`, `enter` | Next step. After the last step, explore the made-up organization with every other key. |
+| `←` | Previous step |
+| `q`, `esc` | Quit |
 
 ### Search
 
@@ -126,7 +162,7 @@ A replay reads up to the newest 1,000 events in its window. When the window hold
 | `↑` `↓` | Choose a row |
 | `enter` | Show it on the map, with its blast radius |
 | `o` | Open its instance in the web app |
-| `w` | Write up the selected alarm's incident (Alarms only) |
+| `w` | Open the write-up of the selected alarm's incident (Alarms only) |
 
 ### Deployments
 
@@ -178,11 +214,11 @@ Opened by `c` on the Deployments tab or in the confirmation box.
 
 | Key | File | Name |
 |---|---|---|
-| `w` | Incident write-up, in markdown | `incident-<instance>-<alarm>-<YYYYMMDD-HHMM>.md` |
-| `w` | Incident recording, for `--playback` | `incident-<instance>-<alarm>-<YYYYMMDD-HHMM>.json` |
-| `e` | The map, as an SVG | `constellation-<organization>-<YYYYMMDD-HHMM>.svg` |
+| `ctrl+s` in a write-up | Incident write-up, in markdown | `incident-<instance>-<alarm>-<YYYYMMDD-HHMM>.md` |
+| `ctrl+s` in a write-up | Incident recording, for `--playback` | `incident-<instance>-<alarm>-<YYYYMMDD-HHMM>.json` |
+| `e` on the map | The map, as an SVG | `constellation-<organization>-<YYYYMMDD-HHMM>.svg` |
 
-Every file goes in the current directory. Incident files are named for the minute the incident started, in UTC, and only you can read them. The SVG is named for the minute you saved it.
+Every file goes in the current directory. Incident files are named for the minute the incident started, in UTC, only you can read them, and saving again replaces them. The SVG is named for the minute you saved it.
 
 ## Output to a file or a pipe
 
@@ -201,6 +237,7 @@ Massdriver Constellation reads one neighborhood at a time, so the size of your o
 | An environment shows a 🔭 | It is past `--depth`. Select it, or raise `--depth`. |
 | An environment shows as **no access** | You cannot view its project. |
 | A link says `stale` | Its traffic has not been reported for 10 minutes. |
+| A stash key changes but nothing shows on the ticker or the map | No widget draws that key. Only well-known `md/v1/` keys and keys a widget you pinned reads are shown. |
 | No widgets show | Nothing in view has a well-known `md/` key. See [Well-known keys](/guides/stash/well-known-keys). |
 | `y`, `x`, or `d` says it is read-only | It was started with `--read-only` or `--playback`. Start it again without them. |
 | `y` says to pick an instance first | Press `n` to pick an instance in the side panel. |
