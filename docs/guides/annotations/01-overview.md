@@ -20,7 +20,6 @@ Annotations show [stash](/guides/stash) values in the Massdriver UI: on the envi
 | A built-in picture for everyone, such as a status dot, a usage bar, traffic, a banner, or header links | An automatic widget: write a well-known [`md/v1/` key](/guides/stash/well-known-keys) | Everyone with `stash:view` on the stash | None. The widget shows when the key has a valid value. |
 | A built-in picture that reads your own keys | A [widget that you add](/guides/annotations/widgets#inputs-of-a-widget-that-you-add): choose a stash entry for each input | Only you | Right-click the canvas and choose **Add widget** |
 | Your own text with stash values in it | A [note](/guides/annotations/notes): Liquid text that renders as markdown | Only you | Right-click the canvas and choose **Pin note** |
-| A score and a level for each instance, and rollups for environments and projects | [Scorecards](/guides/stash/scorecards): the `scorecards` automation writes `md/v1/scorecard/<name>` keys | Everyone with `stash:view` on the stash | Run the automation with a YAML config of checks |
 | A list of values on the Metadata panels | A labeled stash entry: write the entry with `--label` | Everyone with `stash:view` on the stash | None. See [Metadata](/guides/annotations/metadata). |
 
 Notes and widgets that you add are yours. Other members of your organization do not see them, and you do not see theirs. Service accounts cannot add them. You need `project:view` on the project to add one. You can have up to 200 in each project.

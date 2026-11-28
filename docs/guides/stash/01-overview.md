@@ -21,7 +21,7 @@ Each project, environment, component, instance, and deployment has its own stash
 |---|---|---|
 | A provisioner during a deployment | The deployment's token. Massdriver sets it in every step. Use [`mass alpha stash`](/guides/stash/cli) or the [Terraform provider](/guides/stash/terraform). | A Terraform step records the database host for a later step. |
 | A CI job or a script | A service account's access token, with [`mass alpha stash`](/guides/stash/cli), the [Terraform provider](/guides/stash/terraform), or the [GraphQL API](/guides/stash/api) | A release job records the version that it deployed. |
-| An automation | A service account's access token | The [`stash-sync` automation](/guides/stash/recipes#sync-metrics-with-stash-sync) copies CloudWatch and Prometheus metrics into widget keys. The [`scorecards` automation](/guides/stash/scorecards) writes scores and facts. |
+| An automation | A service account's access token | The [`stash-sync` automation](/guides/stash/recipes#sync-metrics-with-stash-sync) copies CloudWatch and Prometheus metrics into widget keys. |
 | A person | Your own login, with the CLI or the API | You set a maintenance banner on an environment. |
 
 ## Who reads the stash
@@ -66,19 +66,6 @@ Write `md/v1/health`, `md/v1/usage`, or `md/v1/traffic` on an instance. A status
 ```bash
 mass alpha stash set billing-dev-app.md/v1/health degraded --ttl 600
 mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2, "p95_ms": 180}' --format json --ttl 600
-```
-
-### Score instances against your rules
-
-The [`scorecards` automation](/guides/stash/scorecards) checks each instance against rules that you write in YAML, such as "the instance has alarms" or "the last tests passed". It writes a score and a level, such as **gold** or **silver**, to `md/v1/scorecard/<name>`. The UI shows the level on each instance node and the rollup in the canvas legend and on the project overview.
-
-```yaml
-scorecards:
-  - name: production-readiness
-    checks:
-      - id: has-alarms
-        stash: md/v1/reliability
-        pass: .alarms > 0
 ```
 
 ### Put runbook and product links in an environment's header
@@ -215,5 +202,4 @@ These places update when a stash value changes. You do not need to reload the pa
 - [Terraform](/guides/stash/terraform)
 - [GraphQL API](/guides/stash/api)
 - [Recipes](/guides/stash/recipes)
-- [Scorecards](/guides/stash/scorecards)
 - [Annotations](/guides/annotations): notes and widgets that show stash values in the UI
