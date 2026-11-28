@@ -52,9 +52,8 @@ Re-select whatever fields you need on `deployment` — Apollo will merge the
 payload into its cache by `Deployment:id`.
 
 Requires `project:view` on the project that holds the deployment's instance.
-Access is checked again for each event against the instance's current
-project, so after the instance moves to a project you cannot view, or after
-you lose `project:view`, each event arrives as `null`.
+If you cannot view that project, for example after the instance moves or you
+lose access, events arrive as `null`.
 
 ```graphql
 subscription {

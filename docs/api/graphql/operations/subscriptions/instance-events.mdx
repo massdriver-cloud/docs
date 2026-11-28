@@ -49,9 +49,8 @@ an incoming connection is added or removed, or a cloud metric alarm on the insta
 is registered, updated, deleted, or changes firing state. Requires `project:view`
 on the instance's project.
 
-Access is checked again for each event against the instance's current project,
-so after the instance moves to a project you cannot view, or after you lose
-`project:view`, each event arrives as `null`.
+If you cannot view the instance's project, for example after it moves or you
+lose access, events arrive as `null`.
 
 ```graphql
 subscription {
