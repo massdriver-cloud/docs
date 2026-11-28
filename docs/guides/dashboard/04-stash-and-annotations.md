@@ -48,7 +48,7 @@ The ticker draws the new value the way its widget looks, without the key:
 | `md/v1/banner` | 📣 | `⚑` and the message, colored by level |
 | `md/v1/links` | 🔗 | `🔗` and the names of the links, such as `🔗 Grafana, Runbook` |
 
-A key a widget you pinned reads rises and draws as that widget. A deleted key rises as 🗑 and shows the key's name, dimmed. A value no widget can draw shows as text, and a JSON value shows as its fields, such as `version: 1.2 · ok: true`.
+A key a widget you pinned reads rises and draws as that widget. A deleted key rises as 🗑 and shows the key's name, dimmed. If a widget can't draw its value, for example a pinned widget missing an input, the value shows as text, and a JSON value as its fields, such as `max: 0 · value: 1`.
 
 A full line reads like `2s 🩺 Billing / Development · ● degraded`. With `--flashes words`, the event's name, `stash set`, leads the line instead of the emoji. A key that changes again replaces its own line on the ticker, so a script that writes every second does not fill the ticker.
 
