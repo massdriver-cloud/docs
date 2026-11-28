@@ -59,6 +59,10 @@ A text entry is a string. A JSON entry is an object, so you can read its fields:
 {{ instance.stash["md/v1/traffic"].rps }} requests per second
 ```
 
+:::caution Notes that use the old keys
+Well-known keys now have a version, such as `md/v1/traffic` instead of `md/traffic`. Massdriver renamed the stash entries and the inputs of pinned widgets. It did not change the text of notes. A note that reads `instance.stash["md/traffic"]` now shows nothing. Edit the note and change each old key to its `md/v1/` key: `md/health`, `md/usage`, `md/traffic`, `md/banner`, and `md/links`.
+:::
+
 ### Missing values
 
 A key that is missing, expired, or sensitive renders as empty. Use the `default` filter to show something else:

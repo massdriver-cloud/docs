@@ -86,21 +86,6 @@ Deployments are an action *on* an instance — `createDeployment`, `planDeployme
 | `deployment` | Query | `project:view` | |
 | `compareDeployments` | Query | `project:view` (both deployments' projects) | Source and target need not be on the same instance. |
 
-## Stash
-
-Each stash action is checked against the entity that holds the entries. For a deployment's stash, that is the deployment's instance.
-
-| Operation | Type | Required permission(s) | Notes |
-|---|---|---|---|
-| `alphaStashEntry` | Query | `stash:view` | A sensitive value is null without `stash:export`. |
-| `alphaStashEntries` | Query | `stash:view` | Sensitive values are null without `stash:export`. |
-| `alphaStashEntriesForScopes` | Query | `stash:view` on every scope | Sensitive entries are never returned. |
-| `alphaWidgetsForScopes` | Query | `stash:view` on every scope | |
-| `alphaWidgetCatalog` | Query | *no explicit gate* | |
-| `alphaSetStashEntry` | Mutation | `stash:write` | A deployment's own credentials can set keys on that deployment and on its instance, environment, component, and project. |
-| `alphaDeleteStashEntry` | Mutation | `stash:write` | |
-| `alphaStashEvents` | Subscription | `stash:view` | On the project, and on the environment when you pass `environmentId`. An event's `entry` is null without `stash:view` on the entity that holds it. |
-
 ## Instance Alarm
 
 | Operation | Type | Required permission(s) | Notes |
@@ -248,6 +233,22 @@ There is no `updateGrant` — grants are immutable; delete and re-create to chan
 | `deleteEventDestination` | Mutation | `organization:manageEventDestinations` | Covered by the `organization:manage` umbrella. |
 | `redeliverEvents` | Mutation | `organization:manageEventDestinations` | Covered by the `organization:manage` umbrella. |
 
+## Stash
+
+Each stash action is checked on the entity that holds the entries: the project, environment, component, or instance. For a deployment's entries, it is checked on the deployment's instance. A deployment's own credentials do not use these actions.
+
+| Operation | Type | Required permission(s) | Notes |
+|---|---|---|---|
+| `alphaStashEntry` | Query | `stash:view` | A sensitive value is null without `stash:export`. |
+| `alphaStashEntries` | Query | `stash:view` | Sensitive values are null without `stash:export`. |
+| `alphaStashEntriesForScopes` | Query | `stash:view` on every scope | Never returns sensitive entries. |
+| `alphaSetStashEntry` | Mutation | `stash:write` | |
+| `alphaDeleteStashEntry` | Mutation | `stash:write` | |
+| `alphaStashEvents` | Subscription | `stash:view` on the project, and on the environment when you pass `environmentId` | |
+| `alphaWidgetCatalog` | Query | *no explicit gate* | Static catalog of widgets and their well-known keys. |
+| `alphaWidgetsForScopes` | Query | `stash:view` on every scope | |
+| `alphaUiNotices` | Query and subscription | *visibility-filtered* | Returns the notices of the projects and environments where you have `stash:view`. |
+
 ## Audit Log
 
 | Operation | Type | Required permission(s) | Notes |
@@ -266,12 +267,14 @@ There is no `updateGrant` — grants are immutable; delete and re-create to chan
 
 | Operation | Type | Required permission(s) | Notes |
 |---|---|---|---|
-| `organizationEvents` | Subscription | *no explicit gate* | Open to every org member. |
+| `organizationEvents` | Subscription | *no explicit gate* | Open to every org member. A project event for a project the member does not have `project:view` on arrives as `null`. An OCI repository event, or a bundle event for a version published to that repository, arrives as `null` unless the member can see the repository: a `repo:view` policy, or a grant on the repository to a project they can view. |
 | `projectEvents` | Subscription | `project:view` | |
 | `environmentEvents` | Subscription | `project:view` | Inherits the surrounding project's view permission. |
-| `instanceEvents` | Subscription | `project:view` | |
-| `deploymentEvents` | Subscription | `project:view` | |
-| `deploymentLogs` | Subscription | `project:view` | Streams log lines for a single deployment. |
+| `instanceEvents` | Subscription | `project:view` | If you cannot view the instance's project, for example after it moves or you lose access, events arrive as `null`. |
+| `deploymentEvents` | Subscription | `project:view` | Checked against the project of the deployment's instance. If you cannot view it, events arrive as `null`. |
+| `deploymentLogs` | Subscription | `project:view` | Streams log lines for a single deployment. Checked against the project of the deployment's instance. If you cannot view it, batches arrive as `null`. |
+
+`projectEvents`, `environmentEvents`, `instanceEvents`, and `deploymentEvents` also send stash entry events. The `entry` of a stash entry event is null when you do not have `stash:view` on the entity that holds the entry.
 
 ## Viewer (Self-context)
 

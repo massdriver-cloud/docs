@@ -48,6 +48,11 @@ Receives events for projects created in the organization, OCI repositories
 created in the bundle catalog, and bundle versions published to those
 repositories. Requires organization membership.
 
+An event you cannot see arrives as `null`. A project event needs `project:view` on the project. An OCI repository
+event, and a bundle event for a version published to that repository, need
+the repository to be visible to you, as in the `ociRepos` query: a `repo:view`
+policy, or a grant on the repository to a project you can view.
+
 ```graphql
 subscription {
   organizationEvents(organizationId: "my-org") {

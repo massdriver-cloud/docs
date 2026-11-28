@@ -48,6 +48,8 @@ The server rejects a write to an `md/` key when:
 
 Each well-known key has a version in its path, such as `v1` in `md/v1/health`. A breaking change to the shape of a key's value ships as a new version, with a new key, next to the old one. An old version is removed only after the deprecation period of its stability level. When a stash has more than one version of a key, the UI shows the widget from the highest version.
 
+Massdriver renamed existing entries that used keys without a version, such as `md/health`, to their `md/v1/` keys. It also changed the inputs of widgets that you added. It did not change the text of notes. See [Notes](/guides/annotations/notes).
+
 Each schema has an `$id` that names its key and version, such as `https://schemas.massdriver.cloud/stash/md/v1/health.json`.
 
 The `alphaWidgetCatalog` query returns these keys, their versions, and their schemas. See [GraphQL API](/guides/stash/api#alphawidgetcatalog).

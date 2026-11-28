@@ -152,7 +152,7 @@ Expired entries do not count toward the key limit.
 
 ## Permissions
 
-The stash has its own [access control](/platform-operations/security/access-control) actions.
+The stash has its own [access control](/platform-operations/security/access-control#stash) actions.
 
 | Action | Lets you |
 |---|---|
@@ -169,7 +169,7 @@ A deployment's own credentials do not use these actions. A deployment can read a
 Each set and delete sends an event. An entry that expires sends no event.
 
 - The `projectEvents`, `environmentEvents`, `instanceEvents`, and `deploymentEvents` subscriptions send an `AlphaStashEntryEvent`. Which subscriptions get it depends on the entity that holds the entry.
-- The audit log and [event destinations](/platform-operations/event-destinations) get `stash_entry.set` and `stash_entry.deleted` events.
+- The audit log and [event destinations](/platform-operations/event-destinations/events/projects-environments#stash-entry) get `stash_entry.set` and `stash_entry.deleted` events.
 - A sensitive entry never includes its value in an event.
 
 | Stash | Subscriptions |

@@ -230,7 +230,7 @@ Secret events have no attributes. To select one instance, use `instance_id`.
 
 ## Stash entry
 
-A [stash](/guides/stash) entry is a key and value on a project, environment, component, instance, or deployment. An event for a sensitive entry never includes the value.
+A [stash](/guides/stash) entry is a key and a value on a project, environment, component, instance, or deployment.
 
 | Event type | Occurs when |
 |---|---|
@@ -243,22 +243,62 @@ A [stash](/guides/stash) entry is a key and value on a project, environment, com
 |---|---|---|
 | `id` | UUID | The ID of the entry. |
 | `key` | string | The key, such as `md/v1/health`. |
-| `label` | string or null | The entry's label. |
+| `label` | string or null | The label of the entry. |
 | `format` | string | `text` or `json`. |
-| `immutable` | boolean | Whether the key can be set again before the entry expires. |
-| `sensitive` | boolean | Whether the value is encrypted. |
-| `scope.kind` | string | `project`, `environment`, `component`, `instance`, or `deployment`. |
-| `scope.id` | string | The identifier of the entity that holds the entry, such as `api-prod-database`. For a deployment, its UUID. |
-| `value` | string or null | The value. Null when the entry is sensitive. |
-| `data` | object or null | The parsed value of a `json` entry. Null for a `text` entry and for a sensitive entry. |
-| `expires_at` | time or null | When the entry expires. |
+| `immutable` | boolean | `true` when the key cannot be set again until the entry expires or is deleted. |
+| `sensitive` | boolean | `true` when the value is encrypted. |
+| `expires_at` | time or null | When the entry expires. `null` when it has no TTL. |
+| `scope` | object | The entity that holds the entry. `kind` is `project`, `environment`, `component`, `instance`, or `deployment`. `id` is its identifier, or its ID for a deployment. |
+| `value` | string or null | The value. `null` when the entry is sensitive. |
+| `data` | object or null | The value parsed as JSON, for a `json` entry. `null` when the entry is sensitive. |
 | `updated_at` | time | |
 
-The attributes are the attributes of the entity that holds the entry.
+### `data.attributes`
+
+The attributes of the entity that holds the entry. For a deployment's entry, the attributes of the deployment.
+
+### Example
+
+```json
+{
+  "type": "stash_entry.set",
+  "data": {
+    "entity": {
+      "id": "9e4c2a7b-1d3f-4b6e-8a0c-5f2d7b9e1c34",
+      "key": "md/v1/health",
+      "label": "Health",
+      "format": "text",
+      "immutable": false,
+      "sensitive": false,
+      "expires_at": "2026-11-24T06:54:03Z",
+      "updated_at": "2026-11-24T06:44:03Z",
+      "scope": { "kind": "instance", "id": "api-prod-database" },
+      "value": "degraded",
+      "data": null
+    },
+    "actor": {
+      "service_account_id": "c3e9a7b2-5d1f-4a8e-b6c0-9f2d4e7a1b85",
+      "name": "stash-sync",
+      "organization_id": "5a2c8e4f-1b7d-4e3a-9c6f-8d0b2a4e6c17"
+    },
+    "metadata": { "credential": "service_account" },
+    "attributes": {
+      "md-id": "api-prod-database",
+      "md-project": "api",
+      "md-environment": "prod",
+      "md-component": "database",
+      "md-instance": "api-prod-database",
+      "md-repo": "aws-rds-postgres",
+      "md-bundle": "aws-rds-postgres@1.4.2"
+    }
+  }
+}
+```
 
 ### Example conditions
 
 | To send | Events | Condition |
 |---|---|---|
-| Health changes on every instance | `stash_entry.set` | `.data.entity.key == "md/v1/health"` |
-| Changes to one environment's stash | `stash_entry.*` | `.data.entity.scope.kind == "environment" and .data.entity.scope.id == "api-prod"` |
+| Health changes to `down` | `stash_entry.set` | `.data.entity.key == "md/v1/health" and .data.entity.value == "down"` |
+| Banners in production | `stash_entry.set` | `.data.entity.key == "md/v1/banner" and .data.attributes["md-environment"] == "prod"` |
+| Entries deleted by a person | `stash_entry.deleted` | `.data.actor.account_id != null` |

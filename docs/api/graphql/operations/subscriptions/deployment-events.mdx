@@ -51,6 +51,10 @@ status (e.g., `PENDING` → `RUNNING` → `COMPLETED`). For log deltas use
 Re-select whatever fields you need on `deployment` — Apollo will merge the
 payload into its cache by `Deployment:id`.
 
+Requires `project:view` on the project that holds the deployment's instance.
+If you cannot view that project, for example after the instance moves or you
+lose access, events arrive as `null`.
+
 ```graphql
 subscription {
   deploymentEvents(organizationId: "my-org", deploymentId: "a1b2c3...") {
@@ -92,6 +96,7 @@ The deployment's unique identifier.
 #### [<code style={{ fontWeight: 'normal' }}><b>DeploymentEventsPayload</b></code>](/api/graphql/types/unions/deployment-events-payload.mdx) <Badge class="badge badge--secondary " text="union"/> 
 Events delivered by the `deploymentEvents` subscription.
 
-A single-deployment feed. Fires on creation and every status transition.
+A single-deployment feed. Fires on creation, every status transition, and
+every change to the deployment's stash entries.
 For log content, subscribe to `deploymentLogs` — log deltas don't travel on
 this feed.
