@@ -233,7 +233,7 @@ function automationSteps({ cloud, start, runtime, jump }) {
     steps.push({
       title: "Publish massdriver-pr-sync-ecs",
       to: "/onboarding/automations#publish-the-bundle",
-      body: "The AWS catalog ships the other -ecs automation bundles. pr-sync comes from massdriver-automations.",
+      body: "The AWS catalog ships it with every other -ecs automation bundle. Without the catalog, publish it from massdriver-automations.",
     });
     steps.push({
       title: "Deploy pr-sync on the cluster",

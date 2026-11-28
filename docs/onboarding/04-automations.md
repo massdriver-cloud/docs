@@ -35,13 +35,15 @@ Follow [Import a service account](./02-resource-types.md#import-a-service-accoun
 
 ## Publish the bundle
 
-The AWS catalog ships most automations as `massdriver-<automation>-ecs`. pr-sync is published from the automations repository:
+The AWS catalog ships every automation as `massdriver-<automation>-ecs`, synced from [massdriver-automations](https://github.com/massdriver-cloud/massdriver-automations/tree/main/bundles) by `scripts/sync-automation-bundles.sh`. Publishing the catalog publishes `massdriver-pr-sync-ecs` with the rest.
+
+Without the catalog, or for Kubernetes, publish the bundle from the automations repository:
 
 ```bash
 git clone https://github.com/massdriver-cloud/massdriver-automations.git
-cd massdriver-automations/bundles/massdriver-pr-sync-ecs   # or massdriver-pr-sync for Kubernetes
+cd massdriver-automations/bundles/massdriver-pr-sync   # massdriver-pr-sync-ecs for ECS
 
-mass repository create massdriver-pr-sync-ecs -t bundle
+mass repository create massdriver-pr-sync -t bundle
 mass bundle publish
 ```
 
