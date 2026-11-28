@@ -1767,8 +1767,12 @@ type RootSubscriptionType {
 
   Receives events for projects created in the organization, OCI repositories
   created in the bundle catalog, and bundle versions published to those
-  repositories. Requires organization membership. A project event for a project
-  you do not have `project:view` on arrives as `null`.
+  repositories. Requires organization membership.
+
+  An event you cannot see arrives as `null`. A project event needs `project:view` on the project. An OCI repository
+  event, and a bundle event for a version published to that repository, need
+  the repository to be visible to you, as in the `ociRepos` query: a `repo:view`
+  policy, or a grant on the repository to a project you can view.
 
   ```graphql
   subscription {
@@ -1872,8 +1876,11 @@ type RootSubscriptionType {
 
   Receives events when the instance's configuration changes, a deployment is created,
   an incoming connection is added or removed, or a cloud metric alarm on the instance
-  is registered, updated, deleted, or changes firing state. Requires read access to
-  the instance's project.
+  is registered, updated, deleted, or changes firing state. Requires `project:view`
+  on the instance's project.
+
+  If you cannot view the instance's project, for example after it moves or you
+  lose access, events arrive as `null`.
 
   ```graphql
   subscription {
@@ -1910,6 +1917,10 @@ type RootSubscriptionType {
   Re-select whatever fields you need on `deployment` — Apollo will merge the
   payload into its cache by `Deployment:id`.
 
+  Requires `project:view` on the project that holds the deployment's instance.
+  If you cannot view that project, for example after the instance moves or you
+  lose access, events arrive as `null`.
+
   ```graphql
   subscription {
     deploymentEvents(organizationId: "my-org", deploymentId: "a1b2c3...") {
@@ -1945,6 +1956,10 @@ type RootSubscriptionType {
   For the initial backfill, query `deployment { logs { ... } }` once and
   render the result, then open this subscription to stream new batches.
 
+  Requires `project:view` on the project that holds the deployment's instance.
+  If you cannot view that project, for example after the instance moves or you
+  lose access, batches arrive as `null`.
+
   ```graphql
   subscription {
     deploymentLogs(organizationId: "my-org", deploymentId: "a1b2c3...") {
@@ -1960,7 +1975,7 @@ type RootSubscriptionType {
 
     "The deployment's unique identifier."
     deploymentId: ID!
-  ): DeploymentLog!
+  ): DeploymentLog
 
   """
   Alpha: this API can change or be removed at any time, without notice.

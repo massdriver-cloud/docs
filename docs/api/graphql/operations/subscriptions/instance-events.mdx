@@ -46,8 +46,11 @@ Subscribe to events for a specific instance via WebSocket.
 
 Receives events when the instance's configuration changes, a deployment is created,
 an incoming connection is added or removed, or a cloud metric alarm on the instance
-is registered, updated, deleted, or changes firing state. Requires read access to
-the instance's project.
+is registered, updated, deleted, or changes firing state. Requires `project:view`
+on the instance's project.
+
+If you cannot view the instance's project, for example after it moves or you
+lose access, events arrive as `null`.
 
 ```graphql
 subscription {

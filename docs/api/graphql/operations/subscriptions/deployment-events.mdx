@@ -51,6 +51,10 @@ status (e.g., `PENDING` → `RUNNING` → `COMPLETED`). For log deltas use
 Re-select whatever fields you need on `deployment` — Apollo will merge the
 payload into its cache by `Deployment:id`.
 
+Requires `project:view` on the project that holds the deployment's instance.
+If you cannot view that project, for example after the instance moves or you
+lose access, events arrive as `null`.
+
 ```graphql
 subscription {
   deploymentEvents(organizationId: "my-org", deploymentId: "a1b2c3...") {
