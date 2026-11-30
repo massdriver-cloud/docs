@@ -79,7 +79,7 @@ Then deploy with the projects and repositories to watch:
 ```yaml title="pr-sync.yaml"
 image:
   repository: ghcr.io/massdriver-cloud/massdriver-automations
-  tag: latest
+  tag: '0.3'
 ingress:
   dns_records: true
 logs:
@@ -97,7 +97,7 @@ config:
 mass instance deploy automations-main-prsync --params=pr-sync.yaml
 ```
 
-pr-sync is not in the `v0.2.0` image, so tag `0.2` stops at start with `unknown automation "pr-sync"`. Use `latest` until a release includes it, then pin that release.
+Tag `0.3` moves to each new `0.3.x` release when the instance redeploys. Pin a full version, such as `0.3.0`, to run the same code on every deploy. pr-sync is not in the `0.2` images.
 
 The bundle serves pr-sync at `pr-sync.<cluster zone>`, such as `pr-sync.dev.example.com`, creates the CNAME to the load balancer, and creates an event destination with the signing secret. pr-sync reads GitHub on its interval and acts on no event, so its destination sends nothing.
 

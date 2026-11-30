@@ -125,7 +125,7 @@ resource "massdriver_imported_resource" "network" {
 }
 ```
 
-Rename `aws_subnet.public`, `aws_subnet.private`, `aws_subnet.database` and `aws_nat_gateway.this` to the monolith's addresses. With [terraform-aws-modules/vpc](https://registry.terraform.io/modules/terraform-aws-modules/vpc/aws/latest), build the lists from `module.vpc.public_subnet_objects`, `private_subnet_objects` and `database_subnet_objects`. Check the tiers: a subnet the monolith calls `private` with no NAT route is `internal` here, and `postgres` places databases in `internal` subnets.
+Rename `aws_subnet.public`, `aws_subnet.private`, `aws_subnet.database` and `aws_nat_gateway.this` to the monolith's addresses. With [terraform-aws-modules/vpc](https://registry.terraform.io/modules/terraform-aws-modules/vpc/aws/latest), build the lists from `module.vpc.public_subnet_objects`, `private_subnet_objects` and `database_subnet_objects`. Check the tiers: a subnet the monolith calls `private` with no NAT route is `internal` here, and `postgres` places databases in `internal` subnets, or in `private` subnets when there are no `internal` ones.
 
 <details>
 <summary>Without changing the monolith: from the AWS CLI</summary>
@@ -259,7 +259,7 @@ mass component add orders postgres --id db --name "Orders DB"
 mass instance deploy orders-prod-db --params=postgres.yaml
 ```
 
-`postgres` puts the database in the VPC's `internal` subnets, or its `private` subnets when there are no `internal` ones, with its own client security group. It does not touch the VPC's route tables, gateways or the monolith's security groups. Neither do `mariadb` or `valkey`. A VM bundle you write takes its subnet from the network resource in the same way.
+`postgres` puts the database in the VPC's `internal` subnets, or its `private` subnets when there are no `internal` ones, with its own client security group. Those subnets must cover at least two availability zones, or the deploy fails. It does not touch the VPC's route tables, gateways or the monolith's security groups. Neither do `mariadb` or `valkey`. A VM bundle you write takes its subnet from the network resource in the same way.
 
 To run containers and automations on the imported network without importing a cluster, add `dns-zone` and `ecs-cluster`:
 
@@ -443,9 +443,9 @@ resource "massdriver_imported_resource" "cluster" {
 
 The bundles that run on the cluster expect what the catalog's `ecs-cluster` builds, so the monolith's cluster needs it too:
 
-- Fargate capacity providers on the cluster
+- The `FARGATE` and `FARGATE_SPOT` capacity providers on the cluster. A service with **Run on Spot** on uses `FARGATE_SPOT`.
 - An HTTPS listener with a certificate for `*.<domain>`
-- A load balancer security group that allows outbound traffic to the tasks' container ports
+- A load balancer security group that allows outbound traffic to the tasks' container ports. Each service picks its own port, so the catalog allows every TCP port to the VPC's range.
 - Private subnets with a route out through NAT, so tasks can pull images and reach the Massdriver API
 
 Developers then add `ecs-service` (or an app built on it) with `postgres`, `s3-bucket`, `sqs-queue` or `valkey`. A service with **Subdomain** `orders` answers at `https://orders.<domain>` behind the existing load balancer. The [automation `-ecs` bundles](./04-automations.md) run on the same imported cluster.
@@ -511,6 +511,8 @@ When a piece of the monolith needs a change anyway, move it into a bundle. State
    tofu state list
    rm backend_import.tf import.auto.tfvars.json
    ```
+
+   `TF_HTTP_USERNAME` is the organization's ID as `mass whoami -o json` shows it: its slug, such as `acme`. The last part of the state URL is the bundle's step. Catalog bundles have one step, `src`. `mass instance get orders-prod-network -o json` lists each step's URL under `statePaths`.
 
    Then put the bundle's own `aws` provider block back before anything is published.
 

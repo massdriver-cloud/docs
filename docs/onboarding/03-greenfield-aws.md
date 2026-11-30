@@ -114,7 +114,7 @@ JSON
 
 `region` and `domain` are immutable. The zone, the cluster and every HTTP API must be in the same region.
 
-To use a hosted zone that already exists in the account, set `hosted_zone.source` to `existing` and `zone_id` to its ID. The domain must match the zone's name exactly.
+To use a hosted zone that already exists in the account, set `hosted_zone.source` to `existing` and `zone_id` to its ID. The domain must match the zone's name exactly. **DNSSEC** applies only to a zone the bundle creates; an existing zone stays signed, or not, as its owner set it.
 
 ## Delegate the DNS zone
 
