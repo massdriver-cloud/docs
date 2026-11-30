@@ -69,8 +69,9 @@ A name to show for the value. For `md-project` it is the project name; otherwise
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaPolicyAttributeValue.<b>instanceCount</b></code>](#instance-count)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/api/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#instance-count\} 
-The number of instances in your organization that a condition with this value matches. An instance matches a
-custom attribute value that is set on the instance or on its project, environment, or component. A bundle name
+The number of instances in your organization that a condition with this value matches. An instance has the
+custom attribute value set on it or on its project, environment, or component; when more than one sets the key,
+the project's value wins, then the environment's, then the component's. A bundle name
 without a version matches instances on every version of the bundle. Null for keys that instances do not have,
 such as `md-resource-type` and `md-repo-artifact-type`.
 
