@@ -13,7 +13,7 @@ A canvas is the blueprint of one project. Canvas design is deciding which bundle
 
 ## One copy per what
 
-Every environment in a project gets an instance of every component on its canvas. So for each bundle, ask what one copy of it is for: the organization, a region, a stage, a customer. Bundles with the same answer can share a canvas. Bundles with different answers go in different projects.
+Every environment in a project gets an instance of every component on its canvas. So for each bundle, ask what one copy of it is for: the organization, a region, a stage, a customer. Bundles with the same answer can share a canvas. Bundles with different answers go in different projects. To answer these questions for each project, use [Choose a Topology](/continuous-delivery/topologies/choose).
 
 Components in different places are joined in three ways:
 
