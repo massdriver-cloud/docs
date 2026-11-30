@@ -37,7 +37,9 @@ module.exports = {
       }
     ],
     prism: {
-      additionalLanguages: ['yaml', 'hcl', 'shell-session']
+      theme: require('./src/theme/prismThemes').light,
+      darkTheme: require('./src/theme/prismThemes').dark,
+      additionalLanguages: ['yaml', 'hcl', 'shell-session', 'docker', 'ini', 'bicep']
     },
     navbar: {
       title: '',
