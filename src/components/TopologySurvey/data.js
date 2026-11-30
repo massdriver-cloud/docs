@@ -209,3 +209,83 @@ export const SPECIAL = {
     body: "Environments of one project differ only in params. A tier that needs components the others do not have is a separate project.",
   },
 };
+
+const c = (id, bundle, name) => ({ id, bundle, name });
+
+export const BLUEPRINTS = {
+  organization: {
+    components: [
+      c("dns", "root-dns-zone", "Root DNS Zone"),
+      c("sso", "sso-identity", "SSO and Roles"),
+      c("registry", "container-registry", "Container Registry"),
+      c("runners", "ci-runners", "CI Runners"),
+      c("audit", "audit-log-archive", "Audit Log Archive"),
+    ],
+    links: ["sso.identity -> registry.identity", "sso.identity -> runners.identity", "registry.registry -> runners.registry"],
+  },
+  network: {
+    components: [c("vpc", "aws-vpc", "VPC"), c("privatedns", "private-dns-zone", "Private DNS Zone"), c("vpn", "site-to-site-vpn", "VPN")],
+    links: ["vpc.network -> privatedns.network", "vpc.network -> vpn.network"],
+  },
+  compute: {
+    comments: ["No network component: each environment sets its network as an environment default."],
+    components: [
+      c("cluster", "aws-eks-cluster", "Kubernetes Cluster"),
+      c("ingress", "ingress-nginx", "Ingress Controller"),
+      c("certs", "cert-manager", "Cert Manager"),
+      c("dns", "external-dns", "External DNS"),
+    ],
+    links: ["cluster.kubernetes -> ingress.kubernetes", "cluster.kubernetes -> certs.kubernetes", "cluster.kubernetes -> dns.kubernetes"],
+  },
+  shared: {
+    components: [
+      c("eventbus", "aws-eventbridge-bus", "Event Bus"),
+      c("telemetry", "observability-stack", "Metrics, Logs, and Traces"),
+      c("kms", "aws-kms-key", "Encryption Key"),
+      c("secrets", "secrets-store", "Secrets Store"),
+      c("sharedb", "aws-aurora-postgres", "Shared Database"),
+    ],
+    links: ["kms.key -> secrets.encryption", "kms.key -> sharedb.encryption", "kms.key -> eventbus.encryption"],
+  },
+  edge: {
+    comments: ["The application endpoints behind the load balancer are remote references, set on each edge environment."],
+    components: [
+      c("waf", "aws-waf", "Web Application Firewall"),
+      c("lb", "global-load-balancer", "Global Load Balancer"),
+      c("cdn", "cloudfront-cdn", "CDN"),
+      c("records", "public-dns-records", "Public DNS Records"),
+    ],
+    links: ["waf.firewall -> cdn.firewall", "lb.loadbalancer -> cdn.origin", "cdn.distribution -> records.target"],
+  },
+  application: {
+    comments: ["No network or cluster components: both arrive as environment defaults."],
+    components: [
+      c("api", "web-service", "API"),
+      c("worker", "worker-service", "Worker"),
+      c("cron", "scheduled-job", "Scheduled Job"),
+      c("db", "aws-rds-postgres", "Database"),
+      c("cache", "aws-elasticache-redis", "Cache"),
+      c("queue", "aws-sqs-queue", "Queue"),
+      c("alarms", "service-alarms", "Alarms and Dashboards"),
+    ],
+    links: [
+      "db.database -> api.database",
+      "db.database -> worker.database",
+      "db.database -> cron.database",
+      "cache.redis -> api.cache",
+      "queue.queue -> api.jobs",
+      "queue.queue -> worker.jobs",
+      "api.service -> alarms.service",
+    ],
+  },
+  data: {
+    comments: ["Pipelines read application databases through remote references, set on each data environment."],
+    components: [c("lake", "s3-data-lake", "Data Lake"), c("warehouse", "redshift-serverless", "Warehouse"), c("pipelines", "managed-airflow", "Pipelines")],
+    links: ["lake.bucket -> warehouse.lake", "lake.bucket -> pipelines.lake", "warehouse.warehouse -> pipelines.warehouse"],
+  },
+  tenant: {
+    comments: ["runtime.controlplane is a remote reference to the control plane, set on each tenant environment."],
+    components: [c("runtime", "tenant-runtime", "Tenant Runtime"), c("db", "aws-rds-postgres", "Tenant Database")],
+    links: ["db.database -> runtime.database"],
+  },
+};

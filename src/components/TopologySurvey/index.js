@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "@docusaurus/Link";
+import CodeBlock from "@theme/CodeBlock";
 import { Topology, Canvas } from "@site/src/components/Topology";
-import { CANVASES, ENVIRONMENT_PATTERNS, SHORT_LIVED, SPECIAL } from "./data";
+import { BLUEPRINTS, CANVASES, ENVIRONMENT_PATTERNS, SHORT_LIVED, SPECIAL } from "./data";
 import s from "./styles.module.css";
 
 const T = "/continuous-delivery/topologies";
@@ -205,6 +206,38 @@ function recommend(a) {
   return { canvas, patterns, forks, together, fixes };
 }
 
+function yamlValue(v) {
+  return /[,:#{}\[\]]/.test(v) ? JSON.stringify(v) : v;
+}
+
+function blueprintYaml(name, a) {
+  const bp = BLUEPRINTS[a.canvas];
+  let components = bp.components;
+  let links = bp.links;
+  const comments = [...(bp.comments || [])];
+  if (environmentPatterns(a).includes("blue-green")) {
+    components = components.filter((x) => x.id !== "db");
+    links = links.filter((l) => !l.startsWith("db."));
+    comments.push("No database component: both colors fill their database slots with a remote reference to the database project.");
+  }
+  const idWidth = Math.max(...components.map((x) => x.id.length)) + 1;
+  const fromWidth = Math.max(0, ...links.map((l) => l.split(" -> ")[0].length));
+  return [
+    "# Pre-alpha: this file format is a proposal in an RFC. Massdriver does not read it yet.",
+    "# Bundle names are examples. Use the bundles in your organization.",
+    "version: 1",
+    `project: ${name || "project"}`,
+    ...comments.map((x) => `# ${x}`),
+    "components:",
+    ...components.map((x) => `  ${`${x.id}:`.padEnd(idWidth)} { bundle: ${x.bundle}, name: ${yamlValue(x.name)} }`),
+    "links:",
+    ...links.map((l) => {
+      const [from, to] = l.split(" -> ");
+      return `  - ${from.padEnd(fromWidth)} -> ${to}`;
+    }),
+  ].join("\n");
+}
+
 function encode(projects) {
   try {
     return window.btoa(unescape(encodeURIComponent(JSON.stringify(projects))));
@@ -398,6 +431,18 @@ export default function TopologySurvey() {
         <Section title="Environments" items={r.patterns} />
         <Section title="Short-lived environments" items={r.forks} />
         <Section title="Works with" items={r.together} />
+
+        <section className={s.section}>
+          <h4 className={s.sectionTitle}>
+            Blueprint file <span className={s.multiTag}>pre-alpha</span>
+          </h4>
+          <p className={s.cardText}>
+            The file format is a proposal in an RFC. Massdriver does not read it yet.
+          </p>
+          <CodeBlock language="yaml" title="blueprint.yaml">
+            {blueprintYaml(project.name, a)}
+          </CodeBlock>
+        </section>
       </div>
 
       {projects.length > 1 && (
