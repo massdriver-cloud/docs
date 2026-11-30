@@ -6,17 +6,15 @@ sidebar_label: Install
 image: /img/og/self-hosted-install.png
 ---
 
-This guide will walk you through installing Massdriver's self-hosted version using our Helm chart. The self-hosted version of Massdriver is great for teams that want the all the features of our platform in a private cloud environment.
+Massdriver Self-Hosted installs with a Helm chart.
 
 ## Prerequisites
-
-Before beginning the installation, ensure you have the following requirements:
 
 ### Infrastructure Requirements
 
 - **Kubernetes cluster** running version 1.25 or higher
 - **PostgreSQL database** version 13.25 or higher
-  - The following PostgresQL extensions are required to be installed: `citext`, `uuid-ossp`, `pg_stat_statements`
+  - Required extensions: `citext`, `uuid-ossp`, `pg_stat_statements`
 - **SMTP server** for account management and email alerts
 - **Domain name** where you'll host your Massdriver instance
 
@@ -24,18 +22,16 @@ Before beginning the installation, ensure you have the following requirements:
 
 :::info Required from Massdriver Team
 
-You'll need to obtain the following from the Massdriver team before installation:
+Request these from the Massdriver team before you install:
 
-- **DockerHub access token** - Required to pull our application images
-- **License key** - Required for the application to run
-
-Contact us to request these credentials for your self-hosted deployment.
+- **DockerHub access token** to pull the application images
+- **License key** to run the application
 
 :::
 
 ### Dependencies (Included)
 
-The following dependencies are automatically included in the Helm chart:
+The Helm chart includes:
 
 - **S3-compatible object storage** (via MinIO)
 - **Argo Workflows** for executing deployments
@@ -44,7 +40,7 @@ The following dependencies are automatically included in the Helm chart:
 
 ### Step 1: Add the Helm Repository
 
-First, add the Massdriver Helm repository:
+
 
 ```bash
 helm repo add massdriver https://massdriver-cloud.github.io/helm-charts
@@ -53,7 +49,7 @@ helm repo update
 
 ### Step 2: Download and Configure Values
 
-Download the default values file to customize for your environment:
+
 
 ```bash
 curl -o values-custom.yaml https://raw.githubusercontent.com/massdriver-cloud/helm-charts/main/charts/massdriver/values-example.yaml
@@ -61,19 +57,19 @@ curl -o values-custom.yaml https://raw.githubusercontent.com/massdriver-cloud/he
 
 :::note
 
-This command downloads the `values-example.yaml` file, which is available for convenience as it only contains a subset of the Massdriver helm chart values - specifically the values which are mandatory and/or commonly modified. The full set of values is available in the chart's `values.yaml` file [here](https://github.com/massdriver-cloud/helm-charts/blob/main/charts/massdriver/values.yaml).
+`values-example.yaml` holds only the mandatory and commonly changed values. The chart's [`values.yaml`](https://github.com/massdriver-cloud/helm-charts/blob/main/charts/massdriver/values.yaml) has all of them.
 
 :::
 
 ### Step 3: Configure Required Values
 
-Edit your `values-custom.yaml` file to provide the necessary configuration. Focus on the top section between the `# BEGIN Mandatory values` and `# END Global variables` comments:
+Set the values between the `# BEGIN Mandatory values` and `# END Mandatory values` comments in `values-custom.yaml`:
 
 #### Required Configuration
 
 1. **PostgreSQL Connection**
    ```yaml
-   postgresql:
+   postgres:
      username: "massdriver_user"
      password: "your-secure-password"
      hostname: "your-postgres-host"
@@ -112,58 +108,46 @@ Edit your `values-custom.yaml` file to provide the necessary configuration. Focu
 
 #### Optional Configuration
 
-**Documentation link**
+Set Massdriver server environment variables in `massdriver.additionalEnvs`, and sensitive ones in `massdriver.additionalSecrets`:
 
-The documentation link in the sidebar points at `https://docs.massdriver.cloud`. Installations that serve their own documentation can point it somewhere else with `MD_DOCS_URL`:
-
-```bash
-MD_DOCS_URL=https://docs.internal.example.com
+```yaml
+massdriver:
+  additionalEnvs:
+    MD_DOCS_URL: "https://docs.internal.example.com"
+    MD_AUDIT_LOG_RETENTION_DAYS: "365"
 ```
 
-Leave it unset to keep the default.
+**Documentation link**
+
+`MD_DOCS_URL` sets the documentation link in the sidebar. The default is `https://docs.massdriver.cloud`.
 
 **Audit log retention**
 
 Massdriver keeps every audit log event by default. To delete old events, set `MD_AUDIT_LOG_RETENTION_DAYS` to the number of days to keep. A value below `1` keeps every event.
 
-```bash
-MD_AUDIT_LOG_RETENTION_DAYS=365
-```
-
 Massdriver deletes a whole month of events at a time, after the last day of the month is older than this number of days. So it keeps at least this number of days, and up to one month more. The value cannot be less than `MD_EVENT_DESTINATIONS_FAILED_RETENTION_DAYS` (default `30`), because [event destinations](/platform-operations/event-destinations#self-hosted-settings) read failed events from the audit log when you send them again. A smaller value of `1` or more is raised to it, and Massdriver logs a warning.
 
 **Stash limits**
 
-The [stash](/guides/stash) limits the size of one value and the number of keys in one stash. Set these variables to change them.
-
-```bash
-MD_STASH_MAX_VALUE_BYTES=65536
-MD_STASH_MAX_KEYS_PER_SCOPE=1000
-```
-
-The defaults are `65536` bytes and `1000` keys.
+`MD_STASH_MAX_VALUE_BYTES` (default `65536`) limits the size of one [stash](/guides/stash) value. `MD_STASH_MAX_KEYS_PER_SCOPE` (default `1000`) limits the number of keys in one stash.
 
 **UI notice lifetime**
 
-When a project or environment is created, Massdriver shows a [notice](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) in the notification bell. Set `MD_UI_NOTICE_TTL_SECONDS` to change how many seconds a notice stays. The default is `600`.
-
-```bash
-MD_UI_NOTICE_TTL_SECONDS=600
-```
+When a project or environment is created, Massdriver shows a [notice](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) in the notification bell. `MD_UI_NOTICE_TTL_SECONDS` sets how many seconds a notice stays. The default is `600`.
 
 :::info Custom Release Name (Optional)
 
-If you plan to use a different release name than `massdriver`, search for `"release name"` in the values file and update the associated values accordingly.
+For a release name other than `massdriver`, search for `release name` in the values file and update those values.
 
 :::
 
 ### Step 4: Configure Ingress or Gateway API
 
-This step configures how you will access Massdriver in a web browser. Use either a Kubernetes [Ingress](#ingress-controller) or the [Gateway API](#gateway-api), not both.
+Use either a Kubernetes [Ingress](#ingress-controller) or the [Gateway API](#gateway-api), not both.
 
 #### Ingress Controller
 
-Update the `massdriver.ingress` section in your `values-custom.yaml` file:
+`values-example.yaml` enables the ingress. In the chart's `values.yaml`, it is disabled by default.
 
 ```yaml
 massdriver:
@@ -180,7 +164,7 @@ Massdriver requires a TLS certificate valid for the following subdomains:
 
 **Option 1: Using cert-manager (Recommended)**
 
-If you have [cert-manager](https://cert-manager.io/) running in the Kubernetes cluster where you are installing Massdriver, and it is configured to manage the domain you specified in the `domain` value earlier, uncomment and configure the cert-manager annotation:
+If [cert-manager](https://cert-manager.io/) runs in the cluster and manages the domain in `domain`, set its annotation:
 
 ```yaml
 massdriver:
@@ -193,7 +177,7 @@ massdriver:
 
 **Option 2: Provide Your Own Certificate Managed By Helm**
 
-If you have your own TLS certificate, you can create and manage it via the helm chart by configuring it in the values file:
+To have the chart create the secret from your certificate:
 
 ```yaml
 massdriver:
@@ -212,13 +196,13 @@ massdriver:
 
 **Option 3: Provide Your Own Certificate Managed Manually**
 
-If you prefer to manage the TLS certificate manually, you can create the TLS secret separately:
+To manage the secret yourself, create it:
 
 ```bash
 kubectl create secret tls massdriver-tls --cert=path/to/tls.crt --key=path/to/tls.key
 ```
 
-and simply reference it in the values file:
+Then reference it:
 
 ```yaml
 massdriver:
@@ -232,11 +216,9 @@ massdriver:
 
 :::warning Do NOT disable TLS in Production!!
 
-It is strongly recommended to enable TLS when using Massdriver in production to avoid sensitive data being transmitted via unencrypted traffic.
+Without TLS, sensitive data travels unencrypted. Use it only for short-term development and testing.
 
 :::
-
-Massdriver also supports running without TLS. This is useful for short term development and testing purposes.
 
 ```yaml
 massdriver:
@@ -249,7 +231,7 @@ massdriver:
 
 If your cluster uses the [Gateway API](https://gateway-api.sigs.k8s.io/), Massdriver can attach `HTTPRoute` resources to an existing `Gateway` instead of creating an Ingress. This requires the Gateway API CRDs and a Gateway with listeners for `app.<your-domain>` and `api.<your-domain>`. If the Gateway is in a different namespace than Massdriver, its listeners' `allowedRoutes` must permit routes from the Massdriver namespace.
 
-Disable the ingress (it is enabled in `values-example.yaml`) and enable `httpRoute`:
+Disable the ingress, which `values-example.yaml` enables, and enable `httpRoute`:
 
 ```yaml
 massdriver:
@@ -269,17 +251,17 @@ TLS is terminated on the Gateway, so the certificate for both subdomains is conf
 
 ### Step 5: Configure Access
 
-Massdriver supports the [OpenID Connect (OIDC)](https://openid.net/connect/) protocol for authentication. You can configure one or more OIDC providers in your `values-custom.yaml` file. For full setup instructions including provider-specific configuration, see the [OIDC Configuration guide](./oidc).
+Massdriver authenticates users with one or more [OpenID Connect (OIDC)](https://openid.net/connect/) providers. See [OIDC Configuration](./oidc).
 
 **QuickStart Login**
 
 :::warning Do NOT use QuickStart in Production!!
 
-QuickStart login is intended to be used only for short-term access after installation. OIDC should be used for access to production Massdriver installations.
+QuickStart login is for short-term access after installation. Use OIDC in production.
 
 :::
 
-For initial testing, Massdriver supports a single "QuickStart" user without requiring OIDC configuration:
+For initial testing, QuickStart creates a single user without OIDC:
 
 ```yaml
 quickstart:
@@ -291,7 +273,7 @@ Once OIDC is configured, disable QuickStart by removing the section from `values
 
 ### Step 6: Install Massdriver
 
-Once your values file is configured, install Massdriver:
+
 
 ```bash
 helm install massdriver massdriver/massdriver \
@@ -302,57 +284,38 @@ helm install massdriver massdriver/massdriver \
 
 ### Step 7: Verify Installation
 
-Check that all pods are running:
+Check that all pods are running, then check the ingress or, with the Gateway API, that both routes are accepted:
 
 ```bash
 kubectl get pods -n massdriver
 ```
 
-Verify that your ingress is configured correctly:
-
 ```bash
 kubectl get ingress -n massdriver
-```
-
-If you are using the Gateway API, check that both routes are accepted by the Gateway:
-
-```bash
 kubectl get httproute -n massdriver
 ```
 
 ## Accessing Your Installation
 
-Once installed, you can access your Massdriver installation at:
-
-- **Main Application (OIDC login)**: `https://app.<your-domain>/login`
-- **Main Application (QuickStart login)**: `https://api.<your-domain>/auth/quickstart`
-- **API**: `https://api.<your-domain>/api/graphiql`
+- **Application (OIDC login)**: `https://app.<your-domain>/login`
+- **Application (QuickStart login)**: `https://api.<your-domain>/auth/quickstart`
+- **GraphQL API**: `https://api.<your-domain>/api/v2`
+- **API workbench**: `https://app.<your-domain>/api-workbench`
 
 ### Setup CLI
 
-Be sure to update your Massdriver CLI configuration to interact with your new self-hosted instance. You'll need to set the `MASSDRIVER_URL` environment variable to point to your new instance (`https://api.<your-domain>/`). You can also create a new `profile` in your configuration file. Review the [CLI documentation](/reference/cli/overview#configuration) for more information.
+Point the mass CLI at the installation with `MASSDRIVER_URL=https://api.<your-domain>/`, or add a profile to its configuration file. See [CLI configuration](/reference/cli/overview#configuration).
 
 ## Updating Your Installation
 
-Massdriver periodically releases updates to the self-hosted chart. To update your installation:
+Review the chart changelog for required values changes, then upgrade:
 
-1. **Update the Helm repository**:
-   ```bash
-   helm repo update
-   ```
-
-2. **Upgrade your installation**:
-   ```bash
-   helm upgrade massdriver massdriver/massdriver \
-     -n massdriver \
-     -f values-custom.yaml
-   ```
-
-:::tip Version Management
-
-Always review the changelog before upgrading to check for changes that are required to values.yaml or other configuration settings.
-
-:::
+```bash
+helm repo update
+helm upgrade massdriver massdriver/massdriver \
+  -n massdriver \
+  -f values-custom.yaml
+```
 
 ## Troubleshooting
 
@@ -375,11 +338,8 @@ Always review the changelog before upgrading to check for changes that are requi
 
 ### Getting Help
 
-For assistance with your self-hosted installation:
-
-- Join our [Slack community](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA)
-- Contact the Massdriver team for enterprise support
+Ask in the [Slack community](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA), or contact the Massdriver team for enterprise support.
 
 ## Next Steps
 
-* **[Explore the Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog)** - Jump-start your self-hosted instance with a complete git-ready catalog of resource types and infrastructure bundles. This catalog helps you model your platform architecture and developer experience _before_ writing infrastructure code. Clone it, customize it, and use it as the foundation for your platform team's infrastructure delivery.
+* The [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog) is a repository of resource types and bundles to clone and customize. Use it to model your platform architecture before you write infrastructure code.
