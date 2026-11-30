@@ -8,13 +8,9 @@ image: /img/og/abac-by-example.png
 
 # ABAC by Example
 
-This guide walks three fictional organizations through Massdriver's [access control](/platform-operations/security/access-control) model end to end: the attributes each one declares, the groups and policies they write, the grants they publish, and a week of concrete access decisions traced step by step. The three organizations have different structures and use different parts of the same evaluation rules.
-
-Read the [Access Control](/platform-operations/security/access-control) guide first for the reference material. This page assumes you know what a custom attribute, a policy, and a grant are.
+Three fictional organizations modeled with Massdriver [access control](/platform-operations/security/access-control): the attributes each declares, its groups, policies and grants, and access decisions traced step by step. Each organization uses different parts of the same evaluation rules. [Access Control](/platform-operations/security/access-control) defines custom attributes, policies and grants.
 
 ## The model in six rules
-
-Every trace below is these six rules applied to a concrete entity.
 
 1. **Attributes cascade down.** A custom attribute is declared once, at exactly one scope: `project`, `environment`, `component`, or `repo`. Project values flow to every environment, component, instance, and resource beneath. Lower levels cannot override.
 2. **Identifiers are attributes.** Every entity carries system attributes: `md-project`, `md-environment`, `md-component`, `md-repo`, `md-instance`, `md-bundle`, `md-resource-type`, and `md-id`. Because `md-environment` is the environment's identifier, a policy on it is also a naming rule. Identifiers match `[a-z0-9]{1,20}`, so no hyphens.

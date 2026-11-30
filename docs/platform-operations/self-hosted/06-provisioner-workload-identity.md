@@ -51,7 +51,7 @@ kubectl get serviceaccount -n massdriver -l app.kubernetes.io/component=provisio
 
 :::warning Republish Bundles After Publishing a Resource Type
 
-Bundles burn in their dependency schema when they are published, and Massdriver validates every dependency against that schema before a deployment runs. Whenever you change the schema of any resource type, be sure to run `mass bundle build` and `mass bundle publish` on the bundles that depend on it.
+A published bundle keeps the dependency schemas it was built with, and Massdriver validates each dependency against them before a deployment runs. After you change a resource type's schema, run `mass bundle build` and `mass bundle publish` for every bundle that depends on it.
 
 :::
 
