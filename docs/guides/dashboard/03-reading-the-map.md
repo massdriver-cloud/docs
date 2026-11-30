@@ -55,7 +55,7 @@ Where something happens, the environment ripples and a flash rises over it. By d
 | 👍 | A deployment was approved |
 | 👎 | A deployment was rejected |
 | 🚨 | An alarm fired |
-| 🩺 | An instance's health changed (`md/v2/health` or `md/v1/health`) |
+| 🩺 | An instance's health changed (`md/v1/health`) |
 | 📊 | An instance's usage changed (`md/v1/usage`) |
 | 📈 | An instance's traffic changed (`md/v1/traffic`) |
 | 📣 | An environment's banner changed (`md/v1/banner`) |

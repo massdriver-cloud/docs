@@ -117,7 +117,7 @@ Massdriver Constellation streams the stash, so each key shows the moment it is s
 Open a second terminal and set a few [well-known keys](/guides/stash/well-known-keys):
 
 ```bash
-mass alpha stash set billing-dev-app.md/v2/health '{"state": "degraded"}' --format json
+mass alpha stash set billing-dev-app.md/v1/health '{"state": "degraded"}' --format json
 ```
 
 `billing-dev` ripples and a 🩺 rises out of it. The ticker draws the change the way the widget looks, without the key: `🩺 Billing / Development · ● degraded`, with the dot in amber. In the side panel, the instance's dot turns amber too. Start with `--flashes words` to see the event's name in both places instead of the emoji.
@@ -158,7 +158,7 @@ The bar is amber from 80% and red from 95%. A 📊 rises, and the ticker draws a
 Set the health back when you are done:
 
 ```bash
-mass alpha stash set billing-dev-app.md/v2/health '{"state": "healthy"}' --format json
+mass alpha stash set billing-dev-app.md/v1/health '{"state": "healthy"}' --format json
 ```
 
 See [Stash and annotations](/guides/dashboard/stash-and-annotations) for every widget, and for the notes and widgets you pin yourself.

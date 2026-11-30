@@ -270,14 +270,14 @@ The attributes of the entity that holds the entry. For a deployment's entry, the
       "id": "9e4c2a7b-1d3f-4b6e-8a0c-5f2d7b9e1c34",
       "key": "md/v1/health",
       "label": "Health",
-      "format": "text",
+      "format": "json",
       "immutable": false,
       "sensitive": false,
       "expires_at": "2026-11-24T06:54:03Z",
       "updated_at": "2026-11-24T06:44:03Z",
       "scope": { "kind": "instance", "id": "api-prod-database" },
-      "value": "degraded",
-      "data": null
+      "value": "{\"state\": \"degraded\"}",
+      "data": { "state": "degraded" }
     },
     "actor": {
       "service_account_id": "c3e9a7b2-5d1f-4a8e-b6c0-9f2d4e7a1b85",
@@ -302,6 +302,6 @@ The attributes of the entity that holds the entry. For a deployment's entry, the
 
 | To send | Events | Condition |
 |---|---|---|
-| Health changes to `down` | `stash_entry.set` | `.data.entity.key == "md/v1/health" and .data.entity.value == "down"` |
+| Health changes to `down` | `stash_entry.set` | `.data.entity.key == "md/v1/health" and .data.entity.data.state == "down"` |
 | Banners in production | `stash_entry.set` | `.data.entity.key == "md/v1/banner" and .data.attributes["md-environment"] == "prod"` |
 | Entries deleted by a person | `stash_entry.deleted` | `.data.actor.account_id != null` |

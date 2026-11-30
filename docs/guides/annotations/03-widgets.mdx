@@ -35,8 +35,7 @@ To hide automatic widgets, click the **Widgets** button in the canvas toolbar, a
 
 | Key | Set on | Format | Widget | Add by hand |
 |---|---|---|---|---|
-| `md/v2/health` | Instance | JSON | [Status dot](#status-dot) | yes |
-| `md/v1/health` | Instance | TEXT | [Status dot](#status-dot) | yes |
+| `md/v1/health` | Instance | JSON | [Status dot](#status-dot) | yes |
 | `md/v1/usage` | Instance | JSON | [Usage bar](#usage-bar) | yes |
 | `md/v1/traffic` | Instance | JSON | [Traffic](#traffic) on the lines that leave the instance | yes |
 | `md/v1/banner` | Environment | JSON | [Banner](#banner) | yes |
@@ -57,22 +56,14 @@ The `md/` prefix is reserved. The server checks each write to an `md/` key. See 
 
 A colored dot in the header of an instance node. The tooltip shows the label and the value, for example `Health: degraded`.
 
-### Automatic: `md/v2/health`
+### Automatic: `md/v1/health`
 
 Set on the instance. Format: JSON.
 
-The value must match the [`md/v2/health` schema](/guides/stash/well-known-keys#mdv2health). `state` is the word shown with the dot. `color` is optional.
+The value must match the [`md/v1/health` schema](/guides/stash/well-known-keys#mdv1health). `state` is the word shown with the dot. `color` is optional.
 
 ```bash
-mass alpha stash set billing-dev-app.md/v2/health '{"state": "Rolling out", "color": "blue"}' --format json
-```
-
-When an instance has both `md/v2/health` and `md/v1/health`, the dot shows `md/v2/health`.
-
-`md/v1/health` still works. Its value is the state as TEXT, and the state sets the color:
-
-```bash
-mass alpha stash set billing-dev-app.md/v1/health degraded
+mass alpha stash set billing-dev-app.md/v1/health '{"state": "Rolling out", "color": "blue"}' --format json
 ```
 
 ### What it looks like
@@ -94,7 +85,7 @@ Without a color, the state sets the color:
 | `healthy`, `ok`, or `up` | Green |
 | `degraded`, `warning`, or `recovering` | Amber |
 | `down`, `failed`, or `error` | Red |
-| any other text | Gray |
+| any other state | Gray |
 
 The match ignores case and spaces at each end.
 

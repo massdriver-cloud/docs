@@ -80,7 +80,7 @@ mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/changes/$MASSDRIVER_STEP_P
 Show an instance's health on the canvas for ten minutes:
 
 ```bash
-mass alpha stash set billing-dev-app.md/v1/health degraded --ttl 600
+mass alpha stash set billing-dev-app.md/v1/health '{"state": "degraded"}' --format json --ttl 600
 ```
 
 Show a maintenance banner on an environment for two hours:

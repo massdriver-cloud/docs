@@ -73,10 +73,10 @@ Do not put secrets in labels. A label is not encrypted. `--sensitive` encrypts a
 
 ## Widgets
 
-The `md/v2/health`, `md/v1/usage`, and `md/v1/traffic` keys on the instance, and the `md/v1/banner` and `md/v1/links` keys on the environment, show [widgets](/guides/annotations/widgets) on the canvas. Health, usage, and traffic show live data. A provisioner can set a first value, for example `md/v2/health` with the state `healthy` after a successful apply. A metrics job, such as the [`stash-sync` automation](/guides/stash/recipes#sync-metrics-with-stash-sync), keeps the values current.
+The `md/v1/health`, `md/v1/usage`, and `md/v1/traffic` keys on the instance, and the `md/v1/banner` and `md/v1/links` keys on the environment, show [widgets](/guides/annotations/widgets) on the canvas. Health, usage, and traffic show live data. A provisioner can set a first value, for example `md/v1/health` with the state `healthy` after a successful apply. A metrics job, such as the [`stash-sync` automation](/guides/stash/recipes#sync-metrics-with-stash-sync), keeps the values current.
 
 ```bash
-mass alpha stash set "$MASSDRIVER_INSTANCE_ID.md/v2/health" '{"state": "healthy"}' --format json
+mass alpha stash set "$MASSDRIVER_INSTANCE_ID.md/v1/health" '{"state": "healthy"}' --format json
 ```
 
 ## Deployment results
