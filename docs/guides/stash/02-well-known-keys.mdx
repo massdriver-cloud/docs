@@ -34,6 +34,7 @@ These are the widget keys:
 | `md/v1/usage` | Instance | JSON | `instance.usage_bar` | Usage bar on the instance |
 | `md/v1/traffic` | Instance | JSON | `link.traffic` | Traffic on the lines that leave the instance |
 | `md/v1/urls` | Instance | JSON | `instance.urls` | Docs, API, and App buttons in the instance panel |
+| `md/v1/inventory` | Instance | JSON | `instance.inventory` | The cloud resources that the instance manages |
 | `md/v1/banner` | Environment | JSON | `environment.banner` | Banner across the top of the environment |
 | `md/v1/links` | Environment | JSON | `environment.header_link` | Links in the environment header |
 | `md/v1/oncall` | Environment | JSON | `environment.oncall` | On-call card on the environment canvas |
@@ -248,6 +249,55 @@ The value needs at least one field.
 ```bash
 mass alpha stash set billing-dev-app.md/v1/urls '{"docs_url": "https://docs.example.com/billing", "app_url": "https://billing.example.com"}' --format json
 ```
+
+## `md/v1/inventory`
+
+The cloud resources that an instance manages. Set on an instance. Format: JSON. Widget name: `instance.inventory`.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.massdriver.cloud/stash/md/v1/inventory.json",
+  "type": "object",
+  "required": ["resources"],
+  "additionalProperties": false,
+  "properties": {
+    "resources": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": ["type", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "id": { "type": "string", "minLength": 1, "maxLength": 2048 },
+          "key": { "type": ["string", "integer"], "minLength": 1, "maxLength": 255, "minimum": 0 }
+        }
+      }
+    }
+  }
+}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `resources` | yes | Up to 1,000 cloud resources. The list can be empty. |
+| `resources[].type` | yes | The resource type, such as `aws_s3_bucket`, up to 255 characters. |
+| `resources[].name` | yes | The resource name, such as `logs`, up to 255 characters. |
+| `resources[].id` | no | The cloud ID, such as an ARN, up to 2048 characters. |
+| `resources[].key` | no | The `for_each` key (a string, up to 255 characters) or the `count` index (an integer, 0 or more) that tells resources with the same type and name apart. |
+
+The value is not sensitive. Everyone who can view the project can see the cloud IDs.
+
+```bash
+mass alpha stash set billing-prod-app.md/v1/inventory \
+  '{"resources": [{"type": "aws_s3_bucket", "name": "logs", "id": "arn:aws:s3:::ecomm-prod-logs"}, {"type": "aws_subnet", "name": "private", "key": 0, "id": "subnet-0a1b2c3d"}, {"type": "aws_iam_role", "name": "task", "key": "worker"}]}' \
+  --format json
+```
+
+A provisioner can set this key after an apply. See [Stash for provisioners](/guides/stash/provisioners#inventory).
 
 ## `md/v1/oncall`
 

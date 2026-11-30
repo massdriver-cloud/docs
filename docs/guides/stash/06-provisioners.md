@@ -79,6 +79,23 @@ The `md/v1/health`, `md/v1/usage`, and `md/v1/traffic` keys on the instance, and
 mass alpha stash set "$MASSDRIVER_INSTANCE_ID.md/v1/health" healthy
 ```
 
+## Inventory
+
+A deployment can write its own instance's stash. After an apply, a step can list the cloud resources in the state and write them to [`md/v1/inventory`](/guides/stash/well-known-keys#mdv1inventory). The `key` comes from the `count` index or the `for_each` key. The `id` is the resource's ARN, or its `id` when it has no ARN. Data sources are left out.
+
+```bash
+tofu show -json \
+  | jq -c '{resources: [
+      .values.root_module // {} | recurse(.child_modules[]?) | .resources[]?
+      | select(.mode == "managed")
+      | {type, name, key: .index, id: (.values.arn // .values.id)}
+      | with_entries(select(.value != null))
+    ]}' \
+  | mass alpha stash set "$MASSDRIVER_INSTANCE_ID.md/v1/inventory" - --format json
+```
+
+With Terraform, use `terraform show -json`. The key holds up to 1,000 resources.
+
 ## Deployment results
 
 A provisioner can write the result of each step to [well-known deployment result keys](/guides/stash/well-known-keys#deployment-results). Each key has the same shape for every tool.
