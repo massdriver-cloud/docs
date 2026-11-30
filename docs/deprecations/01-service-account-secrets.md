@@ -33,7 +33,7 @@ Access tokens replace service account secrets in all of the places above.
 - You can revoke an access token with the [`revokeAccessToken`](/api/graphql/operations/mutations/revoke-access-token) mutation. Other tokens for the same service account continue to work.
 - Massdriver shows the token value one time, when you create the token. Copy it and keep it in your secret store.
 
-When you create a service account, Massdriver also creates an access token named "Default" for it. To create more tokens for a service account, use the [`createServiceAccountAccessToken`](/api/graphql/operations/mutations/create-service-account-access-token) mutation.
+When you create a service account, Massdriver also creates an access token named "Default" for it, with the expiry you set in `defaultAccessTokenExpirationInMinutes`. To create more tokens, call the [`createServiceAccountAccessToken`](/api/graphql/operations/mutations/create-service-account-access-token) mutation authenticated as that service account. A service account can create tokens only for itself.
 
 Send an access token in the same places as the secret:
 

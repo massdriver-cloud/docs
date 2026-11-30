@@ -16,18 +16,16 @@ Before getting started, you'll need:
 
 :::
 
-## Creating needed files
+## Files
 
-This guide will walk you through the process of creating a basic Dockerfile for your application. First, let's create 2 files in your application's directory:
+Create two files in the application's directory:
 
-* `Dockerfile`
-* `.dockerignore`
+* `Dockerfile`: the steps that build the image and the command that runs the application
+* `.dockerignore`: files and directories to leave out of the build context
 
-The `Dockerfile` is a list of step by step instructions for the container at startup so that it can run your application. The `.dockerignore` file will allow you to set certain files or directories for your `Dockerfile` to ignore.
+## Example Dockerfile
 
-## Dockerfile example
-
-Let's get started with a basic `Dockerfile`. We'll use Python.
+A basic Python `Dockerfile`:
 
 ```dockerfile
 FROM python:3.8-slim-buster
@@ -45,17 +43,15 @@ EXPOSE 8080
 CMD ["python3", "-m" , "flask", "run", "--host=0.0.0.0"]
 ```
 
-Now let's break down each section:
+* `FROM python:3.8-slim-buster`: the base image, with Python and its tooling.
+* `WORKDIR /app`: the working directory for the following instructions.
+* `COPY requirements.txt requirements.txt`: copies `requirements.txt` to `/app/requirements.txt`.
+* `RUN pip3 install -r requirements.txt`: installs the dependencies.
+* `COPY . .`: copies the source code into `/app`, except what `.dockerignore` lists.
+* `EXPOSE 8080`: documents the port the application listens on.
+* `CMD [...]`: the command the container runs. `--host=0.0.0.0` makes Flask listen outside the container.
 
-* `FROM python:3.8-slim-buster`: This line is telling the `Dockerfile` where to download a base image from. The base image also has its own set of step by step instructions, and will also download the tools and packages needed to run my Python application.
-* `WORKDIR /app`: We want to set a working directory within the container for my application. This tells Docker to use `/app` within the container as the default path for all subsequent commands.
-* `COPY requirements.txt requirements.txt`: We're telling the container to `COPY` the `requirements.txt` file and then I tell Docker where to put it. In this case, we are copying the file to `/app/requirements.txt`.
-* `RUN pip3 install -r requirements.txt`: Now we're instructing the container to `RUN` the command `pip3 install` for all of my Python app dependencies listed in my `requirements.txt` file.
-* `COPY . .`: Now that we have the Python base image installed, and all of my Python app dependencies, we now want to copy the source code into the image. We're saying `COPY` all files here `.` to my `WORKDIR` of `/app` (excluding any files/directories listed in my `.dockerignore`).
-* `EXPOSE 8080`: This command exposes the internal container port of `8080` so that the runtime running the container can access the image.
-* `CMD ["python3", "-m" , "flask", "run", "--host=0.0.0.0"]`: Finally, we're telling Docker to run a specific command using `CMD`. We're also making the application visible outside of the container using `--host=0.0.0.0`.
-
-Your directory structure should now look similar to this:
+The directory now looks like:
 
 ```bash
 python-app
@@ -65,4 +61,4 @@ python-app
 |____ .dockerignore
 ```
 
-These are the basic components of a `Dockerfile`. For a more specific template for your desired language, check out [templates](./03-templates.md)
+For other languages, see [templates](./03-templates.md).

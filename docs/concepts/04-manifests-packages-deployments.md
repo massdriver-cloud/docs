@@ -6,15 +6,13 @@ sidebar_label: Components, Instances & Deployments
 image: /img/og/concepts-components-instances.png
 ---
 
-This page covers the lifecycle of infrastructure from blueprint to deployed resources.
-
 ## Components
 
-A **component** (previously called a "manifest") is a [bundle](/concepts/bundles) that has been added to a project's blueprint with a specific use case.
+A **component** is a [bundle](/concepts/bundles) added to a project's blueprint for one use case. Components were previously called **manifests**.
 
-For example: You may add the `aws-elasticache-redis` bundle to a project for multiple use cases — one component for `user-sessions` and a second component for `caching`.
+A project can use one bundle for several components. For example, the `aws-elasticache-redis` bundle can be one component for `user-sessions` and another for `caching`.
 
-In the example below, an **SNS Topic** is added to the project for tracking _created orders_ in an e-commerce application.
+Below, an **SNS Topic** is added to a project to track created orders in an e-commerce application.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/add-component.webm" type="video/webm" />
@@ -22,25 +20,25 @@ In the example below, an **SNS Topic** is added to the project for tracking _cre
 
 ## Instances
 
-An **instance** (previously called a "package") is a component as it exists in a specific [environment](/concepts/projects-and-environments) (e.g. production, staging, US West, etc).
+An **instance** is a component in one [environment](/concepts/projects-and-environments), such as production or US West. It is the intersection of an environment and a component. Instances were previously called **packages**.
 
-> An instance is the intersection of an environment and a component.
-
-In Massdriver, naming conventions for cloud resources are managed for you. The instance's identifier can be seen by clicking on the component and selecting the `Details` tab. The `ID` will be the naming prefix for all resources created when this instance is deployed.
+The instance ID is `<project>-<environment>-<component>`, for example `ecomm-prod-db`. Massdriver also gives each instance a name prefix for the cloud resources it creates, from the organization's [naming convention](/concepts/organization-settings#naming-convention). The instance ID is on the instance's **Overview** tab under **Identifiers → Instance ID**.
 
 ![Instance details panel](/img/screenshots/instance-details.png)
 
-### Instance Alarms
+Click a component on the canvas to open its instance. The instance panel has these tabs: **Overview**, **Config**, **History**, **Metadata**, **Secrets** (when the bundle declares secrets), **Monitor**, **Guide**, **Dependencies**, and **Resources**.
 
-Instances surface alarms in the **Monitor** tab of the instance pane. Click any component on the canvas, open **Monitor**, and Massdriver lists the alarms wired up for that instance. See [Monitoring & Alarms](/platform-operations/monitoring-and-alarms) for how to declare them.
+### Alarms
+
+The **Monitor** tab lists the instance's alarms. See [Monitoring & Alarms](/platform-operations/monitoring-and-alarms) for how bundles declare them.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/instance-alarms.webm" type="video/webm" />
 </video>
 
-### Instance Resources
+### Resources
 
-Every cloud resource an instance creates is tracked on the instance itself. Click an instance, open the **Resources** tab, and Massdriver shows the resource entries the provisioner produced — along with the ABAC tags attached to each. Drill into a single resource to see its individual properties (hostname, port, username, etc.), copy any value to your clipboard, or pull the URL straight from the panel.
+The **Resources** tab lists the [resources](/concepts/resources-and-types) the instance produced and the instances that consume each one. Expand a resource with **Show resource data** to see its payload, with sensitive fields masked. Each resource's menu has **Copy resource ID** and **Download as JSON/YAML…**.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/instance-resources.webm" type="video/webm" />
@@ -48,33 +46,32 @@ Every cloud resource an instance creates is tracked on the instance itself. Clic
 
 ## Deployments
 
-Deployments are a record of provisioning or decommissioning infrastructure or applications in Massdriver.
-
-Massdriver keeps a record of every deployment, whether provisioning or decommissioning infrastructure or applications.
+A deployment is the record of one attempt to provision, plan, or decommission an instance. Massdriver keeps every deployment. See [Deployments](/concepts/deployments) for statuses, the queue, and approvals.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/deploy-instance.webm" type="video/webm" />
 </video>
 
-### Deployment Comparison
+### Deployment comparison
 
-From an instance's **History** tab, pick any two deployments and Massdriver shows the parameter and version diff side-by-side. Toggle **Hide identical** to focus on what changed, search for a specific path, and pull receipts for an auditor or a debugging session in one view.
+On an instance's **History** tab, click **Compare deployments** and pick two. Massdriver shows the params and bundle version side by side. Toggle **Hide identical** or search by path. `mass deployment compare` does the same from the CLI.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/compare-deployments.webm" type="video/webm" />
 </video>
 
-## The Lifecycle
+## Lifecycle
 
 <ConceptLifecycle />
 
-1. **Bundle**: A reusable infrastructure template (e.g., "PostgreSQL Database")
-2. **Component**: A bundle added to a project for a specific purpose (e.g., "User Database")
-3. **Instance**: A component as it exists in a specific environment (e.g., "User Database in Production")
-4. **Deployment**: A record of provisioning, planning, or decommissioning that instance
+1. **Bundle**: a reusable infrastructure template, such as "PostgreSQL Database"
+2. **Component**: a bundle added to a project for one purpose, such as "User Database"
+3. **Instance**: a component in one environment, such as "User Database in Production"
+4. **Deployment**: one provision, plan, or decommission of that instance
 
 ## Related Documentation
 
 - [Bundles](/concepts/bundles) - Understanding bundle structure
 - [Projects & Environments](/concepts/projects-and-environments) - Organizing your infrastructure
 - [Resources & Resource Types](/concepts/resources-and-types) - How instances connect
+- [Deployments](/concepts/deployments) - Statuses, the queue, and approvals

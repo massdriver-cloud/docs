@@ -6,7 +6,7 @@ sidebar_label: Overview
 image: /img/og/applications.png
 ---
 
-Ship a service by writing about twenty lines of YAML. Your platform team has already decided how services run: the networking, the IAM, the logging, the autoscaling. That decision lives in a **runtime**. Your **application** says only what is yours: what it connects to, what it reads, and what it exposes.
+An **application** is a bundle with no IaC of its own. It is built on a **runtime**, a bundle your platform team publishes that decides how services run: networking, IAM, logging, and autoscaling. The application declares only what is specific to the service: its dependencies, the resources it exposes, its environment variables, and its secrets.
 
 ```yaml title="massdriver.yaml"
 name: orders-api
@@ -27,7 +27,7 @@ app:
       required: true
 ```
 
-That is the whole application. No Terraform, no Helm chart, no copy of someone else's module.
+That is the whole application.
 
 ## Who owns what
 
@@ -38,7 +38,7 @@ That is the whole application. No Terraform, no Helm chart, no copy of someone e
 | **Decides** | How the service runs: compute, network, IAM, logs | What the service needs and what it offers |
 | **Versioned** | On its own | On its own, pinned to the runtime version it was built on |
 
-Everything an application gets from its runtime is **inherited**. The application can add to it, but it cannot change it. When the platform team ships a fix, applications pick it up the next time they publish.
+Everything an application gets from its runtime is **inherited**. The application can add to it, but it cannot change it. When the platform team publishes a new runtime version, an application picks it up the next time it is published, if the version matches the application's `app.runtime` constraint.
 
 <EcsServiceApplications />
 
@@ -56,7 +56,7 @@ Common runtimes:
 - GCP Cloud Run
 - Kubernetes deployments, cron jobs, and jobs on EKS, AKS, GKE, or your own clusters
 
-A runtime is a bundle in your organization. You need `repo:pull` access to its repository to build on it. The [application-templates](https://github.com/massdriver-cloud/application-templates) repository is a starting point for writing one.
+A runtime is a bundle in your organization. You need `repo:pull` on its repository to build an application on it, because `mass bundle build` and `mass bundle publish` pull the runtime. The [application-templates](https://github.com/massdriver-cloud/application-templates) repository is a starting point for writing one.
 
 ## Next steps
 

@@ -7,7 +7,7 @@ sidebar_label: Organization Settings
 
 Organization settings hold behavior that applies across every project in the organization. Changing them requires the `organization:manageSettings` action, which the `organization:manage` umbrella includes. See [Access Control](/platform-operations/security/access-control) for how actions are granted.
 
-Settings are changed through the `updateOrganizationSettings` mutation. Only the settings you send are changed; the rest keep their current values.
+The naming convention and default tags are on the **Name prefix** and **Default tags** tabs of **Organization settings**. Every setting can be changed with the `updateOrganizationSettings` mutation. Only the settings you send are changed; the rest keep their current values.
 
 ```graphql
 mutation {
@@ -54,7 +54,7 @@ A template is composed from a fixed vocabulary. The examples below are for a `db
 | `{{component.suffix}}` | A short random token for the component. Shared by the component across environments | `a1b2` |
 | `{{attrs.<key>}}` | Any custom attribute your organization has declared | `{{attrs.cost_center}}` |
 
-`{{attrs.<key>}}` reads the attributes on the project, the environment, and the instance, merged together. The most specific level wins when the same key is set at more than one level.
+`{{attrs.<key>}}` reads the attributes on the project, the environment, and the component, merged together. The most specific level wins when the same key is set at more than one level.
 
 ### Filters
 
@@ -68,7 +68,7 @@ Liquid **tags** — anything in `{% %}` — are rejected. A template is a compos
 
 ### Rules
 
-A template is validated when you save it, so a broken template never reaches a deployment.
+A template is validated when you save it. A template that Liquid cannot parse is rejected. A template that renders to an empty string falls back to the default.
 
 - **The name should be distinct per instance.** The template should include `{{instance.id}}`, or `{{component.id}}` together with an environment atom, or `{{project.id}}` together with an environment atom and `{{instance.local_id}}`. `{{component.suffix}}` alone is not enough, because a component shares its suffix across every environment.
 - **Every atom must be in the table above.** An atom outside the vocabulary is rejected, and the error names it.
@@ -78,7 +78,7 @@ A template is validated when you save it, so a broken template never reaches a d
 
 ### When the name is applied
 
-The name is resolved when an instance is first created and does not change afterward. Adopting a convention, or changing one, affects the instances you create next. Instances that already exist keep the names their infrastructure is running under.
+The name is resolved when an instance is first created and does not change afterward, including when the instance is moved, copied, or forked. Adopting a convention, or changing one, affects the instances you create next. Instances that already exist keep the names their infrastructure is running under.
 
 ## Default bundle access
 
@@ -91,9 +91,7 @@ The name is resolved when an instance is first created and does not change after
 
 The grant `ALL_PROJECTS` creates is an ordinary grant row. It is listed on the repository and you can revoke it with `deleteGrant`, the same as a grant you author by hand.
 
-Two limits are worth knowing:
-
-- The setting applies to **bundle** repositories. Resource type repositories are catalog metadata and are not grant-gated, so they are unaffected.
+- The setting applies to **bundle** repositories. Resource type repositories are not grant-gated, so they are unaffected.
 - The setting applies **at creation**. Turning it on does not grant access to repositories that already exist, and turning it off does not revoke grants it created earlier.
 
 ## Default tags
@@ -124,19 +122,25 @@ Two tags are always sent, whatever the list contains:
 
 Massdriver reads `md-instance` back to attribute cloud costs and alarms to the instance.
 
-An organization that has not set `defaultTags` sends these tags:
+New organizations start with `defaultTags` set to:
+
+```json
+["md-project", "md-environment", "md-component", "md-repo", "md-instance", "md-bundle"]
+```
+
+An older organization that has never set `defaultTags` sends these tags instead:
 
 | Tag | Value |
 |-----|-------|
 | `managed-by` | `massdriver` |
 | `md-project` | The project id |
-| `md-target` | The environment id without the project part |
-| `md-manifest` | The component id without the project part |
-| `md-package` | The instance's name prefix |
+| `md-target` | The environment id without the project part (`target` is the previous name of environment) |
+| `md-manifest` | The component id without the project part (`manifest` is the previous name of component) |
+| `md-package` | The instance's name prefix (`package` is the previous name of instance) |
 
 ### Rules
 
-- **Once set, the list cannot be removed.** You can change the list, and an empty list is allowed, but you cannot return to the tags above.
+- **Once set, the list cannot be removed.** You can change the list, and an empty list is allowed, but you cannot return to the legacy tags above.
 - **Attributes in the list cannot be deleted.** Remove an attribute from `defaultTags` before you delete it.
 - **Cloud tag rules still apply.** Massdriver does not change tag values. GCP label values allow only lowercase letters, digits, `_`, and `-`, so a value such as `md-bundle` (`aws-aurora@1.2.3`) is not a valid GCP label. Bundles that provision GCP resources must convert or leave out such values. AWS and Azure limit a resource to 50 tags, and GCP to 64 labels.
 
@@ -144,7 +148,7 @@ An organization that has not set `defaultTags` sends these tags:
 
 The tags are sent with each deployment. An instance's resources get the new tags at its next deployment. Resources that are not deployed again keep the tags they have.
 
-Before you set `defaultTags` for the first time, read how the switch affects [AWS cost reports](/reference/integrations/aws-cost-and-usage-reports#switching-to-custom-default-tags), [Azure cost exports](/reference/integrations/azure-cost-management-exports#switching-to-custom-default-tags), and [alarms](/platform-operations/monitoring-and-alarms#switching-to-custom-default-tags). Also check cloud tag policies, cost reports, and scripts that use the tags in the table above.
+Before you set `defaultTags` for the first time, read how the switch affects [AWS cost reports](/reference/integrations/aws-cost-and-usage-reports#switching-to-custom-default-tags), [Azure cost exports](/reference/integrations/azure-cost-management-exports#switching-to-custom-default-tags), and [alarms](/platform-operations/monitoring-and-alarms#switching-to-custom-default-tags). Also check cloud tag policies, cost reports, and scripts that use the legacy tags.
 
 ## Related documentation
 

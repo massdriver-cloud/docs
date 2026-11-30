@@ -8,26 +8,25 @@ image: /img/og/concepts-projects-environments.png
 
 ## Projects
 
-Projects are the _blueprints_ of infrastructure and application architectures in Massdriver. A project acts as the parity boundary for deploying your architecture against multiple environments.
+A project is the blueprint of an architecture: the components on its canvas and the links between them. A project is the parity boundary for deploying that architecture to several environments.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/create-project.webm" type="video/webm" />
 </video>
 
-All environments in the same project will always have the same diagram, but scale and authentication can be customized per environment.
+Every environment in a project has the same components and links. Param values, bundle versions, and credentials can differ per environment. This supports:
 
-This allows for:
-
-* Running cost-efficient staging or [preview environments](/applications/preview_environments/overview) that have architectural parity with production
-* Managing applications and infrastructure in isolated tenant environments
-* Replicating infrastructure and applications between regions
+* Staging or [preview environments](/applications/preview_environments/overview) with architectural parity to production, at lower cost
+* Isolated environments per tenant
+* Replicating infrastructure and applications across regions
 
 ## Environments
 
-An environment is the _workspace_ that a bundle will be deployed to. Massdriver doesn't enforce any governance on how you design your environments.
+An environment is where a project's components are deployed. Each component becomes an [instance](/concepts/components-instances-deployments#instances) in each environment. Environments were previously called **targets**, and some API fields and `md_metadata` keys keep that name.
 
-Environments can be modeled by:
-- **Application stage**: production, staging, development
+Massdriver does not prescribe how you divide environments. Common schemes:
+
+- **Stage**: production, staging, development
 - **Region**: prod-usw, prod-eu
 - **Developer**: alice-dev, bob-dev (ephemeral)
 
@@ -35,15 +34,19 @@ Environments can be modeled by:
   <source src="/img/screenshots/create-environment.webm" type="video/webm" />
 </video>
 
-Massdriver separates authentication and scale from the parity that is enforced by a project. This allows environments to share the same "architecture" for staging and production, but have different scale for cost-saving purposes.
+### Environment defaults
 
-## Environment Comparison
+An environment default supplies a resource, such as a cloud credential or a shared network, to every instance in the environment that depends on its resource type. Set them from the canvas header with **Set environment defaults**, or with `mass environment default`. An environment has at most one default per resource type. See [Share Resources with Environments](/guides/share-resources).
 
-Open any environment, hit **Compare**, and pick two environments in the same project to see the diff across every component. Filter to a single component, toggle **Hide identical** to focus on what changed, or search for a specific path. Quick way to answer "what's different about staging vs production" or "what's missing in this PR env" without grepping params by hand.
+## Environment comparison
+
+Open an environment and click **Compare** to pick two environments in the same project. The diff covers every component and its params. Filter to one component, toggle **Hide identical**, or search by component or path.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/compare-environments.webm" type="video/webm" />
 </video>
+
+`mass environment compare` produces the same diff from the CLI.
 
 ## Related Documentation
 
