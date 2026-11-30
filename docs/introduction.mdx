@@ -1,0 +1,41 @@
+---
+id: introduction
+slug: /
+title: Massdriver Docs
+sidebar_label: Introduction
+hide_title: true
+hide_table_of_contents: true
+---
+
+import { Hero, HowItFits, JobCards } from "@site/src/components/Home";
+
+<Hero />
+
+## How the pieces fit
+
+<HowItFits />
+
+- **[Bundles](/concepts/bundles)** package an IaC module (OpenTofu, Terraform, Helm, or Bicep) with a params schema, the connections it needs, and the resources it produces. Bundle versions are published to a repository.
+- **[Resource types](/concepts/resources-and-types)** are JSON Schema contracts for what one bundle hands another. A **resource** is a deployment's output, such as a database's hostname and credentials, validated against its type.
+- **[Projects and environments](/concepts/projects-and-environments):** a project's blueprint holds **components**, each a bundle added for one use. Every environment of the project has one **[instance](/concepts/components-instances-deployments)** of each component, with its own params, version, secrets, and connections.
+- **[Deployments](/concepts/deployments)** provision, plan, or decommission an instance. Each one runs the bundle's IaC with the instance's params and credentials. There is no pipeline to maintain.
+- **[Continuous delivery](/continuous-delivery)** moves a change from one environment to the next by release channel, promotion, or fork. Each environment's access policies and approvals decide what reaches it.
+
+## Start from the job
+
+<JobCards />
+
+## Learn the fundamentals
+
+The getting started guides use example bundles from the [Massdriver catalog](https://github.com/massdriver-cloud/massdriver-catalog).
+
+1. **[Deploy your first bundle](/getting-started/deploying-first-bundle):** publish, configure, and deploy a bundle.
+2. **[Connect bundles](/getting-started/connecting-bundles):** pass resources between components.
+3. **[Create a bundle](/getting-started/creating-bundles):** build a bundle from existing IaC.
+4. **[Bundle metadata and schemas](/getting-started/using-bundle-metadata):** design params schemas and presets.
+
+## Community
+
+- [Slack](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA)
+- [GitHub](https://github.com/massdriver-cloud)
+- [Open-source Terraform modules](https://github.com/orgs/massdriver-cloud/repositories?q=&type=all&language=terraform&sort=)
