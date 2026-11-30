@@ -46,12 +46,6 @@ mass project clone ecomm ecomm-eu -n "Ecomm (EU)" -a region=eu
 mass project clone [source-project] [new-id] [flags]
 ```
 
-### Examples
-
-```
-mass project clone ecomm ecomm-copy
-```
-
 ### Options
 
 ```
@@ -59,6 +53,12 @@ mass project clone ecomm ecomm-copy
   -d, --description string          Optional project description
   -h, --help                        help for clone
   -n, --name string                 New project name (defaults to new-id if not provided)
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

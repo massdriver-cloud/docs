@@ -35,16 +35,16 @@ mass instance remote-reference remove ecomm-prod-api database
 mass instance remote-reference remove <instance-id> <field> [flags]
 ```
 
-### Examples
-
-```
-mass instance remote-reference remove ecomm-prod-api database
-```
-
 ### Options
 
 ```
   -h, --help   help for remove
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

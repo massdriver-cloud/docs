@@ -37,17 +37,17 @@ mass resource-type create my-resource-type -a owner=data,service=database
 mass resource-type create <name> [flags]
 ```
 
-### Examples
-
-```
-mass resource-type create my-resource-type -a owner=data,service=database
-```
-
 ### Options
 
 ```
   -a, --attributes stringToString   Custom attributes (e.g. -a owner=data,service=database) (default [])
   -h, --help                        help for create
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

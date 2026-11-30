@@ -44,17 +44,17 @@ mass deployment abort 12345678-1234-1234-1234-123456789012 --force
 mass deployment abort <deployment-id> [flags]
 ```
 
-### Examples
-
-```
-mass deployment abort 12345678-1234-1234-1234-123456789012 --force
-```
-
 ### Options
 
 ```
   -f, --force   Skip confirmation prompt
   -h, --help    help for abort
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

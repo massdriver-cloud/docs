@@ -51,16 +51,16 @@ mass instance export web-prod-app
 mass instance export <project>-<env>-<manifest> [flags]
 ```
 
-### Examples
-
-```
-mass instance export ecomm-prod-vpc
-```
-
 ### Options
 
 ```
   -h, --help   help for export
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO
