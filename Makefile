@@ -7,6 +7,8 @@ sync-gql-docs: # Generate GraphQL docs from remote schema
 	rm -rf ./docs/api/graphql/operations ./docs/api/graphql/types ./docs/api/graphql/deprecated
 	curl -fsS https://api.massdriver.cloud/graphql/v2/schema.graphql -o ./schema/schema.graphql
 	yarn gen:graphql
+	# graphql-markdown writes CRLF in directive locations.
+	find ./docs/api/graphql -name '*.mdx' -exec perl -pi -e 's/\r$$//' {} +
 
 .PHONY: yarn
 yarn:
