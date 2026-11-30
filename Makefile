@@ -1,12 +1,11 @@
-MDPATH?=../massdriver
-CLIPATH?=../mass
+MASS?=mass
 
-all: sync-cli-docs sync-gql-docs sync-authz-docs
+all: sync-cli-docs sync-gql-docs
 
 .PHONY: sync-gql-docs
 sync-gql-docs: # Generate GraphQL docs from remote schema
-	rm -rf ./docs/api/graphql/{operations,types,deprecated}
-	curl -s https://api.massdriver.cloud/graphql/v2/schema.graphql -o ./schema/schema.graphql
+	rm -rf ./docs/api/graphql/operations ./docs/api/graphql/types ./docs/api/graphql/deprecated
+	curl -fsS https://api.massdriver.cloud/graphql/v2/schema.graphql -o ./schema/schema.graphql
 	yarn gen:graphql
 
 .PHONY: yarn
@@ -22,6 +21,6 @@ dev:
 	docker run --rm -it -v ${PWD}:/app -w /app -p 3001:3000 node:20-alpine3.22 yarn start
 
 .PHONY: sync-cli-docs
-sync-cli-docs: # Generate CLI docs
+sync-cli-docs: # Generate CLI docs with the mass binary in MASS
 	rm -rf ./docs/reference/cli/commands/
-	rsync -a ${CLIPATH}/docs/generated/ ./docs/reference/cli/commands/
+	${MASS} docs -d ./docs/reference/cli/commands
