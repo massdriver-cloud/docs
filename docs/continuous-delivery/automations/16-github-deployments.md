@@ -7,8 +7,8 @@ description: Show Massdriver deployments as GitHub Deployments.
 image: /img/og/automation-github-deployments.png
 ---
 
-Show Massdriver deployments as [GitHub Deployments](https://docs.github.com/en/rest/deployments/deployments) in the
-repository that holds the code of an instance.
+Shows Massdriver deployments as [GitHub Deployments](https://docs.github.com/en/rest/deployments/deployments) in
+the repository that holds the code of an instance.
 
 The repository comes from the `github_repo` attribute, in the form `owner/name`. Massdriver attributes are set on
 projects, environments, and components, and every instance below them gets them. Declare `github_repo` as a
@@ -26,7 +26,7 @@ For each Massdriver deployment, the automation creates one GitHub deployment and
 
 `PLAN` deployments are skipped.
 
-- The GitHub environment is the Massdriver environment, such as `prod`. Set `GITHUB_ENVIRONMENT_NAME` to
+- The GitHub environment is the Massdriver environment, such as `prod`. Set `github.environment_name` to
   `project-environment` to use `api-prod` instead.
 - The ref is the value of the `github_ref` attribute. Without it, the ref is the default branch of the repository.
 - The GitHub deployment has the task `massdriver` and a payload with `massdriver_deployment_id`, `instance`,
@@ -35,27 +35,74 @@ For each Massdriver deployment, the automation creates one GitHub deployment and
 - GitHub does not merge the default branch into the ref and does not wait for commit checks, because the
   deployment already ran.
 
-## Configuration
+### Results in the stash
 
-| Variable | Default | |
+With `MASSDRIVER_API_KEY` set, the automation writes the commit that GitHub resolved the ref to, for each
+Massdriver deployment:
+
+| Key | Stash | Label | Value |
+|---|---|---|---|
+| `md/v1/source` | The deployment | Source | `{"repo": "acme/api", "ref": "main", "commit": "a41c9e2...", "url": "https://github.com/acme/api/commit/a41c9e2..."}`. `url` is left out when `github.api_url` is neither github.com nor a GitHub Enterprise Server `/api/v3` URL. |
+
+Entries in a deployment's stash are immutable. When Massdriver sends an event again, the first value stays.
+
+The keys become widgets once the server's widget catalog has them. Until then, the server rejects an `md/` key that
+is not in the catalog. Set `results.prefix` to a prefix outside `md/`, such as `results/v1`, to see each result as a
+metadata row with its label meanwhile. A failed write is logged at `debug` and never fails the event, so Massdriver
+does not send it again.
+
+Without `MASSDRIVER_API_KEY`, the automation does not call the Massdriver API.
+
+## Settings
+
+Every key is optional. An unknown key stops the automation at start. The bundle's **Settings** params have the
+keys of the config file, except `github.token_env`: the bundle always passes the token as `GITHUB_TOKEN`. The full
+commented file is
+[config.example.yaml](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/github-deployments/config.example.yaml).
+
+| Key | Default | |
 |---|---|---|
-| `MASSDRIVER_SIGNING_SECRET` | | Required. The `whsec_` signing secret of the event destination. |
-| `GITHUB_TOKEN` | | Required. A GitHub token with the `Deployments: write` and `Metadata: read` repository permissions (fine-grained), or the `repo_deployment` scope (classic). |
-| `GITHUB_API_URL` | `https://api.github.com` | For GitHub Enterprise Server, `https://<host>/api/v3`. |
-| `MASSDRIVER_APP_URL` | `https://app.massdriver.cloud` | The URL of the Massdriver UI, for the status links. |
-| `GITHUB_REPO_ATTR_KEY` | `github_repo` | The attribute that names the repository. |
-| `GITHUB_REF_ATTR_KEY` | `github_ref` | The attribute that names the ref. |
-| `GITHUB_ENVIRONMENT_NAME` | `environment` | `environment` or `project-environment`. |
-| `PORT` | `8080` | |
+| `github.api_url` | `https://api.github.com` | For GitHub Enterprise Server, `https://<host>/api/v3`. |
+| `github.token_env` | `GITHUB_TOKEN` | The variable that holds the GitHub token. |
+| `github.repo_attribute` | `github_repo` | The instance attribute that names the repository, as `owner/name`. |
+| `github.ref_attribute` | `github_ref` | The instance attribute that names the ref. |
+| `github.environment_name` | `environment` | `environment` (such as `prod`) or `project-environment` (such as `api-prod`). |
+| `massdriver.app_url` | `https://app.massdriver.cloud` | The Massdriver UI, for the status links. |
+| `results.prefix` | `md/v1` | The start of the [result](#results-in-the-stash) keys. |
 
-The automation does not call the Massdriver API.
+## Secrets
+
+| Variable | |
+|---|---|
+| `GITHUB_TOKEN` | Required, or the variable that `github.token_env` names. A GitHub token with the `Deployments: write` and `Metadata: read` repository permissions (fine-grained), or the `repo_deployment` scope (classic). |
+
+`MASSDRIVER_SIGNING_SECRET` is required. `MASSDRIVER_API_KEY` turns on the stash results and needs
+`MASSDRIVER_ORGANIZATION_ID`. These and the other shared variables are in the
+[common settings](/continuous-delivery/automations#common-settings).
+
+## Permissions
+
+Without `MASSDRIVER_API_KEY`, none. With it, the service account needs `stash:write` on the instances. The bundle
+always sets `MASSDRIVER_API_KEY`, so deployed with the bundle, the service account needs `stash:write` and
+`organization:manageEventDestinations`.
+
+## Host
+
+The bundle serves the automation at **Ingress > Host**. `/hooks/massdriver` must be public. See
+[Deploy](/continuous-delivery/automations/deploy) for the platform details.
 
 ## Event destination
+
+The bundle creates a destination for `deployment.started`, `deployment.completed`, `deployment.failed`, and
+`deployment.aborted`, with a condition that drops `PLAN` deployments and instances without the repository
+attribute. The condition uses `github.repo_attribute`.
+
+To create it yourself:
 
 ```bash
 mass event destination create \
   --name github-deployments \
-  --url https://automations.example.com/hooks/massdriver \
+  --url https://github-deployments.example.com/hooks/massdriver \
   --event-type deployment.started \
   --event-type deployment.completed \
   --event-type deployment.failed \
@@ -63,7 +110,7 @@ mass event destination create \
   --condition '.data.metadata.deployment_action != "PLAN" and (.data.attributes.github_repo // "") != ""'
 ```
 
-If you change `GITHUB_REPO_ATTR_KEY`, change `github_repo` in the condition too.
+If you change `github.repo_attribute`, change `github_repo` in the condition too.
 
 Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET`.
 
@@ -71,9 +118,10 @@ Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET`.
 
 ```bash
 docker run -p 8080:8080 \
+  -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_SIGNING_SECRET=whsec_... \
   -e GITHUB_TOKEN=github_pat_... \
-  massdrivercloud/massdriver-automations:latest run github-deployments
+  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run github-deployments
 ```
 
 ## Limits
@@ -84,8 +132,9 @@ docker run -p 8080:8080 \
   deployment in the 100 newest `massdriver` deployments of the environment. Run one replica.
 - A `started` event that arrives after the deployment ended adds no status.
 - A GitHub error returns `500`, so Massdriver sends the event again.
-- Custom attribute keys allow only letters, digits, and underscores, so the keys use underscores. A custom attribute has a fixed list of values. Add each repository and ref to that list.
+- Custom attribute keys allow only letters, digits, and underscores, so the keys use underscores. A custom
+  attribute has a fixed list of values. Add each repository and ref to that list.
 - GitHub marks older successful deployments in the same environment as inactive. Two components that use one
   repository and one environment replace each other's active deployment. Use separate repositories, or set
-  `GITHUB_ENVIRONMENT_NAME=project-environment` when the components are in different projects.
+  `github.environment_name: project-environment` when the components are in different projects.
 - Authentication is by token. GitHub App authentication is not supported.
