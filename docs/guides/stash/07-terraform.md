@@ -24,7 +24,7 @@ The [Massdriver Terraform provider](https://registry.terraform.io/providers/mass
 The provider reads its credentials from `MASSDRIVER_*` environment variables.
 
 - **Outside a bundle**, such as in a CI pipeline, set `MASSDRIVER_API_KEY` and `MASSDRIVER_ORGANIZATION_ID`. Use a service account's access token, with `stash:view` and `stash:write`, and `stash:export` for sensitive values.
-- **Inside a bundle deployment**, the provider signs in with the deployment's token. Massdriver sets `MASSDRIVER_DEPLOYMENT_ID` and `MASSDRIVER_TOKEN`. An empty `provider "massdriver" {}` block is enough. The token can read and write the stash of the deployment, and of its instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies. When an API key is also set, the provider uses the API key for the stash.
+- **Inside a bundle deployment**, the provider signs in with the deployment's token. Massdriver sets `MASSDRIVER_DEPLOYMENT_ID` and `MASSDRIVER_TOKEN`. An empty `provider "massdriver" {}` block is enough. For what the token can read and write, see [Permissions](/guides/stash#permissions). When an API key is also set, the provider uses the API key for the stash.
 
 ## The `massdriver_stash_entry` resource
 
@@ -119,7 +119,7 @@ resource "massdriver_stash_entry" "release" {
 
 ### Read a value that another bundle wrote
 
-The database bundle writes `db/hostname` to its instance. The API bundle reads it.
+The database bundle writes `db/hostname` to its instance. The API bundle, whose instance is connected to a resource of the database instance, reads it.
 
 ```hcl
 data "massdriver_stash_entry" "db_hostname" {
@@ -145,4 +145,4 @@ locals {
 }
 ```
 
-A deployment's token can read the stash of its own instance, environment, component, project, and deployment. To read the stash of another instance, as in this example, also set `MASSDRIVER_API_KEY` to a token with `stash:view` on that instance. When both credentials are set, the provider uses the API key for the stash.
+A deployment's token can read the stash of each instance whose resources its instance uses as dependencies, without sensitive values. To read the stash of any other instance, also set `MASSDRIVER_API_KEY` to a token with `stash:view` on that instance. When both credentials are set, the provider uses the API key for the stash.

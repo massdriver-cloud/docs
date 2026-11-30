@@ -66,7 +66,7 @@ query {
 
 ## alphaSetStashEntry
 
-Sets a key. You need `stash:write`. The input replaces the whole entry. The mutation fails when the key has an immutable entry that has not expired, or when the stash has its maximum number of keys.
+Sets a key. You need `stash:write`. The input replaces the whole entry. A deployment's own token can set keys on that deployment and on its instance, environment, component, and project. The mutation fails when the key has an immutable entry that has not expired, or when the stash has its maximum number of keys.
 
 ```graphql
 mutation {
@@ -166,7 +166,7 @@ query {
 
 ## alphaUiNotices
 
-A query and a subscription for the [UI notices](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) that you can see in your organization. A notice is an `md/v1/ui-ephemeral-notice` entry that Massdriver sets when a project or environment is created. You see the notices of the projects and environments where you have `stash:view`.
+A query and a subscription for the [UI notices](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) that you can see in your organization. A notice is an `md/v1/ui-ephemeral-notice` entry that Massdriver sets when a project or environment is created, and on an environment when one of its deployments is proposed, approved, started, or completed. You see the notices of the projects and environments where you have `stash:view`.
 
 The query lists the notices, newest first. Expired notices are not returned. Read it when a page opens.
 

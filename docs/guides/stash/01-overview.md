@@ -111,7 +111,7 @@ AMI=$(mass alpha stash get billing-dev-app.ami-id) || {
 
 ### Keep a secret that a later step needs
 
-A sensitive entry is encrypted with your organization's key. Only callers with `stash:export` and the deployment's own token can read the value. It never shows in events, notes, or widgets.
+A sensitive entry is encrypted with your organization's key. Only callers with `stash:export`, and deployment tokens that can write the stash, can read the value. It never shows in events, notes, or widgets.
 
 ```bash
 terraform output -raw kubeconfig | mass alpha stash set billing-dev.kubeconfig - --sensitive
@@ -121,13 +121,7 @@ terraform output -raw kubeconfig | mass alpha stash set billing-dev.kubeconfig -
 
 - **Stashes do not inherit.** A key on an environment is not visible from the stash of its instances or deployments. To read it, read the environment's stash.
 - **A set replaces the whole entry.** The value, format, label, TTL, and flags all come from the new write. A setting that you leave out goes back to its default.
-- **TTL.** An entry with a TTL expires after that many seconds. An expired entry is not returned.
-- **Immutable.** An immutable entry cannot be set again until it expires or is deleted. You can delete it.
-- **Sensitive.** A sensitive value is encrypted. It is masked for callers without `stash:export`. It is never sent in events and never available to notes or widgets.
-- **Labels.** An entry with a label shows as a row on the Metadata panels. A label is not encrypted.
 - **Well-known keys.** Keys that start with `md/` are reserved. The server checks each `md/` write against the key's schema. See [Well-known keys](/guides/stash/well-known-keys).
-- **Permissions.** `stash:view`, `stash:write`, and `stash:export` control who can read, write, and read sensitive values. See [Permissions](#permissions).
-- **Events.** Each set and delete sends an event. See [Events](#events).
 
 ## Entries
 
@@ -136,10 +130,10 @@ terraform output -raw kubeconfig | mass alpha stash set billing-dev.kubeconfig -
 | Key | Letters, digits, and the characters `_`, `.`, `/`, and `-`. Up to 255 characters. |
 | Value | Always a string. Massdriver returns it exactly as written. It cannot contain the null character. |
 | Format | `TEXT` (the default) or `JSON`. A `JSON` value must be a JSON object. The API also returns a `JSON` value parsed, in the `data` field. |
-| Label | Optional. A name for the entry, up to 255 characters. |
-| TTL | Optional. Seconds until the entry expires, up to 315360000 (10 years). An expired entry is deleted soon after it expires. Without a TTL, the entry stays until you delete it. |
-| Immutable | Optional. When true, the key cannot be set again until the entry expires or is deleted. An immutable write fails when the key already has a value. |
-| Sensitive | Optional. When true, the value is encrypted with your organization's key. A well-known `md/` key cannot be sensitive. |
+| Label | Optional. A name for the entry, up to 255 characters. An entry with a label shows as a row on the Metadata panels. A label is not encrypted. |
+| TTL | Optional. Seconds until the entry expires, up to 315360000 (10 years). An expired entry is not returned, and is deleted within 10 minutes. Without a TTL, the entry stays until you delete it. |
+| Immutable | Optional. When true, the key cannot be set again until the entry expires or is deleted. You can delete it. An immutable write fails when the key already has a value. |
+| Sensitive | Optional. When true, the value is encrypted with your organization's key and masked for callers without `stash:export`. It is never sent in events and never available to notes or widgets. A well-known `md/` key cannot be sensitive. |
 
 ## Limits
 
@@ -162,11 +156,11 @@ The stash has its own [access control](/platform-operations/security/access-cont
 
 Each action is checked against the entity that holds the entries: the project, environment, component, or instance. A deployment's entries belong to its instance. Conditions on that entity's attributes apply. `stash:view` does not come with `project:view`. Grant it on its own.
 
-A deployment's own credentials do not use these actions. A deployment can read and write the stash of that deployment and of its instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies.
+A deployment's own credentials do not use these actions. A deployment can read and write the stash of that deployment and of its instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies, without their sensitive values.
 
 ## Events
 
-Each set and delete sends an event. An entry that expires sends no event.
+Each set and delete sends an event. An entry that expires sends no event. A key that Massdriver sets itself, such as a [UI notice](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice), sends only the `alphaStashEvents` event.
 
 - The `projectEvents`, `environmentEvents`, `instanceEvents`, and `deploymentEvents` subscriptions send an `AlphaStashEntryEvent`. Which subscriptions get it depends on the entity that holds the entry.
 - The audit log and [event destinations](/platform-operations/event-destinations/events/projects-environments#stash-entry) get `stash_entry.set` and `stash_entry.deleted` events.
@@ -190,7 +184,7 @@ The [`alphaStashEvents`](/guides/stash/api#alphastashevents) subscription also s
 | The deployment's details | A **Results** section and a **Deployment metadata** section with the deployment's labeled entries |
 | The **Metadata** card on the project overview | The project's labeled entries |
 | The canvas and the environment header | Automatic widgets from `md/v1/` keys, and widgets and notes that you pin |
-| The notice bell in the app header | Notices when a project or environment is created |
+| The notice bell in the app header | Notices when a project or environment is created, and when a deployment is proposed, approved, started, or finished |
 
 These places update when a stash value changes. You do not need to reload the page. An entry that expires does not send an update. The UI removes it when its time ends.
 
