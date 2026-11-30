@@ -93,7 +93,7 @@ On the instance, open the **Dependencies** tab, open the menu on the dependency,
   <source src="/img/screenshots/set-remote-reference.webm" type="video/webm" />
 </video>
 
-A remote reference cannot be set or removed while the instance is provisioned or failed. Set it before the first deployment, or decommission the instance first.
+A remote reference can be set or removed at any time. It takes effect on the instance's next deployment.
 
 From the CLI:
 
