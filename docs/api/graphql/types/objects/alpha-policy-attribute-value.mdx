@@ -51,6 +51,7 @@ A value that a policy condition can name for an attribute key.
 type AlphaPolicyAttributeValue {
   value: String!
   label: String!
+  instanceCount: Int
 }
 ```
 
@@ -65,6 +66,13 @@ The value to put in the condition, for example `prod`.
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaPolicyAttributeValue.<b>label</b></code>](#label)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#label\} 
 A name to show for the value. For `md-project` it is the project name; otherwise it is the value.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaPolicyAttributeValue.<b>instanceCount</b></code>](#instance-count)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/api/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#instance-count\} 
+The number of instances in your organization that a condition with this value matches. An instance matches a
+custom attribute value that is set on the instance or on its project, environment, or component. A bundle name
+without a version matches instances on every version of the bundle. Null for keys that instances do not have,
+such as `md-resource-type` and `md-repo-artifact-type`.
 
 
 

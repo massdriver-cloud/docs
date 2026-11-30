@@ -5247,6 +5247,14 @@ type AlphaPolicyAttributeValue {
 
   "A name to show for the value. For `md-project` it is the project name; otherwise it is the value."
   label: String!
+
+  """
+  The number of instances in your organization that a condition with this value matches. An instance matches a
+  custom attribute value that is set on the instance or on its project, environment, or component. A bundle name
+  without a version matches instances on every version of the bundle. Null for keys that instances do not have,
+  such as `md-resource-type` and `md-repo-artifact-type`.
+  """
+  instanceCount: Int
 }
 
 """
