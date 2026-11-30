@@ -81,11 +81,11 @@ export function TrafficState({ state, label }) {
   );
 }
 
-export function StatusDotState({ tone, label }) {
+export function StatusDotState({ tone, color, label }) {
   return (
     <Figure label={label} width={150} height={44}>
       <rect className={s.node} x={2} y={4} width={146} height={36} rx={6} />
-      <circle cx={16} cy={22} r={5} style={{ fill: TONE_VAR[tone] }} />
+      <circle cx={16} cy={22} r={5} style={{ fill: color ?? TONE_VAR[tone] }} />
       <text className={s.strong} x={28} y={26}>
         billing-dev-app
       </text>

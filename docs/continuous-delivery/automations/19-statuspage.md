@@ -49,10 +49,11 @@ An incident opens when a row becomes degraded or worse, and resolves when the ro
 
 ## Stash
 
-[stash-sync](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/stash-sync) and other tools write live state to the [`md/v1/` keys](/guides/stash/well-known-keys). statuspage reads two of them:
+[stash-sync](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/stash-sync) and other tools write live state to the [`md/v1/` keys](/guides/stash/well-known-keys). statuspage reads three of them:
 
 | Key | Scope | On the page |
 |---|---|---|
+| `md/v2/health` | instance | A `red` color shows the impact of the instance, or major outage. `amber` shows degraded performance. Any other color adds nothing. Without a color, the `state` counts as in `md/v1/health`. |
 | `md/v1/health` | instance | `healthy`, `ok`, and `up` add nothing. `degraded`, `warning`, and `recovering` show degraded performance. `down`, `failed`, and `error` show the impact of the instance, or major outage. |
 | `md/v1/banner` | environment | A notice with the environment title, on every page that has the environment. `info` and `warning` show as those levels, and `error` as critical. A banner changes no status. |
 
@@ -102,7 +103,7 @@ pages:
 | `attributes.title` | `status_title` | The attribute that sets the row title of an instance. |
 | `attributes.hidden` | `status_hidden` | The attribute that hides an instance when its value is `true`. |
 | `attributes.impact` | `status_impact` | The attribute that sets the impact of the alarms of an instance. |
-| `stash.health` | `false` | Reads `md/v1/health` of each instance. |
+| `stash.health` | `false` | Reads `md/v2/health` and `md/v1/health` of each instance. |
 | `stash.banners` | `false` | Shows `md/v1/banner` of each environment as a notice. |
 | `stash.min_level` | `info` | The lowest banner level that shows: `info`, `warning`, or `error`. |
 | `announcements` | | Banners: `message`, `level` (`info`, `warning`, `critical`), `url`, `pages` (slugs), `starts_at`, `ends_at`. |
@@ -194,7 +195,7 @@ mass event destination create \
   --condition '(.data.attributes["md-project"] + "-" + .data.attributes["md-environment"]) as $env
     | ($env | IN("api-prod", "web-prod", "api-staging"))
       and (.data.metadata.deployment_action // "PROVISION") != "PLAN"
-      and ((.type | startswith("stash_entry.") | not) or (.data.entity.key | IN("md/v1/health", "md/v1/banner")))'
+      and ((.type | startswith("stash_entry.") | not) or (.data.entity.key | IN("md/v2/health", "md/v1/health", "md/v1/banner")))'
 ```
 
 List the environment identifiers of your config in `IN(...)`. When every environment is in one project, also add `--attribute md-project=<project>`. Leave out the two `stash_entry` types when `stash` is off. The last line drops the other stash keys, such as `md/v1/usage`, which stash-sync writes every interval.
@@ -225,5 +226,5 @@ The image runs as user `65532`. That user must be able to write to `STATE_DIR` a
 - Attributes are set on projects, environments, and components, not on single instances. Each custom attribute has a fixed list of values, so declare each `status_title` value on the attribute first.
 - Massdriver has no event for the end of an environment deployment. Each instance deployment is shown on its own.
 - A deployment shows as maintenance only while it runs. Queued and proposed deployments do not.
-- The page does not read `md/v1/traffic`. A high error rate shows only through an alarm or `md/v1/health`.
+- The page does not read `md/v1/traffic`. A high error rate shows only through an alarm or the health.
 - `output_dir` does not delete files of a page that you remove from the config.

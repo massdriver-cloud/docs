@@ -61,10 +61,10 @@ mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/cost_estimate" \
 
 ### Show live health, usage, and traffic on the canvas
 
-Write `md/v1/health`, `md/v1/usage`, or `md/v1/traffic` on an instance. A status dot, a usage bar, or traffic on its lines shows on the canvas for everyone with `stash:view`. Set a TTL so that the widget goes away when the writer stops.
+Write `md/v2/health`, `md/v1/usage`, or `md/v1/traffic` on an instance. A status dot, a usage bar, or traffic on its lines shows on the canvas for everyone with `stash:view`. Set a TTL so that the widget goes away when the writer stops.
 
 ```bash
-mass alpha stash set billing-dev-app.md/v1/health degraded --ttl 600
+mass alpha stash set billing-dev-app.md/v2/health '{"state": "degraded"}' --format json --ttl 600
 mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2, "p95_ms": 180}' --format json --ttl 600
 ```
 

@@ -35,6 +35,7 @@ To hide automatic widgets, click the **Widgets** button in the canvas toolbar, a
 
 | Key | Set on | Format | Widget | Add by hand |
 |---|---|---|---|---|
+| `md/v2/health` | Instance | JSON | [Status dot](#status-dot) | yes |
 | `md/v1/health` | Instance | TEXT | [Status dot](#status-dot) | yes |
 | `md/v1/usage` | Instance | JSON | [Usage bar](#usage-bar) | yes |
 | `md/v1/traffic` | Instance | JSON | [Traffic](#traffic) on the lines that leave the instance | yes |
@@ -56,11 +57,19 @@ The `md/` prefix is reserved. The server checks each write to an `md/` key. See 
 
 A colored dot in the header of an instance node. The tooltip shows the label and the value, for example `Health: degraded`.
 
-### Automatic: `md/v1/health`
+### Automatic: `md/v2/health`
 
-Set on the instance. Format: TEXT.
+Set on the instance. Format: JSON.
 
-The value must match the [`md/v1/health` schema](/guides/stash/well-known-keys#mdv1health).
+The value must match the [`md/v2/health` schema](/guides/stash/well-known-keys#mdv2health). `state` is the word shown with the dot. `color` is optional.
+
+```bash
+mass alpha stash set billing-dev-app.md/v2/health '{"state": "Rolling out", "color": "blue"}' --format json
+```
+
+When an instance has both `md/v2/health` and `md/v1/health`, the dot shows `md/v2/health`.
+
+`md/v1/health` still works. Its value is the state as TEXT, and the state sets the color:
 
 ```bash
 mass alpha stash set billing-dev-app.md/v1/health degraded
@@ -68,12 +77,24 @@ mass alpha stash set billing-dev-app.md/v1/health degraded
 
 ### What it looks like
 
-| State | Looks like | Value | Meaning |
-|---|---|---|---|
-| Healthy | <StatusDotState tone="success" label="Status dot healthy: a green dot" /> | `healthy`, `ok`, or `up` | A green dot. |
-| Degraded | <StatusDotState tone="warning" label="Status dot degraded: an amber dot" /> | `degraded`, `warning`, or `recovering` | An amber dot. |
-| Down | <StatusDotState tone="error" label="Status dot down: a red dot" /> | `down`, `failed`, or `error` | A red dot. |
-| Unknown | <StatusDotState tone="neutral" label="Status dot with an unknown value: a gray dot" /> | any other text | A gray dot. |
+| Color | Looks like |
+|---|---|
+| `green` | <StatusDotState tone="success" label="Status dot: a green dot" /> |
+| `amber` | <StatusDotState tone="warning" label="Status dot: an amber dot" /> |
+| `red` | <StatusDotState tone="error" label="Status dot: a red dot" /> |
+| `blue` | <StatusDotState tone="info" label="Status dot: a blue dot" /> |
+| `purple` | <StatusDotState tone="pending" label="Status dot: a purple dot" /> |
+| `gray` | <StatusDotState tone="neutral" label="Status dot: a gray dot" /> |
+| A hex color, such as `#7C3AED` | <StatusDotState color="#7C3AED" label="Status dot: a dot in the hex color #7C3AED" /> |
+
+Without a color, the state sets the color:
+
+| State | Color |
+|---|---|
+| `healthy`, `ok`, or `up` | Green |
+| `degraded`, `warning`, or `recovering` | Amber |
+| `down`, `failed`, or `error` | Red |
+| any other text | Gray |
 
 The match ignores case and spaces at each end.
 
@@ -84,6 +105,7 @@ Right-click an instance node and choose **Add widget** > **Status dot**.
 | Input | Type | Required | Example key | Path |
 |---|---|---|---|---|
 | `state` | string | yes | `status/health` on the instance (TEXT) | none |
+| `color` | string | no | `status/color` on the instance (TEXT) | none |
 
 ## Usage bar
 

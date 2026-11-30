@@ -30,6 +30,7 @@ These are the widget keys:
 
 | Key | Set on | Format | Widget name | Widget |
 |---|---|---|---|---|
+| `md/v2/health` | Instance | JSON | `instance.status_dot` | Status dot on the instance |
 | `md/v1/health` | Instance | TEXT | `instance.status_dot` | Status dot on the instance |
 | `md/v1/usage` | Instance | JSON | `instance.usage_bar` | Usage bar on the instance |
 | `md/v1/traffic` | Instance | JSON | `link.traffic` | Traffic on the lines that leave the instance |
@@ -56,7 +57,7 @@ These are the scorecard keys:
 
 The server rejects a write to an `md/` key when:
 
-- No widget in the catalog reads the key. This includes a key without a version, such as `md/health`. The error names the key to use, such as `md/v1/health`.
+- No widget in the catalog reads the key. This includes a key without a version, such as `md/health`. The error names the key to use, such as `md/v2/health`.
 - The key is set on the wrong kind of entity.
 - A segment of the key is not one of its allowed values.
 - The format is not the one in the table.
@@ -73,9 +74,43 @@ Each schema has an `$id` that names its key and version, such as `https://schema
 
 The `alphaWidgetCatalog` query returns these keys, their versions, and their schemas. See [GraphQL API](/guides/stash/api#alphawidgetcatalog).
 
+## `md/v2/health`
+
+Set on an instance. Format: JSON. Shows the [status dot](/guides/annotations/widgets#status-dot).
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.massdriver.cloud/stash/md/v2/health.json",
+  "type": "object",
+  "required": ["state"],
+  "additionalProperties": false,
+  "properties": {
+    "state": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "color": {
+      "anyOf": [
+        { "enum": ["green", "amber", "red", "blue", "purple", "gray"] },
+        { "type": "string", "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])" }
+      ]
+    }
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `state` | The word shown with the dot, for example `Rolling out`. |
+| `color` | Optional. The color of the dot: `green`, `amber`, `red`, `blue`, `purple`, `gray`, or a hex color with six digits, such as `#7C3AED`. |
+
+Without `color`, the dot has the color that [`md/v1/health`](#mdv1health) gives the state. When an instance has both keys, the dot shows `md/v2/health`.
+
+```bash
+mass alpha stash set billing-dev-app.md/v2/health '{"state": "Rolling out", "color": "blue"}' --format json
+```
+
 ## `md/v1/health`
 
-Set on an instance. Format: TEXT. Shows the [status dot](/guides/annotations/widgets#status-dot).
+Set on an instance. Format: TEXT. Shows the [status dot](/guides/annotations/widgets#status-dot). This key still works. Use [`md/v2/health`](#mdv2health) to set the color of the dot.
 
 ```json
 {
