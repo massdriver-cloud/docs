@@ -7,14 +7,11 @@ description: Run HTTP requests, commands, and Massdriver API calls for events th
 image: /img/og/automation-router.png
 ---
 
-Runs HTTP requests, commands, and Massdriver API calls when an event matches a route. Each route selects events by
-type, attributes, and an optional expression, and runs a list of steps in order. Use it for small reactions that
-need no code: page someone, post a message, call a cleanup endpoint, run a script, or plan an instance.
+router runs HTTP requests, commands, and Massdriver API calls when an event matches a route. Each route selects events by type, attributes, and an optional expression, and runs a list of steps in order. Use it for small reactions that need no code: page someone, post a message, call a cleanup endpoint, run a script, or plan a deployment. Routes are YAML, so router builds your own event destinations without writing an automation.
 
-Use router to build your own event destinations without writing an automation. The source and example route
-files are in [`automations/router`](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/router).
+## Settings
 
-## Configuration file
+The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). router reads it at start. It does not start when the file has no routes, an unknown key, a route without events or steps, a sync route with a timeout over `8s`, or an expression that does not compile. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/router/config.example.yaml) has every key, with comments.
 
 ```yaml
 engine: jq                      # or go; one engine for the whole file
@@ -32,27 +29,24 @@ routes:
                   payload: {summary: "\(.data.attributes["md-instance"]) failed", source: "massdriver", severity: "error"}}'
 ```
 
-| Field | |
-|---|---|
-| `engine` | `jq` (default) or `go`. Every expression in the file uses this engine. |
-| `routes[].name` | Required. Unique. Shown in the logs. |
-| `routes[].events` | Required. Event types, such as `deployment.failed`. `instance.*` selects every event type of one entity. |
-| `routes[].match` | Attributes that the event's entity must have, each with exactly this value. |
-| `routes[].when` | An expression. The route runs only when jq outputs `true`, or the Go template renders `true`. |
-| `routes[].async` | Default `false`. See [Sync and async routes](#sync-and-async-routes). |
-| `routes[].timeout` | The time for all steps of the route. Default `8s`, which is also the largest value for a sync route. Default `1m` for an async route. |
-| `routes[].do` | Required. The steps. Each step has exactly one of `http`, `exec`, and `massdriver`. |
-
-The router reads the file at start. It does not start when the file has an unknown field, a route without events or
-steps, a sync route with a timeout over `8s`, or an expression that does not compile.
+| Key | Default | |
+|---|---|---|
+| `engine` | `jq` | `jq` or `go`. Every expression in the file uses this engine. |
+| `routes[].name` | | Required. Unique. Shown in the logs. |
+| `routes[].events` | | Required. Event types, such as `deployment.failed`. `instance.*` selects every event type of one entity. |
+| `routes[].match` | | Attributes that the event's entity must have, each with exactly this value. |
+| `routes[].when` | | An expression. The route runs only when jq outputs `true`, or the Go template renders `true`. |
+| `routes[].async` | `false` | See [Sync and async routes](#sync-and-async-routes). |
+| `routes[].timeout` | `8s`, or `1m` when async | The time for all steps of the route. `8s` is also the largest value for a sync route. |
+| `routes[].do` | | Required. The steps. Each step has exactly one of `http`, `exec`, and `massdriver`. |
 
 More than one route can match an event. Each matching route runs.
 
+In the bundle, **Routes (YAML)** is a text field that holds the whole config file. **Scripts** holds files for `exec` steps, by file name, mounted as executables in `/scripts`.
+
 ### Steps
 
-Steps run in order. A step that fails stops its route, and the next steps of that route do not run. A failure is an
-expression error, a response other than `2xx`, a command that exits with a status other than `0`, a GraphQL error,
-a mutation result with `successful: false`, or the route timeout.
+Steps run in order. A step that fails stops its route, and the next steps of that route do not run. A failure is an expression error, a response other than `2xx`, a command that exits with a status other than `0`, a GraphQL error, a mutation result with `successful: false`, or the route timeout.
 
 #### `http`
 
@@ -70,8 +64,7 @@ a mutation result with `successful: false`, or the route timeout.
 | `url`, `headers` values | Text. Each `\(expr)` is replaced with the output of the jq expression. | A template that renders the text. |
 | `body` | An expression. Its output is sent as JSON. | A template. Its text is sent as it is. |
 
-A step with a `body` sends `Content-Type: application/json`. Set the header to send another type. The step fails on
-a response other than `2xx`.
+A step with a `body` sends `Content-Type: application/json`. Set the header to send another type. The step fails on a response other than `2xx`.
 
 #### `exec`
 
@@ -79,9 +72,7 @@ a response other than `2xx`.
 - exec: [/scripts/purge-bucket.py, '\(.data.entity.identifier)']
 ```
 
-The program and its arguments. Each argument is text with `\(expr)` interpolation under jq, or a template under
-go. No shell runs the command: use `[/bin/sh, -c, '...']` for one. The command gets the event as JSON on standard
-input, and these environment variables:
+The program and its arguments. Each argument is text with `\(expr)` interpolation under jq, or a template under go. No shell runs the command: use `[/bin/sh, -c, '...']` for one. The command gets the event as JSON on standard input, and these environment variables:
 
 | Variable | |
 |---|---|
@@ -89,28 +80,23 @@ input, and these environment variables:
 | `MD_ATTR_<KEY>` | Each attribute. The key is in upper case, with `_` in place of other characters: `md-instance` is `MD_ATTR_MD_INSTANCE`. |
 | `MD_METADATA_<KEY>` | Each metadata field, such as `MD_METADATA_DEPLOYMENT_ACTION`. |
 
-The command also gets the environment of the router, without `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`.
-The default image has no shell and no tools. Use the [`-scripts` image](#the--scripts-image) for commands.
+The command also gets the environment of router, without `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. The default image has no shell and no tools. Commands need the [`-scripts` image](#the--scripts-image).
 
 #### `massdriver`
 
 ```yaml
 - massdriver:
     query: |
-      mutation PlanInstance($org: ID!, $id: ID!, $input: CreateDeploymentInput!) {
-        createDeployment(organizationId: $org, id: $id, input: $input) {
+      mutation PlanProposal($org: ID!, $id: UUID!) {
+        planDeployment(organizationId: $org, id: $id) {
           successful
           messages { field message }
         }
       }
-    variables: '{id: .data.entity.identifier, input: {action: "PLAN", params: (.data.entity.params | tojson)}}'
+    variables: '{id: .data.entity.id}'
 ```
 
-Runs one operation against the [V2 GraphQL API](/api/graphql) as the service account of
-`MASSDRIVER_API_KEY`. `variables` is an expression that outputs an object under jq, or a template that renders a
-JSON object under go. When the query uses `$org` and `variables` does not set `org`, the router sets it to
-`MASSDRIVER_ORGANIZATION_ID`. `Map` inputs, such as `params`, are JSON strings: use `tojson` in jq, or
-`json (json .x)` in a template.
+Runs one operation against the [V2 GraphQL API](/api/graphql) as the service account of `MASSDRIVER_API_KEY`. `variables` is an expression that outputs an object under jq, or a template that renders a JSON object under go. When the query uses `$org` and `variables` does not set `org`, router sets it to `MASSDRIVER_ORGANIZATION_ID`. `Map` inputs, such as `params`, are JSON strings: use `tojson` in jq, or `json (json .x)` in a template.
 
 The step fails on a GraphQL error, or when a field of `data` has `successful: false`. The logs show the `messages`.
 
@@ -133,13 +119,9 @@ Every expression sees the event as Massdriver sends it:
 }
 ```
 
-The [event destination docs](/platform-operations/event-destinations) list each event
-type and its entity.
+The [event destination docs](/platform-operations/event-destinations) list each event type and its entity.
 
-**jq** uses [gojq](https://github.com/itchyny/gojq). A `when`, `body`, or `variables` expression uses its first
-output. `env.NAME` and `$ENV.NAME` read the environment of the router, without `MASSDRIVER_SIGNING_SECRET` and
-`MASSDRIVER_API_KEY`. Each evaluation stops after 2 seconds. In YAML, put jq in single quotes or a block (`|`):
-`\(` is not valid in a double-quoted YAML string.
+**jq** uses [gojq](https://github.com/itchyny/gojq). A `when`, `body`, or `variables` expression uses its first output. `env.NAME` and `$ENV.NAME` read the environment of router, without `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. Each evaluation stops after 2 seconds. In YAML, put jq in single quotes or a block (`|`): `\(` is not valid in a double-quoted YAML string.
 
 | Value | jq |
 |---|---|
@@ -153,41 +135,32 @@ output. `env.NAME` and `$ENV.NAME` read the environment of the router, without `
 | Value with a default | `.data.entity.message // "No message"` |
 | Event type of one entity | `.type \| startswith("deployment.")` |
 
-**go** uses Go [`text/template`](https://pkg.go.dev/text/template). A field that the event does not have stops the
-step with an error. A `when` template must render `true`; spaces around it are ignored.
+**go** uses Go [`text/template`](https://pkg.go.dev/text/template). A field that the event does not have stops the step with an error. A `when` template must render `true`; spaces around it are ignored.
 
 | Function | |
 |---|---|
 | `attr "md-instance"` | An attribute of the event's entity. Use it for keys with `-`. |
 | `json .data.entity` | The value as JSON. Use it to put values in a JSON body or variables. |
-| `env "DNS_TOKEN"` | An environment variable of the router. Empty for `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. |
+| `env "DNS_TOKEN"` | An environment variable of router. Empty for `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. |
 
 ### No branching
 
-A route is a list of steps and nothing else. There are no conditions between steps, no loops, no values passed from
-one step to the next, and no state between events. When a reaction needs any of these, write a script and run it
-with `exec`, or write a Go automation.
+A route is a list of steps and nothing else. There are no conditions between steps, no loops, no values passed from one step to the next, and no state between events. When a reaction needs any of these, write a script and run it with `exec`, or write a Go automation.
 
 ### Sync and async routes
 
 A route is sync unless it sets `async: true`.
 
-- **Sync**: the router runs the route before it responds to Massdriver. The sync routes of an event run at the same
-  time, each within its timeout of at most `8s`, because Massdriver waits 10 seconds. When a sync route fails, the
-  router responds `500` and Massdriver sends the event again. The retry runs only the routes that failed; routes that
-  succeeded for that event id in the last hour do not run again.
-- **Async**: the router queues the route and responds. A failed async route is logged, and nothing runs it again.
-  Use async for steps that take longer than `8s`.
+- **Sync**: router runs the route before it responds to Massdriver. The sync routes of an event run at the same time, each within its timeout of at most `8s`, because Massdriver waits 10 seconds. When a sync route fails, router responds `500` and Massdriver sends the event again. The retry runs only the routes that failed; routes that succeeded for that event id in the last hour do not run again.
+- **Async**: router queues the route and responds. A failed async route is logged, and nothing runs it again. Use async for steps that take longer than `8s`.
 
-Massdriver delivers each event at least once, and a restart forgets which routes ran. Write every step so that
-running it twice has the same effect as running it once: use the event `id` as a dedup key, `PUT` and `DELETE` in
-place of `POST`, and scripts that check before they change.
+Massdriver delivers each event at least once, and a restart forgets which routes ran. Write every step so that running it twice has the same effect as running it once: use the event `id` as a dedup key, `PUT` and `DELETE` in place of `POST`, and scripts that check before they change.
 
-## Examples
+### Examples
 
 [`examples/`](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/router/examples) has each of these files.
 
-### Clean up after a decommission (Go templates)
+#### Clean up after a decommission (Go templates)
 
 ```yaml
 engine: go
@@ -214,10 +187,9 @@ routes:
       - exec: [/scripts/purge-bucket.py, '{{ .data.entity.identifier }}']
 ```
 
-`or` stops at the first true value, so an `instance.deleted` event, which has no `deployment_action`, does not reach
-the second `eq`.
+`or` stops at the first true value, so an `instance.deleted` event, which has no `deployment_action`, does not reach the second `eq`.
 
-### Page PagerDuty when a production deployment fails
+#### Page PagerDuty when a production deployment fails
 
 ```yaml
 routes:
@@ -248,7 +220,7 @@ routes:
             }
 ```
 
-### Post proposed deployments to Microsoft Teams
+#### Post proposed deployments to Microsoft Teams
 
 ```yaml
 routes:
@@ -276,57 +248,52 @@ routes:
             }
 ```
 
-### Plan an instance when its version changes
+#### Plan each proposed production deployment
 
-`instance.updated` is sent when an instance's version or release strategy changes. This route plans the instance
-with its current params. The service account needs `instance:plan` on the instance.
+When a deployment to a production instance is proposed, this route plans it with `planDeployment`, so the reviewer sees the changes before approving it. The plan uses the params of the proposed deployment and changes nothing. The service account needs `instance:plan` on the instance.
 
 ```yaml
 routes:
-  - name: plan-on-version-change
-    events: [instance.updated]
+  - name: plan-proposed-deployments
+    events: [deployment.proposed]
     match:
-      md-environment: staging
-    when: '.data.entity.params != null'
+      md-environment: prod
+    when: '.data.metadata.deployment_action == "PROVISION"'
     timeout: 5s
     do:
       - massdriver:
           query: |
-            mutation PlanInstance($org: ID!, $id: ID!, $input: CreateDeploymentInput!) {
-              createDeployment(organizationId: $org, id: $id, input: $input) {
+            mutation PlanProposal($org: ID!, $id: UUID!) {
+              planDeployment(organizationId: $org, id: $id) {
                 successful
                 messages { field message }
                 result { id status }
               }
             }
-          variables: |
-            {
-              id: .data.entity.identifier,
-              input: {
-                action: "PLAN",
-                params: (.data.entity.params | tojson),
-                message: "Plan after \(.data.entity.version) was set"
-              }
-            }
+          variables: '{id: .data.entity.id}'
 ```
 
-## Configuration
+## Secrets
 
-| Variable | Default | |
-|---|---|---|
-| `MASSDRIVER_SIGNING_SECRET` | | Required. The `whsec_` signing secret of the event destination. |
-| `ROUTER_CONFIG` | `/etc/router/config.yaml` | The configuration file. |
-| `MASSDRIVER_ORGANIZATION_ID`, `MASSDRIVER_API_KEY` | | Required when a route has a `massdriver` step. |
-| `MASSDRIVER_URL` | `https://api.massdriver.cloud` | |
-| `PORT` | `8080` | |
+| Variable | |
+|---|---|
+| The credentials that routes read with `env` | Such as `PAGERDUTY_ROUTING_KEY`. In the bundle, the `ROUTER_ENV` secret is a JSON object of them, such as `{"PAGERDUTY_ROUTING_KEY": "..."}`, and each key becomes a variable. |
 
-Set the credentials that routes read with `env`, such as `PAGERDUTY_ROUTING_KEY`, as environment variables of the
-container.
+`MASSDRIVER_ORGANIZATION_ID` and `MASSDRIVER_API_KEY` are required only when a route has a `massdriver` step. The `MASSDRIVER_*` variables are in the [common settings](/continuous-delivery/automations#common-settings).
+
+## Permissions
+
+The service account needs the permissions of the operations in the `massdriver` steps, such as `instance:plan` for `planDeployment`. Without `massdriver` steps, it needs none. Deployed with the bundle, it also needs `organization:manageEventDestinations`.
+
+## Host
+
+The bundle serves router at **Ingress > Host**, such as `router.automations.acme.com`. On ECS, an empty host uses `router.<domain of the cluster's hosted zone>`. `/hooks/massdriver` must be public. Refer to [Deploy](/continuous-delivery/automations/deploy).
 
 ## Event destination
 
-Requires [mass](/reference/cli/overview) 2.6.0 or later. Add one `--event-type` for
-each type in the `events` of your routes. For the PagerDuty example:
+The bundle creates a destination for the event types of every route, with no attributes and no condition. Each route filters with its own `match` and `when`.
+
+To create it yourself, with [mass](/reference/cli/overview) 2.6.0 or later, add one `--event-type` for each type in the `events` of your routes. For the PagerDuty example:
 
 ```bash
 mass event destination create \
@@ -337,9 +304,7 @@ mass event destination create \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
 
-An `--attribute` or `--condition` on the destination applies to every route. Use them only when every route has the
-same filter, and keep the route's own `match` and `when` as well. Massdriver marks the events that the filter drops
-as `SKIPPED` and does not send them.
+An `--attribute` or `--condition` on the destination applies to every route. Use them only when every route has the same filter, and keep the route's own `match` and `when` as well. Massdriver marks the events that the filter drops as `SKIPPED` and does not send them.
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 
@@ -347,36 +312,31 @@ Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER
 
 ```bash
 docker run -p 8080:8080 \
+  -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_SIGNING_SECRET=whsec_... \
-  -e ROUTER_CONFIG=/config/config.yaml \
   -e PAGERDUTY_ROUTING_KEY=... \
-  -v "$PWD/config.yaml:/config/config.yaml:ro" \
-  massdrivercloud/massdriver-automations:latest run router
+  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run router
 ```
 
 ### The `-scripts` image
 
-`massdrivercloud/massdriver-automations:<tag>-scripts` has the same binary on Alpine Linux with `sh`, `jq`, `curl`,
-and `python3`. It runs as user `65532` and runs `router` by default. Use it for `exec` steps:
+`ghcr.io/massdriver-cloud/massdriver-automations:<tag>-scripts` has the same binary on Alpine Linux with `sh`, `jq`, `curl`, and `python3`. It runs as user `65532` and runs `router` by default. Use it for `exec` steps:
 
 ```bash
 docker run -p 8080:8080 \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
-  -e ROUTER_CONFIG=/config/config.yaml \
-  -v "$PWD/config.yaml:/config/config.yaml:ro" \
+  -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -v "$PWD/scripts:/scripts:ro" \
-  massdrivercloud/massdriver-automations:latest-scripts
+  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  ghcr.io/massdriver-cloud/massdriver-automations:0.3-scripts
 ```
 
-Each script must be executable and start with a `#!` line, such as `#!/usr/bin/env python3`. For other tools, build
-your own image `FROM massdrivercloud/massdriver-automations:<tag>-scripts`.
+Each script must be executable and start with a `#!` line, such as `#!/usr/bin/env python3`. For other tools, build your own image `FROM ghcr.io/massdriver-cloud/massdriver-automations:<tag>-scripts`.
+
+The bundle runs the `-scripts` image when a route has an `exec` step or **Scripts** has a file. To use your own image, push it with the same `-scripts` tag to your own repository and set **Image > Repository**. On ECS, the image needs an ARM64 variant.
 
 ## Limits
 
-- The logs show the result of a failed step: the HTTP status and response, the command output, or the GraphQL
-  `data`, up to 4 KiB. With `LOG_LEVEL=debug`, they show the result of every step.
-- The async queue holds 100 events, in memory. When it is full, the router responds `500`, and Massdriver sends the
-  event again later. A restart loses the queue.
-- The router remembers the routes that ran for each event id for one hour, in memory. Run one replica.
-- Go templates have no evaluation timeout. A template cannot loop without end, because it can only range over the
-  event.
+- A failed step logs its HTTP status or exit status at `error`, with the last 512 bytes of its output. With `LOG_LEVEL=debug`, every step logs its output, up to 4 KiB. Scripts and the services they call must not print secrets. Errors in expressions name the expression's field, not the values it read.
+- The async queue holds 100 events, in memory. When it is full, router responds `500`, and Massdriver sends the event again later. A restart loses the queue.
+- router remembers the routes that ran for each event id for one hour, in memory. Run one replica.
+- Go templates have no evaluation timeout. A template cannot loop without end, because it can only range over the event.

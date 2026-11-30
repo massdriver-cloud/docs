@@ -41,7 +41,7 @@ Each step is one CLI command or one GraphQL mutation. Each is safe to run again,
 | Step | CLI | Mutation |
 |---|---|---|
 | Fork an environment | `mass environment fork` | `forkEnvironment` |
-| Create or update a preview environment | `mass environment preview` | `forkEnvironment`, `setEnvironmentDefault`, `copyInstance`, `deployEnvironment` |
+| Create or update a preview environment | `mass environment preview` | `forkEnvironment`, `setEnvironmentDefault`, `copyInstance`, `updateInstance`, `deployEnvironment` |
 | Compare two environments | `mass environment compare` | `compareEnvironments` |
 | Promote an instance's configuration | `mass instance promote` | `copyInstance` |
 | Deploy an instance | `mass instance deploy` | `createDeployment` |
