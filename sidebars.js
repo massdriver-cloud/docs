@@ -210,6 +210,7 @@ module.exports = {
         "concepts/concepts-components-instances-deployments",
         "concepts/concepts-deployments",
         "concepts/concepts-dependencies",
+        "concepts/concepts-data-and-event-flow",
         "concepts/concepts-organizations",
         "concepts/concepts-organization-settings",
       ],

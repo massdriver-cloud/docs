@@ -50,6 +50,7 @@ const PAGES = [
   card("concepts-projects-environments", "concepts/03-projects-and-environments.md", "concepts"),
   card("concepts-components-instances", "concepts/04-manifests-packages-deployments.md", "concepts"),
   card("concepts-dependencies", "concepts/05-dependencies.md", "concepts"),
+  card("concepts-data-and-event-flow", "concepts/08-data-and-event-flow.md", "concepts"),
   card("concepts-organizations", "concepts/06-organizations.md", "concepts"),
   card("concepts-deployments", "concepts/10-deployments.md", "concepts"),
 
