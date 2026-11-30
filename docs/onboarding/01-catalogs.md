@@ -27,6 +27,8 @@ The AWS catalog has the network and DNS for each environment, two runtimes (Lamb
 | App onboarding | `ecr-repository`, `github-repo`, `massdriver-project`, `codebase` |
 | Automations | `massdriver-<automation>-ecs`, one per automation |
 
+`ecs-agent` and `dev-workspace` run [Jimmy](https://github.com/massdriver-cloud/jimmy/), Massdriver's base image for AI agents: Claude Code, OpenCode, the `mass` CLI and the Massdriver MCP server, signed in and ready. An agent runs its `agent` command to work a goal on its own; a developer's workspace keeps it running and opens a shell in it.
+
 Its credential is `aws-iam-role`: an IAM role that trusts Massdriver's [deployment identity tokens](/platform-operations/security/deployment-identity-tokens). Massdriver stores the role ARN, not keys.
 
 ### Fork and publish
