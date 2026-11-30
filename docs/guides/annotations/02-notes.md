@@ -22,7 +22,9 @@ A note is text that you write in [Liquid](https://shopify.github.io/liquid/). Ma
 | An instance | Right-click the instance node and choose **Pin note** | The instance node, as a pin |
 | A line between two instances | Right-click the line and choose **Pin note** | The line, as a pin |
 
-The note editor has a **Note** field, a **Preview** of the result, and a list of stash keys. Click **Pin** to save the note.
+The note editor has a **Show on** checkbox for the place in the table, a **Note** field, a **Preview** of the result, and a list of stash keys. Click **Pin** to save the note. To change a note, open it with its edit button and click **Save**.
+
+A note's text is at most 4,096 bytes. The server rejects a longer note.
 
 ## Stash values
 
@@ -49,7 +51,7 @@ Each namespace also has an `id`, such as `{{ instance.id }}`.
 
 ### Insert a value from the editor
 
-The note editor lists the keys in each stash. Choose a stash in the **Stash** list, for example **Instance**, **Component**, **Environment**, or **Project**. Click a key to insert its value tag. A JSON entry also shows a button for each top-level field. Click a field to insert a tag for that field, such as `{{ instance.stash["md/v1/traffic"].rps }}`.
+The note editor lists the keys in each stash. Choose a stash in the **Stash** list, for example **Instance**, **Component**, **Environment**, or **Project**. Click a key to insert its value tag. A JSON entry also shows a button for each top-level field. Click a field to insert a tag for that field, such as `{{ instance.stash["md/v1/traffic"].rps }}`. A field whose name is not a plain identifier uses bracket access, such as `{{ instance.stash["stats"]["p95-ms"] }}`.
 
 ### Text and JSON entries
 

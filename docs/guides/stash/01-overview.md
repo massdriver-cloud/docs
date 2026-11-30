@@ -50,7 +50,7 @@ In Terraform, the [`massdriver_stash_entry` resource](/guides/stash/terraform) w
 
 ### Record what a deployment did
 
-Write the result of each step to a well-known deployment result key. The deployment's details show a **Results** section, and the instance's **Metadata** tab shows the latest results.
+Write the result of each step to a well-known deployment result key. The deployment's details show a **Results** section, and the instance's **Signals** tab shows the latest results.
 
 ```bash
 mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/changes/$MASSDRIVER_STEP_PATH" \
@@ -180,7 +180,7 @@ The [`alphaStashEvents`](/guides/stash/api#alphastashevents) subscription also s
 
 | Place | What shows |
 |---|---|
-| The **Metadata** tab of an instance | The instance's widgets, its latest deployment results, and its labeled entries |
+| The **Signals** tab of an instance | The instance's widgets, its latest deployment results, its scorecards, and its labeled entries |
 | The deployment's details | A **Results** section and a **Deployment metadata** section with the deployment's labeled entries |
 | The **Metadata** card on the project overview | The project's labeled entries |
 | The canvas and the environment header | Automatic widgets from `md/v1/` keys, and widgets and notes that you pin |

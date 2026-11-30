@@ -70,7 +70,7 @@ The API does not return `ttl`, or a sensitive value that you cannot read. When y
 
 ### A labeled value on an instance
 
-The value shows as a row on the instance's **Metadata** tab.
+The value shows as a row on the instance's **Signals** tab.
 
 ```hcl
 resource "massdriver_stash_entry" "db_hostname" {
@@ -101,7 +101,7 @@ resource "massdriver_stash_entry" "links" {
 
 ### What runs on an instance, from a bundle
 
-A bundle writes [`md/v1/release`](/guides/stash/well-known-keys#mdv1release) to its own instance. The instance's **Metadata** tab shows the version and the image. Inside a bundle deployment, the provider signs in with the deployment's token.
+A bundle writes [`md/v1/release`](/guides/stash/well-known-keys#mdv1release) to its own instance. The instance's **Signals** tab shows the version and the image. Inside a bundle deployment, the provider signs in with the deployment's token.
 
 ```hcl
 provider "massdriver" {}

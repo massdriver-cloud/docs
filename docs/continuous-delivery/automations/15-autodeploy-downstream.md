@@ -108,7 +108,7 @@ On each downstream deployment it creates or proposes, the automation writes:
 
 | Key | Stash | Label | Value |
 |---|---|---|---|
-| `md/v1/step/autodeploy` | The downstream deployment | Autodeploy | `{"tool": "autodeploy-downstream", "status": "succeeded", "finished_at": "...", "message": "Deployed by rule autodeploy=true after upstream api-prod-db completed deployment <id>"}` |
+| [`md/v1/step/autodeploy`](/guides/stash/well-known-keys#mdv1stepstep) | The downstream deployment | Autodeploy | `{"tool": "autodeploy-downstream", "status": "succeeded", "finished_at": "...", "message": "Deployed by rule autodeploy=true after upstream api-prod-db completed deployment <id>"}` |
 
 A proposed deployment's message starts with `Proposed by rule`. Entries in a deployment's stash are immutable: when
 Massdriver sends an event again, the first value stays.
