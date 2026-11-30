@@ -380,7 +380,7 @@ A [stash](/guides/stash) holds key and value entries on a project, environment, 
 | `stash:write` | Set and delete stash entries |
 | `stash:export` | Read sensitive stash values |
 
-A deployment's own credentials do not use these permissions. A deployment can read and write the stashes of its deployment, instance, environment, component, and project.
+A deployment's own credentials do not use these permissions. A deployment can read and write the stashes of its deployment, instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies.
 
 ### Organization
 

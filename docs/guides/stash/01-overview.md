@@ -162,7 +162,7 @@ The stash has its own [access control](/platform-operations/security/access-cont
 
 Each action is checked against the entity that holds the entries: the project, environment, component, or instance. A deployment's entries belong to its instance. Conditions on that entity's attributes apply. `stash:view` does not come with `project:view`. Grant it on its own.
 
-A deployment's own credentials do not use these actions. A deployment can read and write the stash of that deployment and of its instance, environment, component, and project.
+A deployment's own credentials do not use these actions. A deployment can read and write the stash of that deployment and of its instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies.
 
 ## Events
 

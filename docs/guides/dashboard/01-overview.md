@@ -13,7 +13,7 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 Massdriver Constellation is a live map of your organization in the terminal. It shows your environments, the resources they share, what is firing, what is deploying, what is waiting for approval, what can upgrade, and what your deployments and scripts write to the stash, as it happens. You can approve, reject, and redeploy from it, follow a deployment's logs, and write up an incident when one ends.
 
-Massdriver Constellation runs in your terminal with `mass dashboard`. The command is not in a released version of `mass` yet. It will be available in a future `mass` release.
+Massdriver Constellation runs in your terminal with `mass dashboard`. You need `mass` 2.7.0 or later.
 
 ## Quick start
 
