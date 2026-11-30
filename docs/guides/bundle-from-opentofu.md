@@ -6,93 +6,71 @@ sidebar_label: Create a Bundle from OpenTofu
 image: /img/og/guide-bundle-from-opentofu.png
 ---
 
-If you already have existing Infrastructure-as-Code (IaC) modules you'd like to deploy and manage through Massdriver, you'll need to import the IaC into a Massdriver [bundle](https://docs.massdriver.cloud/concepts/bundles). Fortunately, the Massdriver CLI makes it easy to create bundles from existing IaC. To demonstrate, this guide provides step-by-step instructions on how to create a new bundle in Massdriver from an existing OpenTofu module.
+This guide wraps an existing OpenTofu module in a [bundle](/concepts/bundles) and deploys it.
 
-:::tip DevEx-First
+If you are designing a catalog of bundles, model the bundle interfaces and resource types with the [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog) first, then fill in the IaC with this guide.
 
-If you're building a catalog of bundles, start with the **[Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog)** to design your developer experience first. Model bundle interfaces and resource type contracts, validate the experience in the UI, then implement. This guide is for filling in the infrastructure code once your catalog structure is in place.
+## Prerequisites
 
-:::
+- The [Massdriver CLI](/reference/cli/overview), configured for your organization
+- [Bundle templates](/bundle-development/publishing/bundle-templates) on your templates path, for example the `templates` directory of the Massdriver Catalog:
 
-:::note
-Be sure to complete the [prerequisites](https://docs.massdriver.cloud/getting-started/prerequisites) in order to complete this guide.
-:::
+  ```bash
+  mass config set default --templates-path ./massdriver-catalog/templates
+  ```
 
-## Step 1: Create a New Massdriver Bundle
+## Step 1: Create the bundle
 
-1. Navigate to where you would like to store the Massdriver bundle, and run:
+```bash
+mass bundle new
+```
 
-    ```bash
-    mass bundle new
-    ```
+The prompts ask for:
 
-2. This command will walk you through a wizard to configure a new Massdriver bundle. Give the bundle a useful name and description. When you are prompted to select the template, select `opentofu-module` (or optionally, you can select `terraform module`):
+1. **Name** and **Description**.
+2. **Template**: choose `opentofu`, or `terraform`.
+3. **Dependencies**: the resource types the module consumes. For cloud credentials, choose the credential type and use the conventional name:
 
-    ```bash
-    $ mass bundle new
-    Name: bundle-name
-    Description: Description of the bundle
-    Use the arrow keys to navigate: ↓ ↑ → ←
-    ? Template:
-    ↑   kubernetes-deployment
-        kubernetes-job
-    ▸ opentofu-module
-        phoenix-kubernetes
-    ↓   rails-kubernetes
-    ```
-
-3. Next, you will be prompted to specify the path to your existing module. This will allow the CLI to inspect your existing module, generate the proper configuration, and copy over the necessary files:
-
-    ```bash
-    ✔ Path to an existing opentofu-module to generate params from, leave blank to skip: path/to/your/module█
-    ```
-
-4. Next you will be prompted to specify any [connections](https://docs.massdriver.cloud/concepts/dependencies). [Connections](https://docs.massdriver.cloud/concepts/dependencies) are dependencies your module has on external bundles or inputs. If your module needs to authenticate to AWS, GCP or Azure, be sure to specify the appropriate credential:
-
-    | Cloud | Connection                           | Name                      |
-    |-------|--------------------------------------|---------------------------|
-    | AWS   | `aws-iam-role`            | `aws_authentication`      |
-    | GCP   | `gcp-service-account`     | `gcp_authentication`      |
+    | Cloud | Resource type | Name |
+    |-------|---------------|------|
+    | AWS   | `aws-iam-role` | `aws_authentication` |
+    | GCP   | `gcp-service-account` | `gcp_authentication` |
     | Azure | `azure-service-principal` | `azure_service_principal` |
 
-5. Next you'll be prompted to name your connections. If you selected a cloud credential as a connection, use the appropriate name in the above table to simplify your bundle.
+4. **Output directory**: defaults to `massdriver`.
+
+Without prompts:
+
+```bash
+mass bundle new -n my-bucket -t opentofu -c aws_authentication=aws-iam-role -o massdriver
+```
+
+## Step 2: Add the module
+
+1. Copy the module's `.tf` files into the bundle's `src` directory, replacing the template's `main.tf`.
+2. Add a `params` entry in `massdriver.yaml` for each module variable:
 
     ```bash
-    Please enter a name for the connection: "aws-iam-role"
-    This will be the variable name used to reference it in your app|bundle IaC
-    ✔ Name: aws_authentication
+    cd massdriver
+    mass bundle import
     ```
 
-6. Finally, you'll be asked where you would like the bundle to be written. This will vary depending on your IaC management strategy, but for now you can use the default of `massdriver`.
-
-## Step 2: Customize Bundle
-
-Next, we will review the bundle configuration files and make necessary updates.
-
-1. Open the `massdriver.yaml` file and review the imported parameters. You'll notice that all variables declared in the module should be imported into the `params` block.
-
-2. Open the `src/_providers.tf` file. This file is generated by the template to simplify bundle creation. However, if you have your own provider configuration, it can be discarded. Just be sure to copy the appropriate provider authentication configuration into your own file.
-
-3. Publish the bundle to Massdriver:
+    `mass bundle import` finds variables declared in each step's directory that are not yet params, dependencies, or `md_metadata`, and asks before adding each one. `-a` adds them all.
+3. Review `src/providers.tf`. Uncomment the provider for your cloud, or keep your module's own provider configuration and use the credential dependency in it, for example `var.aws_authentication.data.arn`.
+4. To produce resources for other bundles, declare them under `resources` in `massdriver.yaml` and create them with [`massdriver_resource`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/resource). See [Custom Resource Types](/guides/custom-resource-type#step-6-use-it-in-a-bundle).
+5. Create the repository once, then check and publish:
 
     ```bash
+    mass bundle create my-bucket
+    mass bundle lint
     mass bundle publish
     ```
 
-## Step 3: Deploy the Bundle Using Massdriver
+## Step 3: Deploy
 
-Once the bundle is published, you can deploy it using the Massdriver platform.
+1. Open or create a project and environment in [Massdriver](https://app.massdriver.cloud).
+2. Set the cloud credential as an [environment default](/guides/sharing-infrastructure#using-environment-defaults).
+3. Open the **Bundles** drawer on the canvas and add a component from your bundle.
+4. Open the instance, set its configuration on the **Config** tab, and deploy.
 
-1. Log into [Massdriver Cloud](https://massdriver.cloud).
-2. Navigate to (or create) a project and environment in which to deploy the bundle.
-    :::note
-    Be sure this environment has the proper cloud credential specified
-    :::
-3. Drag your new bundle from the sidebar onto the canvas.
-4. Specify a name for the bundle.
-5. Click on the bundle, navigate to the Config tag, specify your desired configuration
-6. Click Deploy
-
-## Conclusion
-
-Congratulations, you've deployed your first custom Massdriver bundle!
+If the repository was created restricted, [grant it to the project](/guides/share-bundles) first.

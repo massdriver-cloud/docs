@@ -8,42 +8,45 @@ image: /img/og/guide-bootstrap-platform.png
 
 # Bootstrap Your Platform
 
-The Massdriver Catalog is a bootstrap repository for self-hosted instances containing resource types, bundle schemas, and credential templates. It lets you model your platform architecture and test the developer experience before implementing infrastructure code.
+The Massdriver Catalog is a starting repository of resource types, bundles, credential types, and bundle templates. Use it to model your platform and test the developer experience before you write infrastructure code.
 
 **[→ Massdriver Catalog on GitHub](https://github.com/massdriver-cloud/massdriver-catalog)**
 
-## Model First, Implement Later
+## Model first, implement later
 
-Instead of building bundles one at a time and discovering issues after implementation, the catalog provides working schemas you can publish and test in the UI. Create projects and environments, add bundles to your canvas, connect them together, and configure parameters. Once you've validated the architecture, replace the placeholder IaC with your actual OpenTofu/Terraform.
+The catalog's bundles have complete schemas and placeholder IaC. Publish them, then create projects and environments, add components, link them, and set their configuration in the UI. When the design holds up, replace the placeholder IaC with your OpenTofu or Terraform.
 
-This is useful for answering questions like: Should you have separate `postgres` and `mysql` bundles or a generic `database` bundle? One `network` resource or separate `public-subnet` and `private-subnet` resources? What parameters do developers actually need? Test it in the UI before writing infrastructure code.
+Questions to settle this way: separate `postgres` and `mysql` bundles, or one `database` bundle? One `network` resource type, or separate `public-subnet` and `private-subnet` types? Which params do developers need?
 
-## What's Included
+## Contents
 
-- **Credential resource types** - AWS, Azure, GCP authentication contracts
-- **Resource types** - Networks, databases (PostgreSQL, MySQL), storage buckets
-- **Infrastructure bundles** - Complete `massdriver.yaml` configs with parameter schemas, connections, output resources, and UI schemas (placeholder IaC)
+| Directory | Contents |
+|---|---|
+| `platforms/` | Credential resource types for AWS, Azure, GCP, DigitalOcean, Kubernetes, OVH, Scaleway, Snowflake, UpCloud, and Vercel |
+| `resource-types/` | Resource types for networks, PostgreSQL and MySQL databases, object storage, and workloads |
+| `bundles/` | Bundles with params, dependencies, resources, and UI schemas, and placeholder IaC |
+| `templates/` | [Bundle templates](/bundle-development/publishing/bundle-templates) for `mass bundle new`: `opentofu`, `terraform`, `helm-chart`, `bicep` |
 
 ## Workflow
 
-1. **Model** - Publish the catalog to your instance, add bundles to canvases, connect them, configure parameters
-2. **Implement** - Replace placeholder code with your OpenTofu/Terraform
-3. **Iterate** - Add more bundles, create [custom resource types](/guides/custom-resource-type), use [release channels](/bundle-development/publishing/versioning#release-channels)
+1. **Model**: publish the catalog to your organization, add components to a canvas, link them, and set their configuration.
+2. **Implement**: replace the placeholder IaC with your OpenTofu or Terraform.
+3. **Iterate**: add bundles, create [custom resource types](/guides/custom-resource-type), and use [release channels](/bundle-development/publishing/versioning#release-channels).
 
 ## Prerequisites
 
-- Self-hosted Massdriver instance ([install guide](/platform-operations/self-hosted/install))
-- [Massdriver CLI](/reference/cli/overview) installed
+- A Massdriver organization, on Massdriver Cloud or a [self-hosted installation](/platform-operations/self-hosted/install)
+- The [Massdriver CLI](/reference/cli/overview)
 
-## Get Started
+## Get started
 
-The repository contains setup instructions, customization guides, and examples.
+Setup and publishing instructions are in the repository's README.
 
-**[→ Clone and start modeling](https://github.com/massdriver-cloud/massdriver-catalog)**
+**[→ Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog)**
 
 ## Related
 
 - [Custom Resource Types](/guides/custom-resource-type)
-- [Core Resource Types](https://github.com/massdriver-cloud/artifact-definitions)
+- [Massdriver resource types](/bundle-development/dependencies-resources/massdriver-resource-types)
 - [Massdriver Slack](https://massdriver.cloud/slack)
 
