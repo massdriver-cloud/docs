@@ -57,7 +57,7 @@ mass instance deploy ecomm-alice-payments
 
 The [sandbox-on-join](/continuous-delivery/automations/sandbox-on-join) automation runs the fork when someone joins a group and decommissions it when they leave.
 
-An agent workspace has the same shape. A coding agent forks `ecomm-staging` into `ecomm-task481` with an `agent=true` attribute and deploys only the components named in its task. An [access policy](/platform-operations/security/access-control#policies) on that attribute lets the agent's service account deploy only in its own forks.
+An agent workspace has the same shape. A coding agent, such as one running on [Jimmy](https://github.com/massdriver-cloud/jimmy/), forks `ecomm-staging` into `ecomm-task481` with an `agent=true` attribute and deploys only the components named in its task. An [access policy](/platform-operations/security/access-control#policies) on that attribute lets the agent's service account deploy only in its own forks.
 
 ## Purpose Fork {#purpose-fork}
 
