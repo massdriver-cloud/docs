@@ -11787,10 +11787,24 @@ type Bundle {
   """
   The runtime version this application bundle was built from. `null` when the
   bundle is not an application, or when you cannot view the runtime's
-  repository. `inherited` on each field still says which fields come from the
-  runtime.
+  repository. `runtimeAccessGroups` then lists the groups that can.
+  `inherited` on each field still says which fields come from the runtime.
   """
   runtime: Bundle
+
+  """
+  The groups whose members can view the repository of the runtime this
+  version was built from. You can read this field even when you cannot view
+  the runtime. When `runtime` is null for you, ask a member of one of these
+  groups for access. Empty when the bundle is not an application.
+  """
+  runtimeAccessGroups(
+    "Sort field and direction. Defaults to name ascending."
+    sort: GroupsSort
+
+    "Pagination cursor returned from a previous response to fetch the next page."
+    cursor: Cursor
+  ): GroupsPage!
 
   "The environment variables and secrets this bundle passes to its workload."
   app: BundleApp!
