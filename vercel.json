@@ -47,12 +47,12 @@
     },
     {
       "source": "/getting-started/onboarding",
-      "destination": "/getting-started/prerequisites",
+      "destination": "/getting-started/overview",
       "permanent": true
     },
     {
       "source": "/guides/self-hosted-install",
-      "destination": "/self-hosted/install",
+      "destination": "/platform-operations/self-hosted/install",
       "permanent": true
     },
     {
@@ -62,12 +62,12 @@
     },
     {
       "source": "/integrations/aws-cost-and-usage-reports",
-      "destination": "/reference/integrations/aws-cost-reports",
+      "destination": "/reference/integrations/aws-cost-and-usage-reports",
       "permanent": true
     },
     {
       "source": "/integrations/azure-cost-management-exports",
-      "destination": "/reference/integrations/azure-cost-management",
+      "destination": "/reference/integrations/azure-cost-management-exports",
       "permanent": true
     },
     {
@@ -78,6 +78,21 @@
     {
       "source": "/guides/custom-artifact-definition",
       "destination": "/guides/custom-resource-type",
+      "permanent": true
+    },
+    {
+      "source": "/guides/bundle-templates",
+      "destination": "/bundle-development/publishing/bundle-templates",
+      "permanent": true
+    },
+    {
+      "source": "/guides/bundle-yaml-spec",
+      "destination": "/bundle-development/bundle-yaml-spec",
+      "permanent": true
+    },
+    {
+      "source": "/guides/module-patterns",
+      "destination": "/bundle-development/publishing/module-patterns",
       "permanent": true
     },
     {
