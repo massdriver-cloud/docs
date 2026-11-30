@@ -13,14 +13,12 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 The `mass alpha stash` commands need `mass` 2.7.0 or later.
 
-Alpha commands are under `mass alpha`. They can change or be removed at any time, without notice.
-
 | Command | What it does |
 |---|---|
 | `mass alpha stash get <scope>.<key>` | Prints the value |
 | `mass alpha stash set <scope>.<key> <value>` | Sets the value |
-| `mass alpha stash delete <scope>.<key>` | Deletes the entry |
-| `mass alpha stash list <scope>` | Lists the entries in one stash |
+| `mass alpha stash delete <scope>.<key>` | Deletes the entry. Alias: `rm`. |
+| `mass alpha stash list <scope>` | Lists the entries in one stash. Alias: `ls`. |
 
 Outside a deployment, the CLI signs in with your `mass` profile or with `MASSDRIVER_API_KEY` and `MASSDRIVER_ORGANIZATION_ID`. For a CI job or a script, use a service account's access token. See [CLI configuration](/reference/cli/overview#configuration). In a deployment, see [Inside a deployment](#inside-a-deployment).
 
@@ -41,7 +39,7 @@ An environment and a component have the same shape. The CLI looks up both. When 
 
 ## get
 
-Prints the value exactly as it is stored, with no trailing newline. A sensitive value is printed only for callers who have `stash:export` on its stash. Other callers get an error.
+Prints the value exactly as it is stored, with no trailing newline. The command fails when the key has no value or has expired. A sensitive value is printed only for callers who have `stash:export` on its stash, and for a deployment token that can write the stash. Other callers get an error.
 
 ```bash
 DB_HOST=$(mass alpha stash get "billing-dev-app.db/hostname")
@@ -94,7 +92,7 @@ mass alpha stash list "$MASSDRIVER_DEPLOYMENT_ID" -o json | jq -r '.[].key'
 
 ## Inside a deployment
 
-In a provisioner, `mass alpha stash` signs in with the deployment's token (`MASSDRIVER_DEPLOYMENT_ID` and `MASSDRIVER_TOKEN`) when no API key is set. That token can read and write the stash of its deployment and of the deployment's instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies.
+In a provisioner, `mass alpha stash` signs in with the deployment's token (`MASSDRIVER_DEPLOYMENT_ID` and `MASSDRIVER_TOKEN`) when no API key is set. For what that token can read and write, see [Permissions](/guides/stash#permissions).
 
 ```bash
 mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.db/hostname" "$DB_HOST" --label "Database hostname"

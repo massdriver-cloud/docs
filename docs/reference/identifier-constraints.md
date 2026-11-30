@@ -5,310 +5,139 @@ title: Identifier Constraints Reference
 sidebar_label: Identifier Constraints
 ---
 
-This document describes the validation constraints and naming conventions for every identifiable resource in Massdriver. These constraints matter for organizational design, naming conventions, and deployment strategies.
+Validation rules for the identifier of every addressable object in Massdriver. Identifiers are immutable once created.
 
-## Table of Contents
+## Summary
 
-- [Organization](#organization)
-- [Project](#project)
-- [Environment](#environment)
-- [Component](#component)
-- [Instance](#instance)
-- [Bundle / OCI Repo](#bundle--oci-repo)
-- [Resource Type](#resource-type)
-- [Resource](#resource)
-- [Bundle Deployment Metadata](#bundle-deployment-metadata)
-
----
+| Object | Identifier | Pattern | Length | Unique within | Example |
+|---|---|---|---|---|---|
+| Organization | `id` | `a-z`, `0-9`, `-` | 2–20 | Massdriver | `acme-corp` |
+| Project | `id` | `a-z`, `0-9` | 1–20 | Organization | `ecomm` |
+| Environment | `id` | `{project}-{environment}`; segment `a-z`, `0-9` | segment 1–20 | Project | `ecomm-prod` |
+| Component | `id` | `{project}-{component}`; segment `a-z`, `0-9` | segment 1–20 | Project | `ecomm-db` |
+| Instance | `id` | `{project}-{environment}-{component}` | up to 62 | Organization | `ecomm-prod-db` |
+| Repository (OCI repo) | `id` | `a-z`, `0-9`, `-`, `_` | 1–100 | Organization | `aws-aurora-postgres` |
+| Bundle `name` in `massdriver.yaml` | `name` | `^[a-z][a-z0-9-]+[a-z0-9]$` | 3–53 | Organization | `aws-aurora-postgres` |
+| Resource type | `$md.name` | `^[a-z0-9-]{3,100}$` | 3–100 | Organization | `aws-iam-role` |
+| Resource (provisioned) | `id` | `{instance}.{field}` | computed | Organization | `ecomm-prod-db.database` |
+| Resource (imported) | `id` | UUID | 36 | Organization | `123e4567-e89b-12d3-a456-426614174000` |
 
 ## Organization
 
-**Identifier Field:** `id`
+- **Pattern:** lowercase letters, digits, and hyphens (`^[a-z0-9-]{1,20}$`)
+- **Length:** 2–20 characters
+- **Uniqueness:** across all of Massdriver
+- **Reserved:** `aws`, `amazon`, `gcp`, `google`, `hashicorp`, `azure`, `azurerm`, `microsoft`, `kubernetes`, `helm`, `admin`, `administrator`, `root`, `massdriver-cloud`, `massdriver-inc`
 
-### Constraints
-
-- **Pattern:** lowercase alphanumeric only (a-z, 0-9)
-- **Length:** Maximum 20 characters
-- **Uniqueness:** Globally unique across all organizations
-- **Immutability:** Once created, the identifier cannot be changed
-
-### Examples
-
-✅ **Valid:**
-- `acmecorp`
-- `engineering`
-- `myorg123`
-
-❌ **Invalid:**
-- `AcmeCorp` (uppercase letters)
-- `my-org` (hyphens not allowed)
-- `my_org` (underscores not allowed)
-
----
+Valid: `acmecorp`, `acme-corp`, `myorg123`. Invalid: `AcmeCorp` (uppercase), `my_org` (underscore), `aws` (reserved).
 
 ## Project
 
-**Identifier Field:** `id`
+- **Pattern:** lowercase letters and digits only (`^[a-z0-9]{1,20}$`)
+- **Length:** 1–20 characters
+- **Uniqueness:** within the organization
 
-Projects are the blueprints of an application or architecture. Project identifiers are the **first segment** of every entity identifier inside the project, and they are **immutable** once created.
+The project id is the first segment of every environment, component, and instance id in the project.
 
-### Constraints
-
-- **Pattern:** lowercase alphanumeric only (a-z, 0-9)
-- **Length:** Maximum 20 characters
-- **Uniqueness:** Unique within an organization
-- **Immutability:** Once created, the identifier cannot be changed
-
-### Examples
-
-✅ **Valid:**
-- `ecomm`
-- `webapp`
-- `data1`
-
-❌ **Invalid:**
-- `web-app` (hyphens not allowed)
-- `WebApp` (uppercase letters)
-- `1webapp` (must start with a letter)
-
----
+Valid: `ecomm`, `webapp`, `1data`. Invalid: `web-app` (hyphen), `WebApp` (uppercase).
 
 ## Environment
 
-**Identifier Field:** `id`
+- **Pattern:** lowercase letters and digits only (`^[a-z0-9]{1,20}$`)
+- **Length:** 1–20 characters
+- **Uniqueness:** within the project
 
-An environment is a named scope inside a project where deployments and secrets live. The environment identifier is the **second segment** of every instance identifier inside the project. Environment identifiers are **immutable** once created.
+You choose the local segment (`prod`). The API id is `{project}-{environment}` (`ecomm-prod`). The environment segment is the second segment of every instance id in the environment.
 
-> **Naming note:** Environment was previously called "Target". The new term aligns with the UI; some legacy `md_metadata` keys still use the old name (see below).
-
-### Constraints
-
-- **Pattern:** lowercase alphanumeric only (a-z, 0-9)
-- **Length:** Maximum 20 characters
-- **Uniqueness:** Unique within a project
-- **Immutability:** Once created, the identifier cannot be changed
-
-### Examples
-
-✅ **Valid:**
-- `prod`
-- `staging`
-- `dev1`
-
-❌ **Invalid:**
-- `prod-env` (hyphens not allowed)
-- `Prod` (uppercase letters)
-- `1dev` (must start with a letter)
-
----
+Valid: `prod`, `staging`, `dev1`. Invalid: `prod-env` (hyphen), `Prod` (uppercase).
 
 ## Component
 
-**Identifier Field:** `id`
+- **Pattern:** lowercase letters and digits only (`^[a-z0-9]{1,20}$`)
+- **Length:** 1–20 characters
+- **Uniqueness:** within the project
 
-A component is a bundle attached to a project's blueprint with a specific purpose. For example, a Redis bundle might be added to a project twice — once as `caching` and once as `sessions` — each is a separate component. Component identifiers are the **third segment** of every instance identifier and are **immutable** once created.
+A component is a bundle placed in a project's blueprint for one purpose. The same Redis bundle added twice, as `cache` and `sessions`, is two components. You choose the local segment (`db`). The API id is `{project}-{component}` (`ecomm-db`). The component segment is the last segment of every instance id for that component.
 
-> **Naming note:** Component was previously called "Manifest".
-
-### Constraints
-
-- **Pattern:** lowercase alphanumeric only (a-z, 0-9)
-- **Length:** Maximum 20 characters
-- **Uniqueness:** Unique within a project
-- **Immutability:** Once created, the identifier cannot be changed
-
-### Examples
-
-✅ **Valid:**
-- `redis`
-- `database`
-- `apiserver`
-
-❌ **Invalid:**
-- `redis-cluster` (hyphens not allowed)
-- `Redis` (uppercase letters)
-
----
+Valid: `redis`, `database`, `apiserver`. Invalid: `redis-cluster` (hyphen), `Redis` (uppercase).
 
 ## Instance
 
-**Identifier Field:** `id` (composite identifier)
+An instance is a component deployed in one environment. Its id is built from its parents and cannot be set:
 
-An **instance** is a component as it exists in a specific environment. It carries the configuration parameters and deployment state for that bundle in that environment.
+```
+{project}-{environment}-{component}    →    ecomm-prod-db
+```
 
-> **Naming note:** Instance was previously called "Package".
+The maximum length is 62 characters (three 20-character segments and two hyphens). Each environment has exactly one instance per component.
 
-**Identifier Format:** The instance identifier is composed of its parents: `{project}-{environment}-{component}` (e.g., `ecomm-prod-api`). Use this composite identifier as the instance ID in API calls.
+### Name prefix
 
-### Constraints
+Each instance also has a name prefix: `md_metadata.name_prefix` in a deployment, `name` in the v2 API. Use it to name cloud resources in your IaC.
 
-- **Format:** `{project}-{environment}-{component}`
-  - Example: `ecomm-prod-api`
-  - Max length: 20 + 20 + 20 + 2 hyphens = 62 characters
-- **Uniqueness:** Each `{environment, component}` combination produces exactly one instance per project
-- **API Access:** Use the composite identifier (e.g., `ecomm-prod-api`) to reference an instance in API calls
+The organization's [naming convention](/concepts/organization-settings#naming-convention) renders the name prefix. The default convention, `{{instance.id}}-{{component.suffix}}`, produces `ecomm-prod-db-x7k2`. The suffix is 4 random characters generated once per component, so every instance of a component shares it. The name prefix is set when the instance is created and does not change afterward, even if the naming convention changes.
 
-### Example
+## Repository
 
-- Project: `ecomm`
-- Environment: `prod`
-- Component: `api`
-- Instance ID: `ecomm-prod-api`
+Bundles and resource types are published to OCI repositories in your organization. The repository name is the repository's id. A release is addressed by a version tag (`aws-aurora-postgres:1.2.3`), and the full OCI path is `{organization}/{repository}`.
 
-### Name Prefix
+- **Pattern:** lowercase letters, digits, hyphens, and underscores (`^[a-z0-9-_]+$`)
+- **Length:** 1–100 characters
+- **Uniqueness:** within the organization, across bundle and resource type repositories
 
-The `name_prefix` is a read-only field that extends the instance identifier with a 4-character suffix: `{project}-{environment}-{component}-{suffix}` (e.g., `ecomm-prod-api-abc1`). Use `name_prefix` in your Infrastructure as Code (IaC) to name resources. The suffix is generated automatically and cannot be set directly.
+### Bundle name
 
----
+`mass bundle publish` publishes a bundle to the repository named by `name` in `massdriver.yaml`. The bundle schema is stricter than the repository rule:
 
-## Bundle / OCI Repo
+- **Pattern:** `^[a-z][a-z0-9-]+[a-z0-9]$`: starts with a letter, ends with a letter or digit, no underscores
+- **Length:** 3–53 characters
 
-**Identifier Field:** `id` (the OCI repository name)
+Valid: `aws-aurora-postgres`, `redis-cluster`. Invalid: `Aws-Aurora` (uppercase), `redis-` (ends with a hyphen), `1redis` (starts with a digit), `re` (too short), `redis_cluster` (underscore).
 
-Bundles are published to an OCI repository. The repository name is the bundle identifier; specific releases are addressed with a version tag (e.g., `aws-aurora-postgres:1.0.0`). The full repository path is `{organization}/{repo}`.
+## Resource type
 
-### Constraints
+A resource type is identified by `$md.name` in its schema.
 
-- **Pattern:** lowercase letters, numbers, dashes, and underscores
-- **Length:** Maximum 53 characters
-- **Uniqueness:** Unique within an organization
-- **Immutability:** Once created, the repo name cannot be changed
+- **Pattern:** `^[a-z0-9-]{3,100}$`
+- **Length:** 3–100 characters
+- **Uniqueness:** within the organization. A resource type cannot share a name with a bundle repository in the same organization.
 
-### Examples
+The API id of a published version is `{name}@{version}` (`aws-iam-role@1.2.3`). Bundles reference a resource type by name and an optional version constraint (`resource_type: aws-iam-role@~1`). A reference written as `{organization}/{name}` resolves to `{name}`.
 
-✅ **Valid:**
-- `aws-aurora-postgres`
-- `redis-cluster`
-- `web-app-backend`
-
-❌ **Invalid:**
-- `Aws-Aurora` (uppercase letters)
-- `redis-` (cannot end with hyphen)
-- `re` (too short)
-
----
-
-## Resource Type
-
-**Identifier Field:** `name`
-
-A resource type defines the schema for the resources a bundle produces. Names follow an organization-scoped pattern.
-
-> **Naming note:** Resource Type was previously called "Artifact Definition".
-
-### Constraints
-
-- **Pattern:** `{organization}/{resource-type-name}`
-  - Two parts separated by a forward slash
-  - The name part matches `^[a-z0-9-]{3,100}$`
-- **Length:** name part is 3 – 100 characters; the organization part follows the organization-id rules
-- **Uniqueness:** The name part is unique within your organization
-
-### Examples
-
-✅ **Valid:**
-- `acmecorp/vpc-network`
-- `myorg/custom-database`
-- `engineering/docker-registry`
-
-❌ **Invalid:**
-- `vpc-network` (missing slash / org)
-- `acmecorp/VPC` (uppercase in name part)
-- `acmecorp/vp` (name part too short)
-
----
+Valid: `vpc-network`, `custom-database`, `docker-registry`. Invalid: `VPC` (uppercase), `vp` (too short), `vpc_network` (underscore).
 
 ## Resource
 
-**Identifier Field:** `id`
+A resource's id depends on how it was created:
 
-> **Naming note:** Resource was previously called "Artifact". The rename disambiguates Massdriver resources from OCI artifacts.
+| Origin | Format | Example |
+|---|---|---|
+| Provisioned by a deployment | `{instance id}.{field}` | `ecomm-prod-db.database` |
+| Imported | UUID | `123e4567-e89b-12d3-a456-426614174000` |
 
-Resources have different identifier shapes depending on whether they were provisioned by Massdriver or imported.
+`field` is the key under `resources` in the bundle's `massdriver.yaml` that produced the resource.
 
-### Constraints
+## Deployment metadata
 
-**Provisioned Resources** (emitted by a deployment):
-- **Format:** `{instance.name_prefix}-{field}` — e.g., `ecomm-prod-api-abc1-database`
-- The `field` segment is unique within an instance and matches the field name declared in the bundle's resource type. It cannot change after creation.
-
-**Imported Resources** (registered manually):
-- **Format:** UUID — e.g., `123e4567-e89b-12d3-a456-426614174000`
-
-### Examples
-
-✅ **Provisioned:**
-- Instance `name_prefix`: `ecomm-prod-api-abc1`
-- Field: `database`
-- Resource id: `ecomm-prod-api-abc1-database`
-
-✅ **Imported:**
-- `123e4567-e89b-12d3-a456-426614174000`
-
----
-
-## Hierarchical identifiers
-
-Many entities use hierarchical identifiers built from their parents:
-
-- **Project:** `{project}` (e.g., `ecomm`)
-- **Environment:** `{project}-{environment}` (e.g., `ecomm-prod`)
-- **Component:** `{component}` (scoped within project)
-- **Instance:** `{project}-{environment}-{component}` (e.g., `ecomm-prod-api`)
-- **Provisioned resource:** `{instance.name_prefix}-{field}` (e.g., `ecomm-prod-api-abc1-database`)
-
-Use these identifiers to reference entities in API calls.
-
----
-
-## Summary Table
-
-| Resource | Identifier | Pattern | Min Length | Max Length | Scope | Notes |
-|---|---|---|---|---|---|---|
-| Organization | `id` | lowercase a-z 0-9 | 1 | 20 | Global | Immutable |
-| Project | `id` | lowercase a-z 0-9 | 1 | 20 | Organization | Immutable |
-| Environment | `id` | lowercase a-z 0-9 | 1 | 20 | Project | Immutable; previously "Target" |
-| Component | `id` | lowercase a-z 0-9 | 1 | 20 | Project | Immutable; previously "Manifest" |
-| Instance | `id` | `{proj}-{env}-{component}` | N/A | 62 | Project | Composite; previously "Package" |
-| Bundle / OCI Repo | `id` | lowercase, digits, `-`, `_` | 3 | 53 | Organization | OCI repo name |
-| Resource Type | `name` | `{org}/[a-z0-9-]{3,100}` | 3 | 100 | Organization | Previously "Artifact Definition" |
-| Resource | `id` | computed | N/A | N/A | Organization | Provisioned: `{instance.name_prefix}-{field}`. Imported: UUID |
-
----
-
-## Bundle Deployment Metadata
-
-When bundles are deployed, Massdriver automatically injects `md_metadata` into the deployment context. The shape below is preserved for backward compatibility — many of the keys still use the legacy nouns (`target`, `package`, `manifest`) even though the new terminology is Environment, Instance, and Component.
-
-The `md_metadata` object contains:
-
-- `name_prefix`: the instance name prefix (incorporates project, target, and manifest slugs in the legacy key shape)
-- `default_tags`: standard tags including `md-project`, `md-environment`, `md-component`, and `md-instance`
-- `observability`: alarm webhook URL for the environment
-- `target`: environment information including contact email (legacy key — same data as the environment)
-- `package`: instance metadata with timestamps and status (legacy key — same data as the instance)
-
-This metadata is available to every bundle deployment and can be used for resource naming, tagging, conditional logic, and observability integration.
-
-**Example `md_metadata` object:**
+Every deployment receives an `md_metadata` object. Several keys use the old nouns (`target`, `package`) because bundles in the field read them.
 
 ```json
 {
-  "name_prefix": "ecomm-prod-database-1j39",                 // Instance name prefix
-  "default_tags": {                                          // Default tags to apply to your cloud resources
+  "name_prefix": "ecomm-prod-db-x7k2",
+  "default_tags": {
     "managed-by": "massdriver",
-    "md-project": "ecomm",                                   // Project id
-    "md-environment": "prod",                                // Environment id
-    "md-component": "database",                              // Component id
-    "md-instance": "ecomm-prod-database"                     // Instance id
+    "md-project": "ecomm",
+    "md-environment": "prod",
+    "md-component": "db",
+    "md-instance": "ecomm-prod-db"
   },
   "observability": {
-    "alarm_webhook_url": "https://api.massdriver.cloud/alarms/<env-id>/<alarm-token>"
+    "alarm_webhook_url": "https://api.massdriver.cloud/alarms/<environment-uuid>/<alarm-token>"
   },
-  "target": {                                                // Legacy key — environment info
+  "target": {
     "contact_email": "admin@example.com"
   },
-  "package": {                                               // Legacy key — instance metadata
+  "package": {
     "created_at": "2024-01-15T10:30:00Z",
     "updated_at": "2024-01-20T14:45:00Z",
     "deployment_enqueued_at": "2024-01-20T15:00:00Z",
@@ -317,4 +146,12 @@ This metadata is available to every bundle deployment and can be used for resour
 }
 ```
 
-For complete details on using `md_metadata` in your bundles, see [Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata).
+| Key | Contents |
+|---|---|
+| `name_prefix` | The instance's name prefix |
+| `default_tags` | Tags to apply to cloud resources. The keys depend on the organization's [default tags](/concepts/organization-settings#default-tags) setting. The example shows `defaultTags` set to `md-project`, `md-environment`, `md-component`, `md-instance`. An organization that has never set `defaultTags` sends `managed-by`, `md-project`, `md-target`, `md-manifest`, and `md-package`. |
+| `observability.alarm_webhook_url` | Webhook URL for the environment's alarms |
+| `target.contact_email` | Email of the account that started the deployment. Service accounts get `{id}@serviceaccounts.massdriver.internal`. |
+| `package` | Instance timestamps and the instance status before this deployment |
+
+See [Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata) for examples.

@@ -23,7 +23,7 @@ Keys that start with `md/` are reserved. Each key has a fixed place, format, and
 
 - **Widget keys** on instances and environments. The UI shows each one as a [widget](/guides/annotations/widgets) to everyone with `stash:view` on the stash.
 - **[Deployment results](#deployment-results)** that a provisioner writes while a deployment runs.
-- **[UI keys](#ui-keys)** for notices on projects and environments.
+- **[UI keys](#ui-keys)** for the notices that Massdriver sets on projects and environments.
 
 These are the widget keys:
 
@@ -728,9 +728,15 @@ mass alpha stash set "$MASSDRIVER_INSTANCE_ID.md/v1/release" \
 
 ### `md/v1/ui-ephemeral-notice`
 
-A short notice that a project or environment was created. Set on a project or an environment. Format: JSON. Widget names: `project.notice` and `environment.notice`.
+A short notice that something happened to a project or an environment. Set on a project or an environment. Format: JSON. Widget names: `project.notice` and `environment.notice`.
 
-Massdriver writes this key. When a project is created, Massdriver sets it on the project. When an environment is created, Massdriver sets it on the environment. The notice expires after 10 minutes. On a self-hosted installation, set `MD_UI_NOTICE_TTL_SECONDS` to change this time. Nobody dismisses a notice. It goes away when it expires.
+Massdriver writes this key:
+
+- When a project is created, on the project.
+- When an environment is created, on the environment.
+- When a deployment in an environment is proposed, approved, started, or completed, on the environment. The notice's `entity` is the instance.
+
+A new notice replaces the one before it on the same project or environment. A notice expires after 10 minutes. On a self-hosted installation, set `MD_UI_NOTICE_TTL_SECONDS` to change this time. Nobody dismisses a notice. It goes away when it expires.
 
 ```json
 {
@@ -756,11 +762,20 @@ Massdriver writes this key. When a project is created, Massdriver sets it on the
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "maxLength": 255, "minLength": 1 },
-        "kind": { "enum": ["project", "environment"] },
+        "kind": { "enum": ["project", "environment", "instance"] },
         "name": { "type": "string", "maxLength": 255, "minLength": 1 }
       }
     },
-    "kind": { "enum": ["project.created", "environment.created"] },
+    "kind": {
+      "enum": [
+        "project.created",
+        "environment.created",
+        "deployment.proposed",
+        "deployment.approved",
+        "deployment.started",
+        "deployment.completed"
+      ]
+    },
     "message": { "type": "string", "maxLength": 280, "minLength": 1 },
     "project": {
       "type": "object",
@@ -777,18 +792,18 @@ Massdriver writes this key. When a project is created, Massdriver sets it on the
 
 | Field | Required | Meaning |
 |---|---|---|
-| `message` | yes | The notice, up to 280 characters, such as `Project Billing was created.` |
-| `kind` | yes | `project.created` or `environment.created`. |
-| `entity` | yes | The project or environment the notice is about: its `kind`, `id`, and `name`. |
+| `message` | yes | The notice, up to 280 characters, such as `Project Billing was created.` or `Deployment of app to dev finished.` |
+| `kind` | yes | `project.created`, `environment.created`, `deployment.proposed`, `deployment.approved`, `deployment.started`, or `deployment.completed`. |
+| `entity` | yes | The project, environment, or instance the notice is about: its `kind`, `id`, and `name`. A deployment notice is about the instance that is deployed. |
 | `project` | yes | The project: its `id` and `name`. |
-| `actor` | no | Who created it: a `kind` of `user`, `service_account`, or `system`, and a `name`. |
-| `created_at` | yes | When it was created (RFC 3339). |
+| `actor` | no | Who acted: a `kind` of `user`, `service_account`, or `system`, and a `name`. |
+| `created_at` | yes | When it happened (RFC 3339). |
 
 **In the UI.** A bell in the top-right of the app header shows the notices of the projects and environments where you have `stash:view`.
 
 - A badge on the bell counts the notices you have not seen.
 - When a notice arrives, the bell shakes for 1 second and shows a preview of the message under the bell for 4 seconds. When your system asks for reduced motion, the bell does not shake.
-- Click the bell to open the list. The list shows the newest notices first. Each item shows the kind, such as **Project created** or **Environment created**, the message, who did it, the time, and a link to the project or environment. Opening the list marks the notices in it as seen.
+- Click the bell to open the list. The list shows the newest notices first. Each item shows the kind, such as **Project created**, **Environment created**, **Deployment proposed**, **Deployment approved**, **Deployment started**, or **Deployment finished**, the message, who did it, the time, and a link to the project, environment, or instance. Opening the list marks the notices in it as seen.
 - Your browser keeps the list of notices you have seen, for each organization.
 
 The [`alphaUiNotices`](/guides/stash/api#alphauinotices) query and subscription return these notices.

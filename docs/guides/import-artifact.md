@@ -6,61 +6,51 @@ sidebar_label: Import Resource
 image: /img/og/guide-import-resource.png
 ---
 
-This guide walks through importing a custom resource into your organization. The page slug retains `/guides/import-artifact` for backwards compatibility, but the workflow itself uses the new GraphQL nouns (`createResource`, `Resource`, `resourceTypeId`).
+An imported resource is infrastructure that Massdriver did not provision, such as an existing VPC, database, or cloud credential, recorded so that instances can depend on it. Use one as an [environment default or remote reference](/guides/sharing-infrastructure).
 
-Why import a resource? A few common scenarios:
-
-* You want to connect resources in Massdriver to resources outside Massdriver
-* You want to customize the resource payload for a specific use case
+Imported resources have the origin `IMPORTED` and a UUID id. Unlike provisioned resources, they can be updated and deleted directly.
 
 ## Prerequisites
 
-To import a resource, you need a [resource type](/concepts/resources-and-types) (its schema). You can create a [custom resource type](/guides/custom-resource-type) or use an [official Massdriver resource type](https://github.com/massdriver-cloud/artifact-definitions/tree/main/definitions/artifacts).
+- A [resource type](/concepts/resources-and-types) for the resource. Use a [Massdriver resource type](/bundle-development/dependencies-resources/massdriver-resource-types), one from your organization, or a [custom resource type](/guides/custom-resource-type).
+- `resource:import` on resources of that type. See [GraphQL permissions](/platform-operations/security/graphql-permissions).
+- A payload that matches the resource type's schema.
 
-You also need a payload that conforms to that resource type. Example schema and payload:
+The examples use this resource type:
 
-```json title="schema.json"
-{
-  "type": "object",
-  "title": "AWS VPC",
-  "description": "My custom AWS VPC",
-  "required": [
-    "infrastructure"
-  ],
-  "properties": {
-    "infrastructure": {
-      "title": "Infrastructure configuration",
-      "required": [
-        "arn",
-        "cidr"
-      ],
-      "type": "object",
-      "properties": {
-        "arn": {
-          "type": "string",
-          "title": "AWS ARN",
-          "description": "Amazon Resource Name"
-        },
-        "cidr": {
-          "type": "string",
-          "title": "CIDR",
-          "description": "CIDR block for the VPC"
-        }
-      }
-    },
-    "aws": {
-      "type": "object",
-      "properties": {
-        "region": {
-          "type": "string",
-          "title": "Region",
-          "description": "AWS Region to provision in."
-        }
-      }
-    }
-  }
-}
+```yaml title="my-vpc/massdriver.yaml"
+name: my-vpc
+version: 1.0.0
+label: My VPC
+
+schema:
+  type: object
+  title: My VPC
+  required:
+    - infrastructure
+  properties:
+    infrastructure:
+      title: Infrastructure configuration
+      type: object
+      required:
+        - arn
+        - cidr
+      properties:
+        arn:
+          type: string
+          title: AWS ARN
+        cidr:
+          type: string
+          title: CIDR
+    aws:
+      type: object
+      properties:
+        region:
+          type: string
+          title: Region
 ```
+
+And this payload:
 
 ```json title="resource.json"
 {
@@ -74,30 +64,26 @@ You also need a payload that conforms to that resource type. Example schema and 
 }
 ```
 
+## UI
+
+On the **Resources** page, click **Import Resource**, choose the resource type, and fill in the form. The form is generated from the type's schema. The instructions panel shows the type's `ui.instructions`.
+
 ## CLI
 
-:::note
-If you haven't already, install the [Massdriver CLI](/reference/cli/overview). The CLI command names are being updated; this guide will follow shortly.
-:::
-
-The current CLI invocation imports the resource (the command name still uses the legacy `artifact` noun):
-
 ```bash
-mass artifact import -n my-resource-name -t mymdorg/myresourcetype -f /path/to/resource.json
+mass resource create -n my-vpc-prod -t my-vpc -f resource.json
 ```
-
-Output:
 
 ```text title="Output"
-Creating resource my-resource-name of type mymdorg/myresourcetype...
-Resource my-resource-name created! (Resource ID: 12345678-1234-1234-1234-123456789012)
+Creating resource my-vpc-prod of type my-vpc...
+Resource my-vpc-prod created! (Resource ID: 12345678-1234-1234-1234-123456789012)
 ```
 
-You can now view the resource in the Massdriver UI.
+`mass resource import` is an alias. `-t` takes a resource type name, which uses the latest published version, or `name@version`.
 
 ## API
 
-To import a resource via the GraphQL API, use the `createResource` mutation. Example via GraphiQL or any GraphQL client:
+Use the [`createResource`](/api/graphql/operations/mutations/create-resource) mutation:
 
 ```graphql title="createResource.gql"
 mutation ImportVpc($organizationId: ID!, $resourceTypeId: ID!, $input: CreateResourceInput!) {
@@ -115,10 +101,10 @@ mutation ImportVpc($organizationId: ID!, $resourceTypeId: ID!, $input: CreateRes
 
 ```json title="Variables"
 {
-  "organizationId": "my-org-id",
-  "resourceTypeId": "mymdorg/myresourcetype",
+  "organizationId": "my-org",
+  "resourceTypeId": "my-vpc",
   "input": {
-    "name": "my-resource-name",
+    "name": "my-vpc-prod",
     "payload": {
       "infrastructure": {
         "arn": "arn:aws:ec2:us-west-2:123456789012:vpc/vpc-1234567890abcdef0",
@@ -132,7 +118,7 @@ mutation ImportVpc($organizationId: ID!, $resourceTypeId: ID!, $input: CreateRes
 }
 ```
 
-### cURL
+`resourceTypeId` is a resource type name, for the latest published version, or `name@version`.
 
 ```bash title="cURL"
 curl 'https://api.massdriver.cloud/api/v2' \
@@ -142,10 +128,10 @@ curl 'https://api.massdriver.cloud/api/v2' \
 {
   "query": "mutation ImportVpc($organizationId: ID!, $resourceTypeId: ID!, $input: CreateResourceInput!) { createResource(organizationId: $organizationId, resourceTypeId: $resourceTypeId, input: $input) { successful messages { field message } result { id name origin } } }",
   "variables": {
-    "organizationId": "my-org-id",
-    "resourceTypeId": "mymdorg/myresourcetype",
+    "organizationId": "my-org",
+    "resourceTypeId": "my-vpc",
     "input": {
-      "name": "my-resource-name",
+      "name": "my-vpc-prod",
       "payload": {
         "infrastructure": { "arn": "arn:aws:ec2:us-west-2:123456789012:vpc/vpc-1234567890abcdef0", "cidr": "10.0.0.0/16" },
         "aws": { "region": "us-west-2" }
@@ -156,4 +142,11 @@ curl 'https://api.massdriver.cloud/api/v2' \
 JSON
 ```
 
-See the [GraphQL API reference](/api/graphql) for the full operation set, and the [GraphQL permissions reference](/platform-operations/security/graphql-permissions) for the permission required by `createResource` (`resource:import`).
+## Terraform
+
+The provider's [`massdriver_imported_resource`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/imported_resource) manages an imported resource as code.
+
+## Next steps
+
+- [Grant the resource](/guides/share-resources) to the environments that will use it.
+- Set it as an [environment default or remote reference](/guides/sharing-infrastructure).

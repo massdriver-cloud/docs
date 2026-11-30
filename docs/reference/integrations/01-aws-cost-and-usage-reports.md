@@ -8,153 +8,112 @@ image: /img/og/integration-aws-cur.png
 
 # AWS Cost and Usage Reports
 
-The AWS Cost and Usage Reports integration enables Massdriver to collect detailed billing data from your AWS account, allowing you to track costs by instance and resource.
+The AWS Cost and Usage Reports (CUR) integration reads AWS billing data and attributes cost to instances.
 
 ## Prerequisites
 
-- AWS account with billing access
-- [OpenTofu](https://opentofu.org/) installed
-- Permissions to create IAM users, S3 buckets, and CUR reports
+- An AWS account with billing access
+- Permission to create IAM users, S3 buckets, and CUR report definitions
+- [OpenTofu](https://opentofu.org/) or Terraform, and AWS provider 5.16 or later
 
 ## Setup
 
-### Step 1: Clone the Integration Module
+### Step 1: Apply the module
 
 ```bash
 git clone https://github.com/massdriver-cloud/integrations.git
 cd integrations/aws-cost-and-usage-reports
-```
-
-### Step 2: Apply the Module
-
-```bash
 tofu init
-tofu plan
 tofu apply
 ```
 
-### Step 3: Retrieve Outputs
+CUR report definitions exist only in `us-east-1`, so run the module with the AWS provider in `us-east-1`. The bucket is created in the provider's region. Set `bucket_region` to that region; it defaults to `us-west-2`.
 
-After applying, retrieve the configuration values:
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `name_prefix` | `massdriver-costs` | Prefix for the bucket, report, and IAM user names |
+| `bucket_region` | `us-west-2` | Region of the S3 bucket |
+| `cost_allocation_tags` | `[]` | Tag keys to activate as cost allocation tags: `md-package`, `md-instance`, or both. See [cost attribution](#cost-attribution-modes). |
+| `cur_report_additional_artifacts` | `[]` | Extra CUR artifacts: `REDSHIFT`, `QUICKSIGHT`, `ATHENA` |
+| `tags` | `{}` | Tags for the created resources. `managed-by = massdriver` is always set. |
+
+### Step 2: Read the outputs
 
 ```bash
 tofu output -json massdriver_integration_config
 ```
-
-This outputs:
 
 ```json
 {
   "access_key_id": "AKIAIOSFODNN7EXAMPLE",
   "secret_access_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
   "bucket_name": "massdriver-costs-a1b2c3d4",
-  "region": "us-west-2"
+  "bucket_region": "us-west-2"
 }
 ```
 
-### Step 4: Configure Massdriver
+### Step 3: Create the integration
 
-Provide the following values when configuring the integration in Massdriver:
+Under **Organization settings → Integrations**, click **Integrate** on **AWS Cost and Usage Reports**, or call `createIntegration` with `id: "aws-cost-and-usage-reports"`.
 
-| Field | Description | Source |
-|-------|-------------|--------|
-| Access Key ID | IAM user access key | `access_key_id` output |
-| Secret Access Key | IAM user secret key | `secret_access_key` output |
-| S3 Bucket Name | Where CUR reports are stored | `bucket_name` output |
-| AWS Region | The AWS region where the S3 bucket is located | `region` output |
+| Field | Key | Source |
+|-------|-----|--------|
+| Access Key ID | `auth.access_key_id` | `access_key_id` output |
+| Secret Access Key | `auth.secret_access_key` | `secret_access_key` output |
+| S3 Bucket Name | `config.bucket_name` | `bucket_name` output |
+| AWS Region | `config.region` | `bucket_region` output |
+| Report Format | `config.format` | `zip` (default) for ZIP-compressed CSV, or `parquet`. Must match the report's format in AWS. |
 
-## Resources Created
-
-The OpenTofu module creates:
+## Resources created
 
 | Resource | Name | Purpose |
 |----------|------|---------|
-| S3 Bucket | `massdriver-costs-{hash}` | Stores Cost and Usage Reports |
-| S3 Bucket Policy | - | Allows AWS Billing to write reports |
-| CUR Report | `massdriver-costs` | Daily cost report with resource-level details |
-| IAM User | `massdriver-costs` | Dedicated user for Massdriver access |
-| IAM Policy | `massdriver-costs-policy` | Minimal S3 read + tagging permissions |
-| Access Key | - | Credentials for the IAM user |
+| S3 bucket | `{name_prefix}-{8 hex characters of md5(account id)}` | Stores the reports |
+| S3 bucket policy | — | Lets AWS billing (`billingreports.amazonaws.com`) write reports |
+| CUR report definition | `{name_prefix}` | Daily report with resource IDs |
+| IAM user | `{name_prefix}` | Identity Massdriver uses |
+| IAM user policy | `{name_prefix}-policy` | Read access to the bucket, and `tag:GetResources` |
+| Access key | — | Credentials for the IAM user |
+| Cost allocation tags | the `cost_allocation_tags` keys | Only when `cost_allocation_tags` is set |
 
-## IAM Permissions
+## IAM permissions
 
-The IAM user has these minimal permissions:
+| Action | Resource |
+|--------|----------|
+| `s3:HeadBucket`, `s3:ListBucket` | The bucket |
+| `s3:GetObject` | Objects in the bucket |
+| `tag:GetResources` | `*` |
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": ["s3:HeadBucket"],
-      "Resource": "*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": ["s3:ListBucket"],
-      "Resource": "arn:aws:s3:::massdriver-costs-*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": ["s3:GetObject"],
-      "Resource": "arn:aws:s3:::massdriver-costs-*/*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": ["tag:GetResources"],
-      "Resource": "*"
-    }
-  ]
-}
-```
+## Report configuration
 
-## Report Configuration
+The module's report is:
 
-The CUR report is configured with:
+- **Time unit:** daily
+- **Format:** ZIP-compressed CSV, under the `reports` prefix
+- **Additional schema elements:** `RESOURCES`
+- **Versioning:** `OVERWRITE_REPORT`
 
-- **Time Granularity**: Daily
-- **Format**: ZIP-compressed CSV, or Parquet
-- **Additional Schema Elements**: RESOURCES (resource-level details)
-- **Report Versioning**: OVERWRITE_REPORT
+Massdriver also reads Parquet reports. If you change the report to Parquet in AWS, set **Report Format** to `parquet`. Parquet column names are snake_case; Massdriver maps them to the same fields it reads from CSV.
 
-### Report format
+## Data collection
 
-Massdriver reads both ZIP-compressed CSV and Parquet reports. Set the integration's **Report Format** field to match what AWS delivers:
+Every 24 hours, Massdriver:
 
-| Value | AWS report format |
-|-------|-------------------|
-| `zip` (default) | ZIP-compressed CSV |
-| `parquet` | Parquet |
+1. Reads the report manifest from the bucket and downloads the current report.
+2. Keeps only `Usage` line items. Credits, fees, Reserved Instance, and Savings Plans line items are not counted, so costs show what usage costs without credits.
+3. Attributes each line item to an instance and totals the cost per instance.
 
-Parquet reports name their columns in snake_case with native types. Massdriver maps them to the same fields it reads from a CSV report, so cost attribution behaves identically either way.
+## Cost attribution modes
 
-:::note
-Cost and Usage Reports can only be created in `us-east-1`, but the S3 bucket can be created in any AWS region. Specify the region where your bucket is located when configuring the integration.
-:::
-
-## Data Collection
-
-Once enabled, Massdriver:
-
-1. Authenticates using the IAM user credentials
-2. Lists the S3 bucket for available reports
-3. Downloads and parses the latest report
-4. Aggregates costs by instance tag
-5. Stores daily and monthly cost data
-
-Data is collected every 24 hours.
-
-## Cost Attribution Modes
-
-Massdriver attributes each cost line item to an instance by its instance tag. The instance tag is `md-instance`, which holds the instance identifier. Resources that do not have `md-instance` are attributed by the legacy `md-package` tag. Massdriver picks one of two modes automatically based on the report.
+Massdriver attributes each line item to an instance by its `md-instance` tag, which holds the instance id. Resources without `md-instance` are attributed by the legacy `md-package` tag. Massdriver chooses the mode from the report.
 
 ### Resource Groups Tagging API (default)
 
-Massdriver reads each resource's current instance tag from the AWS Resource Groups Tagging API. This works out of the box and needs no billing-account access — it's what the IAM user's `tag:GetResources` permission is for.
+Massdriver looks up each resource's current tags with the Resource Groups Tagging API, using the IAM user's `tag:GetResources` permission. It needs no access to the billing account.
 
-### Cost allocation tag column (more accurate)
+### Cost allocation tag column
 
-If you activate `md-instance` or `md-package` as a cost allocation tag, AWS adds a `resourceTags/user:md-instance` or `resourceTags/user:md-package` column to the report. Massdriver detects either column and reads the tag straight from each line item, skipping the Tagging API. This is more accurate: it captures values at the time of usage, so deleted and retagged resources are still attributed, along with line items the Tagging API can't return (Reserved Instances, Savings Plans, and other non-resource charges).
+When `md-instance` or `md-package` is an active cost allocation tag, AWS adds a `resourceTags/user:md-instance` or `resourceTags/user:md-package` column to the report. If the report has either column, Massdriver reads the tag from each line item and does not call the Tagging API. The column records the tag at the time of usage, so resources that were deleted or retagged since are still attributed.
 
 To activate tags, list them in `cost_allocation_tags` on the OpenTofu module. Organizations on the legacy default tags activate `md-package`:
 
@@ -168,10 +127,10 @@ module "massdriver_cur" {
 Version `v1.0.0` of the module uses `activate_cost_allocation_tag = true` for `md-package`. In `v2.0.0`, use `cost_allocation_tags = ["md-package"]`. The upgrade keeps the existing activation.
 
 :::note
-Activating a cost allocation tag is a billing setting that must be applied in the AWS management (payer) account. It applies going forward only and can take up to 24 hours to appear in reports. Until then — or if you leave it disabled — Massdriver uses the Tagging API.
+Activating a cost allocation tag is a billing setting that must be applied in the AWS management (payer) account. It applies going forward only and can take up to 24 hours to appear in reports. Until the column appears, Massdriver uses the Tagging API.
 :::
 
-## Switching to Custom Default Tags
+## Switching to custom default tags
 
 Organizations that use the legacy default tags send `md-package` on every resource. When an organization switches to a custom list of default tags, Massdriver stops sending `md-package` and sends `md-instance` instead. Each resource gets the new tags at the next deployment of its instance.
 
@@ -192,24 +151,22 @@ AWS can only activate a tag key after a resource in the account has that tag, an
 
 ## Troubleshooting
 
-### Enable fails with "access_denied"
+### Enable fails with `access_denied`
 
-The IAM user may not have the required permissions. Verify the OpenTofu module was applied successfully and the policy is attached.
+S3 returned 403. Check that the module applied and the IAM user policy is attached, and that **AWS Region** is the bucket's region.
 
-### Enable fails with "bucket_not_found"
+### Enable fails with `bucket_not_found`
 
-The S3 bucket doesn't exist or the IAM user doesn't have `s3:HeadBucket` permission. Verify the OpenTofu module was applied successfully.
+S3 returned 404. Check **S3 Bucket Name** and **AWS Region**.
 
 ### No cost data appears
 
-- Verify resources have the `md-instance` or `md-package` tag applied.
-- If the report has cost allocation tag columns, verify that the tag your resources carry is activated as a cost allocation tag.
-- CUR reports take up to 24 hours to generate initially
-- Check that the report is being written to the S3 bucket
+- Check that resources have the `md-instance` or `md-package` tag.
+- If the report has a cost allocation tag column, check that the tag your resources carry is activated.
+- The first report can take up to 24 hours to appear.
+- Check that AWS is writing the report to the bucket.
 
 ## Cleanup
-
-To remove the integration resources:
 
 ```bash
 cd integrations/aws-cost-and-usage-reports
@@ -217,5 +174,5 @@ tofu destroy
 ```
 
 :::warning
-This will delete the S3 bucket and all stored reports. Cost data already collected by Massdriver will be retained.
+This deletes the S3 bucket and its reports. Cost data Massdriver already collected is kept.
 :::

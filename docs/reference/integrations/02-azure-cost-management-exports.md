@@ -8,124 +8,99 @@ image: /img/og/integration-azure-cost.png
 
 # Azure Cost Management Exports
 
-The Azure Cost Management Exports integration enables Massdriver to collect detailed billing data from your Azure subscription, allowing you to track costs by package and resource.
+The Azure Cost Management Exports integration reads Azure cost exports and attributes cost to instances.
 
 ## Prerequisites
 
-- Azure subscription with Cost Management access
-- [OpenTofu](https://opentofu.org/) installed
-- Permissions to create resource groups, storage accounts, and service principals
+- An Azure subscription with Cost Management access
+- Permission to create resource groups, storage accounts, app registrations, and role assignments
+- [OpenTofu](https://opentofu.org/) or Terraform, and the Azure CLI
 
 ## Setup
 
-### Step 1: Clone the Integration Module
+### Step 1: Apply the module
 
 ```bash
 git clone https://github.com/massdriver-cloud/integrations.git
 cd integrations/azure-cost-management-exports
-```
-
-### Step 2: Authenticate with Azure
-
-```bash
 az login
 az account set --subscription "YOUR_SUBSCRIPTION_ID"
-```
-
-### Step 3: Apply the Module
-
-```bash
 tofu init
-tofu plan
 tofu apply
 ```
 
-### Step 4: Retrieve Outputs
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `location` | `eastus` | Region of the resource group and storage account. The export covers resources in every region of the subscription. |
+| `export_recurrence_duration` | `17520h` (about 2 years) | How long the daily export runs |
+| `service_principal_password_duration` | `17520h` (about 2 years) | How long the client secret is valid |
+| `tags` | `{}` | Tags for Azure resources. `managed-by = massdriver` is always set. |
+| `azuread_tags` | `[]` | Tags for the app registration and service principal. `massdriver` is always set. |
 
-After applying, retrieve the configuration values:
+The export stops and the client secret expires when these durations end. Apply the module again before then.
+
+### Step 2: Read the outputs
 
 ```bash
 tofu output -json massdriver_integration_config
 ```
 
-This outputs:
-
 ```json
 {
-  "tenant_id": "abc123-...",
-  "subscription_id": "def456-...",
-  "client_id": "ghi789-...",
+  "tenant_id": "00000000-0000-0000-0000-000000000000",
+  "subscription_id": "00000000-0000-0000-0000-000000000000",
+  "client_id": "00000000-0000-0000-0000-000000000000",
   "client_secret": "***",
   "storage_account_name": "mdcostsa1b2c3d4",
   "container_name": "massdriver-costs-a1b2c3d4"
 }
 ```
 
-### Step 5: Configure Massdriver
+### Step 3: Create the integration
 
-Provide the following values when configuring the integration in Massdriver:
+Under **Organization settings → Integrations**, click **Integrate** on **Azure Cost Management Exports**, or call `createIntegration` with `id: "azure-cost-management-exports"`.
 
-| Field | Description | Source |
-|-------|-------------|--------|
-| Tenant ID | Your Azure AD tenant | `tenant_id` output |
-| Subscription ID | Azure subscription to monitor | `subscription_id` output |
-| Client ID | Service principal application ID | `client_id` output |
-| Client Secret | Service principal secret | `client_secret` output |
-| Storage Account Name | Where cost exports are stored | `storage_account_name` output |
-| Container Name | Blob container for exports | `container_name` output |
+| Field | Key | Source |
+|-------|-----|--------|
+| Directory (Tenant) ID | `auth.tenant_id` | `tenant_id` output |
+| Subscription ID | `auth.subscription_id` | `subscription_id` output |
+| Application (Client) ID | `auth.client_id` | `client_id` output |
+| Client Secret | `auth.client_secret` | `client_secret` output |
+| Storage Account Name | `config.storage_account_name` | `storage_account_name` output |
+| Container Name | `config.container_name` | `container_name` output |
 
-## Resources Created
-
-The OpenTofu module creates:
+## Resources created
 
 | Resource | Name | Purpose |
 |----------|------|---------|
-| Resource Group | `massdriver-costs-{hash}` | Contains cost management resources |
-| Storage Account | `mdcosts{hash}` | Stores cost export files |
-| Blob Container | `massdriver-costs-{hash}` | Container for export CSV files |
-| Cost Export | `massdriver-costs` | Daily cost export schedule |
-| Azure AD Application | `massdriver-cost-reader` | App registration for Massdriver |
-| Service Principal | - | Identity for Massdriver access |
-| Role Assignment | Storage Blob Data Reader | Read access to cost exports |
+| Resource group | `massdriver-costs-{suffix}` | Holds the storage account |
+| Storage account | `mdcosts{suffix}` | Stores the exports |
+| Blob container | `massdriver-costs-{suffix}` | Container for the export files |
+| Cost Management export | `massdriver-costs` | Daily export for the subscription |
+| App registration | `massdriver-cost-reader` | Identity for Massdriver |
+| Service principal and client secret | `massdriver-cost-reader-secret` | Credentials Massdriver uses |
+| Role assignment | Storage Blob Data Reader | Read access to the storage account |
 
-## Service Principal Permissions
+## Service principal permissions
 
-The service principal is granted minimal read-only access:
+The service principal has one role: **Storage Blob Data Reader** on the storage account. It can read the exports and nothing else.
 
-- **Role**: `Storage Blob Data Reader`
-- **Scope**: The storage account containing cost exports
+## Export configuration
 
-This follows the principle of least privilege - Massdriver can only read the exported cost data.
+- **Type:** `ActualCost`
+- **Timeframe:** `MonthToDate`
+- **Recurrence:** daily
+- **Format:** CSV
 
-## Export Configuration
+## Data collection
 
-The cost export is configured with:
+Every 24 hours, Massdriver:
 
-- **Type**: ActualCost (not forecasted)
-- **Timeframe**: MonthToDate
-- **Granularity**: Daily
-- **Format**: CSV
-- **Schedule**: Daily recurrence
+1. Authenticates as the service principal.
+2. Lists the blobs under `massdriver-costs/` in the container and downloads the newest.
+3. Attributes each row to an instance by its `md-instance` tag, or the legacy `md-package` tag, and totals the cost per instance.
 
-:::note
-All resources are created in the `eastus` region. Cost exports include all resources across all regions in the subscription.
-:::
-
-## Data Collection
-
-Once enabled, Massdriver:
-
-1. Authenticates using the service principal credentials
-2. Lists blobs in the cost export container
-3. Downloads the latest export CSV
-4. Parses and aggregates costs by instance tag
-5. Stores daily and monthly cost data
-
-Data is collected every 24 hours.
-
-The instance tag is `md-instance`, which holds the instance identifier. Resources that do not have `md-instance` are attributed by the legacy `md-package` tag.
-
-## Switching to Custom Default Tags
+## Switching to custom default tags
 
 Organizations that use the legacy default tags send `md-package` on every resource. When an organization switches to a custom list of default tags, Massdriver stops sending `md-package` and sends `md-instance` instead. Each resource gets the new tags at the next deployment of its instance.
 
@@ -133,29 +108,26 @@ No change to the export is necessary. Cost Management exports include all resour
 
 ## Troubleshooting
 
-### Enable fails with "access_denied"
+### Enable fails with `access_denied`
 
-The service principal may not have the correct role assignment. Verify the Storage Blob Data Reader role is assigned to the storage account.
+Storage returned 403. Check that the service principal has Storage Blob Data Reader on the storage account. New role assignments can take a few minutes to apply.
 
-### Enable fails with "container_not_found"
+### Enable fails with `container_not_found`
 
-The blob container doesn't exist. Verify the OpenTofu module was applied successfully and the container name matches.
+Storage returned 404. Check **Storage Account Name** and **Container Name** against the module outputs.
 
 ### No cost data appears
 
-- Verify resources have the `md-instance` or `md-package` tag applied
-- Cost exports take up to 24 hours to generate initially
-- Check the Azure portal to confirm exports are being written
+- Check that resources have the `md-instance` or `md-package` tag.
+- The first export can take up to 24 hours to appear.
+- Check in the Azure portal that the export is writing to the container.
 
 ### Authentication errors
 
-- Verify the client secret hasn't expired
-- Confirm the service principal is in the correct tenant
-- Check that the subscription ID matches
+- Check that the client secret has not expired.
+- Check the tenant ID and subscription ID.
 
 ## Cleanup
-
-To remove the integration resources:
 
 ```bash
 cd integrations/azure-cost-management-exports
@@ -163,5 +135,5 @@ tofu destroy
 ```
 
 :::warning
-This will delete the storage account and all stored exports. Cost data already collected by Massdriver will be retained.
+This deletes the storage account and its exports. Cost data Massdriver already collected is kept.
 :::

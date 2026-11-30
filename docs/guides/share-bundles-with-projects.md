@@ -5,28 +5,28 @@ title: Share Bundles with Projects
 sidebar_label: Share Bundles
 ---
 
-A **repo grant** makes the bundles in an OCI repository usable by projects. Without a grant, a project cannot add a component from that bundle, even if its members can see the bundle in the catalog.
+A **repo grant** gives projects `repo:pull` on a repository, which lets them add components from its bundles. Without a grant, a project cannot add a component from the bundle, even if its members can see the bundle in the catalog.
 
-Grants match **recipient projects by attribute**, not by name. Tag projects once, write one grant, and every current and future project with matching attributes picks it up.
+Grants match **recipient projects by attribute**. Every current and future project with matching attributes receives the grant.
 
 ## Default access for new repositories
 
-New repositories are restricted until a grant exists. To make every new repository usable by all projects automatically, set **Default Bundle Access** to `ALL_PROJECTS` in your [organization settings](https://app.massdriver.cloud/orgs?destination=/settings). Each new repository then receives an org-wide `repo:pull` grant, which you can revoke like any other grant. Existing repositories are not affected.
+New repositories are restricted until a grant exists. To give every new repository an organization-wide `repo:pull` grant, turn on **Grant new bundle repositories to all projects** under [**Organization settings → General**](https://app.massdriver.cloud/orgs?destination=/settings). In the API, this is `defaultBundleAccess: ALL_PROJECTS` on `updateOrganizationSettings`. The grant can be revoked like any other. Existing repositories are not affected.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/default-bundle-access.webm" type="video/webm" />
 </video>
 
-To share individual repositories, or to share with a subset of projects, follow the steps below.
+To share one repository, or to share with some projects, follow the steps below.
 
 ## Prerequisites
 
-* `repo:grant` on the repository (org admins have it; otherwise add it to a [group policy](/platform-operations/security/access-control#policies)).
-* A project-scoped [custom attribute](/platform-operations/security/access-control#custom-attributes) if you want to target projects by tag (e.g. `team`). Skip this to share by project ID or org-wide.
+* `repo:grant` on the repository. Organization admins have it. Otherwise, add it to a [group policy](/platform-operations/security/access-control#policies).
+* To match projects by a tag such as `team`, a [custom attribute](/platform-operations/security/access-control#custom-attributes) that applies to projects. Not needed to share by project id or with the whole organization.
 
 ## 1. Tag the recipient projects
 
-Open each project that should receive the bundle, go to its **Settings**, and set the attribute (e.g. `team` = `payments`).
+On each project that should receive the bundle, open the **Settings** tab and set the attribute, for example `team` = `payments`.
 
 <details>
 <summary>Prefer the CLI?</summary>
@@ -35,19 +35,34 @@ Open each project that should receive the bundle, go to its **Settings**, and se
 mass project update ecomm -a team=payments
 ```
 
+`-a` replaces all of the project's custom attributes. Include the ones you want to keep.
+
 </details>
 
 ## 2. Create the grant
 
-Find the bundle under **Repositories**, go to the **Permissions** tab, and click **Add Permission**. Set the recipient conditions.
+Open the repository under **Repositories**, open the **Permissions** tab, and click **Add permission**. Set the recipient conditions.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/create-repo-grant.webm" type="video/webm" />
 </video>
 
+<details>
+<summary>Prefer the CLI?</summary>
+
+```shell
+mass repository grant create aws-aurora-postgres --condition team=payments
+mass repository grant create aws-aurora-postgres --all-projects
+mass repository grant list aws-aurora-postgres
+```
+
+Repeat `--condition` with the same key to accept several values, or pass `key=*` to accept any value.
+
+</details>
+
 ### Recipient conditions
 
-Each condition is a **key** and one or more **values**. A project matches when it has every key with one of the listed values. Add more conditions to narrow the match, add more values to widen it. Use `*` as the value to match any project that has the key at all.
+Each condition is a **key** and one or more **values**. A project matches when it has every key with one of the listed values. More conditions narrow the match; more values widen it. `*` as the value matches any project that has the key.
 
 | Share with | Key | Values |
 |---|---|---|
@@ -57,18 +72,18 @@ Each condition is a **key** and one or more **values**. A project matches when i
 | Any project that has the custom `team` attribute set | `team` | `*` |
 | Every project in the org | `*` | `*` |
 
-Grants can also be managed through the [GraphQL API](/api/graphql/operations/mutations/create-repo-grant) and the [Terraform provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest). Full matching rules are in [Access Control](/platform-operations/security/access-control#recipient-matching).
+Grants can also be managed with the [`createRepoGrant` mutation](/api/graphql/operations/mutations/create-repo-grant) and the Terraform provider's [`massdriver_oci_repository_grant`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/oci_repository_grant) resource. Matching rules are in [Access Control](/platform-operations/security/access-control#recipient-matching).
 
 ## 3. Verify
 
-In a recipient project, open the **Bundles** panel on the canvas and add a component from the shared bundle. If the bundle is missing or the add fails, check:
+In a recipient project, open the **Bundles** drawer on the canvas and add a component from the shared bundle. If the bundle is missing or the add fails, check that:
 
 * The project's attributes match the grant's conditions.
-* Your group has `repo:view` on the repository (grants control **use**; policies control **view**).
+* Your group has `repo:view` on the repository. Grants control use; group policies control who can see the repository.
 
 ## Revoke
 
-Grants are immutable. To change one, delete it from the repository's **Grants** tab and create a new one.
+Grants are immutable. To change one, delete it from the repository's **Permissions** tab, or with `mass repository grant delete <grant-id>`, and create a new one.
 
 ## Related
 

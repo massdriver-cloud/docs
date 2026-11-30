@@ -58,7 +58,7 @@ When a read fails for one project, that project keeps the entries from the last 
 
 ## Widgets from well-known keys
 
-A [well-known key](/guides/stash/well-known-keys) draws its widget for everyone who can view the project. Well-known keys start with `md/` and carry their version in the key, as in `md/v1/health`. Each one can be set only on its kind of entity, with its format, and with a value that matches its schema. An `md/` key that is not well-known is rejected.
+A [well-known key](/guides/stash/well-known-keys) draws its widget for everyone with `stash:view` on its stash. Well-known keys start with `md/` and carry their version in the key, as in `md/v1/health`. Each one can be set only on its kind of entity, with its format, and with a value that matches its schema. An `md/` key that is not well-known is rejected.
 
 | Key | Set on | In Massdriver Constellation |
 |---|---|---|
@@ -71,18 +71,18 @@ A [well-known key](/guides/stash/well-known-keys) draws its widget for everyone 
 For example:
 
 ```bash
-mass stash set billing-dev-app.md/v1/health degraded
-mass stash set billing-dev-app.md/v1/usage '{"value": 37, "max": 100, "label": "connections"}' --format json
-mass stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2, "p95_ms": 85}' --format json
-mass stash set billing-dev.md/v1/banner '{"message": "Deploy freeze until Friday", "level": "warning"}' --format json
-mass stash set billing-dev.md/v1/links '{"links": [{"label": "Runbook", "url": "https://wiki.example.com/billing"}]}' --format json
+mass alpha stash set billing-dev-app.md/v1/health degraded
+mass alpha stash set billing-dev-app.md/v1/usage '{"value": 37, "max": 100, "label": "connections"}' --format json
+mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2, "p95_ms": 85}' --format json
+mass alpha stash set billing-dev.md/v1/banner '{"message": "Deploy freeze until Friday", "level": "warning"}' --format json
+mass alpha stash set billing-dev.md/v1/links '{"links": [{"label": "Runbook", "url": "https://wiki.example.com/billing"}]}' --format json
 ```
 
 Traffic counts toward a link when the instance that the link leaves sets `md/v1/traffic`. A link between two environments adds up the traffic of each instance in the first environment that sends on it. Traffic that has not been reported for 10 minutes shows as `stale`.
 
 ## Rejection reasons
 
-When you reject a deployment with `x` on the Deployments tab and type a reason, the reason is kept as text in that deployment's stash under `review/rejection`. The deployment API takes no message for a rejection, so the stash is where the reason lives.
+When you reject a deployment with `x` on the Deployments tab and type a reason, the reason is kept as text in that deployment's stash under `review/rejection`, because `rejectDeployment` takes no message.
 
 If the reason cannot be saved, the deployment is still rejected, and the footer says the reason was not saved.
 

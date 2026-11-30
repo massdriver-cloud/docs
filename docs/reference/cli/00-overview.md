@@ -6,13 +6,11 @@ sidebar_label: Overview
 image: /img/og/cli.png
 ---
 
-The Mass CLI is a powerful command line interface for interacting with the Massdriver platform. It is used to build and publish bundles, manage deployments, and more.
+`mass` is the Massdriver command line interface. Use it to build and publish bundles, manage projects, environments, and instances, and run deployments.
 
 ## Installation
 
-### Brew Installation
-
-To install the Mass CLI using [Homebrew](https://formulae.brew.sh/formula/massdriver), run the following command:
+### Homebrew
 
 ```bash
 brew install massdriver
@@ -21,20 +19,15 @@ brew install massdriver
 <details>
     <summary>Installing a specific version</summary>
 
-To install a specific version of the Mass CLI, follow these steps:
-
-
-1. Find the version you want to install from the [Mass CLI homebrew-core commit history](https://github.com/Homebrew/homebrew-core/commits/HEAD/Formula/m/massdriver.rb)
-2. Copy the commit hash of the version you want to install. **NOTE:** Copy the commit hash for `massdriver: update x.y.z bottle` commit.
-3. Run the following command to install the specific version:
-
-*(If you have already installed the Mass CLI, you will need to uninstall it first using `brew uninstall massdriver`)*
+1. Find the version in the [homebrew-core history for the formula](https://github.com/Homebrew/homebrew-core/commits/HEAD/Formula/m/massdriver.rb).
+2. Copy the hash of the `massdriver: update x.y.z bottle` commit.
+3. Uninstall any installed version with `brew uninstall massdriver`, then install from that commit:
 
 ```bash
-curl -L https://raw.githubusercontent.com/Homebrew/homebrew-core/<commit-hash-here>/Formula/m/massdriver.rb > massdriver.rb && brew install massdriver.rb
+curl -L https://raw.githubusercontent.com/Homebrew/homebrew-core/<commit-hash>/Formula/m/massdriver.rb > massdriver.rb && brew install massdriver.rb
 ```
 
-If you want to pin the version you installed, run the following command:
+To keep Homebrew from upgrading it:
 
 ```bash
 brew pin massdriver
@@ -42,81 +35,71 @@ brew pin massdriver
 
 </details>
 
-### Manual Installation
+### Manual installation
 
-To install (or update) the Mass CLI manually, download the latest release from the [Mass CLI releases page](https://github.com/massdriver-cloud/mass/releases).
-
-Select the file that matches your operating system and architecture, i.e. `mass_darwin_amd64.zip` for Mac OS users.
-
-Unzip the `mass` file and move it to a directory in your `$PATH`, i.e. `/usr/local/bin`.
+Download the archive for your OS and architecture from the [releases page](https://github.com/massdriver-cloud/mass/releases), for example `mass-<version>-darwin-arm64.tar.gz`. Extract `mass` and move it to a directory on your `$PATH`, such as `/usr/local/bin`.
 
 :::note
 
-For Mac OS users, you will need to allow `mass` to run by opening the `System Preferences` app, clicking on `Security & Privacy`, and clicking on the `Open Anyway` button. You may need to do this a second time after attempting to invoke the `mass` command.
+On macOS, the first run of a downloaded binary is blocked. Allow it under **System Settings → Privacy & Security** with **Open Anyway**, then run `mass` again.
 
 :::
 
 ## Configuration
 
-The Massdriver CLI requires configuration to authenticate and interact with your organization's resources. This configuration can be supplied via environment variables or a configuration file, with environment variables taking precedence.
+`mass` needs:
 
-Specifically, the CLI requires the following configuration values:
-* **Organization ID**: A short string identifying your organization (e.g. acme, not a UUID)
-* **API Key**: A Massdriver Personal Access Token (or Service Account token) with appropriate permissions
+- **Organization ID**: the short identifier of your organization (for example `acme`, not a UUID).
+- **API key**: a personal access token or a service account token.
+- **URL** (self-hosted only): your Massdriver API endpoint. Defaults to `https://api.massdriver.cloud`.
 
-An optional third configuration is:
-* **URL**: Used only for self-hosted environments to point the CLI at a custom Massdriver API endpoint.
+### Find your organization ID
 
-#### Find your organization ID
-
-Your organization ID is the path segment right after `/orgs/` in the URL on **every** Massdriver page — pull it from any open tab. For example, `https://app.massdriver.cloud/orgs/sandbox/projects` belongs to the `sandbox` org.
+The organization ID is the path segment after `/orgs/` in any Massdriver URL. `https://app.massdriver.cloud/orgs/sandbox/projects` belongs to the `sandbox` organization.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/org-id.webm" type="video/webm" />
 </video>
 
-#### Creating a Personal Access Token (PAT)
+### Create a personal access token
 
-1. Open your [account settings](https://app.massdriver.cloud/account/profile) by clicking your username in the top right
-2. Click [Access tokens](https://app.massdriver.cloud/account/tokens)
-3. Click 'New Token'
-4. Give it a name, permission scope, and expiration and click 'Create token'
-5. Click the 'clipboard' icon
+1. Open [**Access tokens**](https://app.massdriver.cloud/account/tokens) in your account settings.
+2. Click **New token**.
+3. Choose the **Organization**, then enter a name and expiration. The expiration defaults to 60 minutes and can be at most one year.
+4. Click **Create token** and copy the token. It is shown once.
 
-#### Creating a Service Account
+### Create a service account
 
-For 'machine accounts' that aren't tied to a specific user (such as automations), you can use a service account instead.
+Use a service account for automation that should not act as a person.
 
-1. Open the [Service Accounts page](https://app.massdriver.cloud/orgs?destination=/settings/service-accounts) in your org's settings.
-2. Click 'Add Service Account'
-3. Give the service account a name
-4. Click the 'clipboard' icon.
+1. Open [**Service accounts**](https://app.massdriver.cloud/orgs?destination=/settings/service-accounts) in your organization settings.
+2. Click **New service account**.
+3. Enter a name, then click **Create**.
+4. Copy the secret. It is shown once.
+
+Add the service account to a group to give it access.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/create-service-account.webm" type="video/webm" />
 </video>
 
-### Configuration Sources
-
-#### Environment Variables
-
-You can configure the CLI entirely via environment variables:
+### Environment variables
 
 | Variable | Description |
 |---|---|
-| `MASSDRIVER_ORGANIZATION_ID` | Your organization identifier. (Note: `MASSDRIVER_ORG_ID` is also supported for this value) |
-| `MASSDRIVER_API_KEY` | Your API key |
-| `MASSDRIVER_URL` | (Optional) Custom API endpoint |
-| `MASSDRIVER_PROFILE` | (Optional) Profile name to use from config file |
+| `MASSDRIVER_ORGANIZATION_ID` | Organization ID. `MASSDRIVER_ORG_ID` is also accepted. |
+| `MASSDRIVER_API_KEY` | API key |
+| `MASSDRIVER_URL` | API endpoint, for self-hosted installs |
+| `MASSDRIVER_PROFILE` | Profile to use from the config file |
+| `MASSDRIVER_TEMPLATES_PATH` | Directory of [bundle templates](/bundle-development/publishing/bundle-templates) for `mass bundle new` |
 
-#### Configuration File
+### Config file
 
-If environment variables are not set, the CLI will fall back to a YAML configuration file if present:
+The config file is `$XDG_CONFIG_HOME/massdriver/config.yaml`, or `~/.config/massdriver/config.yaml` when `XDG_CONFIG_HOME` is not set. `mass config path` prints the location.
 
 ```yaml
-# ~/.config/massdriver/config.yaml
-
 version: 1
+current_profile: default
 
 profiles:
   default:
@@ -129,30 +112,36 @@ profiles:
     organization_id: internal
     api_key: internal-api-key
     url: https://api.massdriver.yourdomain.com
-    # Build custom bundle templates for `mass bundle new`
-    #   https://docs.massdriver.cloud/guides/bundle-templates
-    #
-    # Or get started with the Massdriver Catalog
-    # https://github.com/massdriver-cloud/massdriver-catalog
     templates_path: ./massdriver-catalog/templates
 ```
 
-By default, this file should be located at `$HOME/.config/massdriver/config.yaml`, however it will respect the `XDG_CONFIG_HOME` environment variable if present in which case the file should be located at `$XDG_CONFIG_HOME/massdriver/config.yaml`.
+`templates_path` points `mass bundle new` at a directory of [bundle templates](/bundle-development/publishing/bundle-templates), such as the templates in the [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog).
 
-The CLI will select a profile based on the following logic:
+Manage profiles with `mass config`:
 
-1. If the `MASSDRIVER_PROFILE` environment variable is set, use that profile.
-2. Otherwise, fall back to the `default` profile (if it exists).
+| Command | Action |
+|---|---|
+| `mass config add <profile> --org <id> --api-key <key> [--url <url>] [--templates-path <dir>] [--use]` | Add a profile. The credentials are checked against the API unless you pass `--no-verify`. |
+| `mass config set <profile> [--org] [--api-key] [--url] [--templates-path]` | Change settings on a profile |
+| `mass config use <profile>` | Set `current_profile` |
+| `mass config list` | List profiles, with API keys masked |
+| `mass config get [profile]` | Show one profile. Defaults to the active profile. |
+| `mass config remove <profile>` | Delete a profile |
+| `mass config path` | Print the config file location |
 
-#### Precedence
+### Resolution order
 
-When resolving configuration, the CLI follows this precedence:
+The active profile is the first of:
 
-1. Environment variables
-2. Profile from config file
+1. The `--profile` flag
+2. `MASSDRIVER_PROFILE`
+3. `current_profile` in the config file
+4. The `default` profile
 
-Values provided via environment variables will always override those from the config file, even if a matching profile is found.
+A profile named by any of the first three must exist, or the command fails.
 
-## See the Commands
+Each value comes from its environment variable when set, otherwise from the active profile.
 
-* [mass](/cli/commands/mass)	 - Massdriver Cloud CLI
+## Commands
+
+See [mass](/cli/commands/mass) for every command.
