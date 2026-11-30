@@ -6,86 +6,87 @@ sidebar_label: Deploy
 image: /img/og/applications-deploy.png
 ---
 
-Once an application bundle has been published to Massdriver, it can be connected and configured via the UI and then deployed via UI or CLI.
-
-From the UI, you can deploy any application in your organization that you have access to.
+Once an application bundle is published, add it to a project, link and configure it in the UI, and deploy it from the UI or the CLI. You can deploy any application in your organization that you have access to.
 
 :::info
 
-To finish this guide you will need:
+To finish this guide you need:
 
-* A connected cloud (AWS, Azure, or GCP)
+* A cloud account (AWS in this guide)
 * A domain name registered with your cloud
-* A [Service Account](/platform-operations/security/service-accounts)
+* An access token for the Mass CLI. See [Service Accounts](/platform-operations/security/service-accounts).
 
 :::
 
+## Import a cloud credential
+
 Log into [Massdriver](https://app.massdriver.cloud/login).
 
-Credentials in Massdriver are just **resources** — the same primitive as a database, a bucket, or a VPC. Cloud-provider auth is added to the platform by publishing a resource type for that cloud's auth primitive: an `aws-iam-role` bundle enables AWS, an Azure service-principal bundle enables Azure, and so on. Anything you can model as a resource you can also **import**.
+A cloud credential is a [resource](/concepts/resources-and-types), like a database or a VPC. A cloud is enabled by publishing a resource type for its credential, such as `aws-iam-role` for AWS or an Azure service principal for Azure. See [Official Resource Types](/onboarding/official-resource-types).
 
-Open **Resources** in the sidebar, click **Import Resource**, and pick the resource type you want (`AWS IAM Role` in this guide). The right side of the import dialog walks through creating the role on the cloud side via AWS CLI, AWS Console, or a CloudFormation one-click — paste the resulting role ARN back into the form and click **Import Resource**.
+Open **Resources** in the sidebar and click **Import Resource**. Choose the resource type (`AWS IAM Role` in this guide). The **Setup instructions** pane shows how to create the role with the AWS CLI, the AWS Console, or a CloudFormation one-click. Paste the role ARN into the **Configure** pane and click **Import Resource**.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/importing-resources.webm" type="video/webm" />
 </video>
 
-Next navigate to [projects](https://app.massdriver.cloud/projects) and create a new project named `Example`. A [project](/concepts/projects-and-environments) is a parity boundary and used to replicate infrastructure and applications between _environments_ like application environments (staging, production) and/or regions (us-west-1, us-west-2, or prod us west 2).
+## Create a project and environment
+
+Open [Projects](https://app.massdriver.cloud/projects) and create a project named `Example`. A [project](/concepts/projects-and-environments) is a parity boundary: its environments, such as staging and production or `us-west-1` and `us-west-2`, share one architecture.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/create-project.webm" type="video/webm" />
 </video>
 
-Add an [environment](/concepts/projects-and-environments) named `Staging`.
+Create an [environment](/concepts/projects-and-environments) named `Staging`.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/create-environment.webm" type="video/webm" />
 </video>
 
-Attach the credential you created in the `Create environment` screen.
+On the environment canvas, click **Set environment defaults** and set the credential you imported as the environment's default. Every instance in the environment that depends on that resource type receives it.
 
-**Design and deploy infrastructure for your application**:
+## Add the infrastructure
 
-If you followed the guide in the [previous section](/applications/create) your application will depend on a Kubernetes Cluster and PostgreSQL. The application inherits the Kubernetes Cluster dependency from its runtime. The application declares the PostgreSQL dependency.
+The application from [Create an Application](/applications/create) depends on a Kubernetes cluster and PostgreSQL. It inherits the cluster dependency from its runtime and declares the PostgreSQL dependency itself.
 
-Add and connect the following resources from the bundle sidebar. To expand the sidebar click the bundle-bar icon.
+Open the bundles drawer and add:
 
-You'll need to add:
+* `aws-vpc`
+* `aws-eks-cluster`
+* `aws-rds-postgres` or `aws-aurora-serverless-postgres`
 
-* aws-vpc
-* aws-eks-cluster
-* aws-rds-postgres or aws-aurora-serverless-postgres
-
-After adding each to the canvas, click on the instance. Feel free to fine-tune the configuration, but if you are new to cloud infrastructure the `Configuration Presets` are a great way to get started quickly. Select a preset like **Development** and then click **Deploy**.
+Link them, then click each component, open **Config options**, pick a preset such as **Development**, and click **Deploy**.
 
 :::note
 
-The resource system in Massdriver (the boxes you connect lines to) shares common types between bundles to make it possible to swap between different infrastructure bundles that provide the same functionality.
-
-In this example you could use `aws-rds-postgres`, `aws-aurora-serverless-postgres`, or a version of PostgreSQL running on Kubernetes.
+Bundles that provide the same functionality produce the same resource types, so you can swap one for another. Here `aws-rds-postgres`, `aws-aurora-serverless-postgres`, or PostgreSQL running on Kubernetes can fill the application's PostgreSQL dependency.
 
 :::
 
-Once all of your infrastructure has booted up, you can add and connect your application: `k8s-phoenix-chat-example`.
+## Add and deploy the application
 
-Open the instance's **Config** tab and set its values. The fields come from the runtime's params. You can set any values here that makes sense for your application. A publicly hosted docker repository can be used: `massdrivercloud/phoenix-chat-example`.
+When the infrastructure is deployed, add `k8s-phoenix-chat-example` and link it to the cluster and database.
 
+Open its **Config** tab. The fields come from the runtime's params. Set the image repository to the public `massdrivercloud/phoenix-chat-example` image, then click **Deploy**.
 
-Once your application has been configured and connected, it can also be deployed from our CLI.
+## Deploy from the CLI
 
-The `deploy` command takes the **instance identifier** — the prefix Massdriver applies to every cloud resource the instance creates. You can find it on the instance's **Overview** tab under **Identifiers → Instance ID** (e.g. `inventory-staging-database` in the screenshot below).
+`mass instance deploy` takes the instance ID: `<project>-<environment>-<component>`. It is on the instance's **Overview** tab under **Identifiers → Instance ID**.
 
 ![Instance details panel](/img/screenshots/instance-details.png)
 
-`mass deploy` can be added to your CI/CD pipeline to trigger deployments to your Kubernetes cluster.
+Add it to a CI/CD pipeline to deploy on each release:
 
 ```shell
-export MASSDRIVER_ORG_ID=FOO
-export MASSDRIVER_API_KEY=BAR
-mass deploy example-staging-phoenixchat
+export MASSDRIVER_ORGANIZATION_ID=example-org
+export MASSDRIVER_API_KEY=md_xxxxxxxxxxxxxxxxxxxxxxxx
+mass instance deploy example-staging-phoenixchat
 ```
 
-Your Organization ID is the path segment right after `/orgs/` in the URL of **every** Massdriver page — so any tab you have open already shows it. For example, `https://app.massdriver.cloud/orgs/sandbox/projects` belongs to the `sandbox` org.
+Without `--params` or `--patch`, `mass instance deploy` reuses the configuration of the most recent deployment. See [`mass instance deploy`](/cli/commands/mass_instance_deploy).
+
+Your organization ID is the path segment after `/orgs/` in every Massdriver URL. In `https://app.massdriver.cloud/orgs/sandbox/projects`, it is `sandbox`.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/org-id.webm" type="video/webm" />

@@ -60,7 +60,7 @@ mass bundle publish bundles/network
 2. Open **Projects** and create a project, then create an environment in it, such as `staging`.
 3. Open the environment's canvas and click the bundle icon (**Open bundles**).
 4. Under **My bundles**, find `network` and drag it onto the canvas.
-5. Name the component and click **Add**.
+5. Enter a **Component Name** and a **Component ID**, then click **Add**. The component ID becomes part of every instance ID, for example `<project>-staging-<component>`.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/add-component.webm" type="video/webm" />

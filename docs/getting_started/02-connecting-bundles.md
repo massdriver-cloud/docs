@@ -153,7 +153,7 @@ variable "network" {
 ## Step 5: Link the components
 
 1. Open the environment canvas from part 1.
-2. Open the bundles drawer, drag `postgres` onto the canvas, name it, and click **Add**.
+2. Open the bundles drawer, drag `postgres` onto the canvas, enter a **Component Name** and **Component ID**, and click **Add**.
 3. Drag from the `network` component's output to the `postgres` component's input to draw a link.
 
 <video controls loop muted playsInline width="100%">
