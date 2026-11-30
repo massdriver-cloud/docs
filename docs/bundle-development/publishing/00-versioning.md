@@ -49,7 +49,7 @@ Both commands print a link to the repository's page for the published version, w
 
 ## Development Releases
 
-- A development release sorts before the release it is based on: `1.2.0-dev.20260101T000000Z` sorts before `1.2.0`.
+- A development release sorts before the release it is based on, so `1.2.0-dev.20260101T000000Z` comes before `1.2.0`.
 - Development releases of the same version sort by timestamp.
 - Only instances on a `+dev` [release channel](#release-channels), or pinned to that exact version, pick up a development release.
 
