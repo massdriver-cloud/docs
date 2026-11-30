@@ -46,10 +46,7 @@ Massdriver deployment:
 
 Entries in a deployment's stash are immutable. When Massdriver sends an event again, the first value stays.
 
-The keys become widgets once the server's widget catalog has them. Until then, the server rejects an `md/` key that
-is not in the catalog. Set `results.prefix` to a prefix outside `md/`, such as `results/v1`, to see each result as a
-metadata row with its label meanwhile. A failed write is logged at `debug` and never fails the event, so Massdriver
-does not send it again.
+A failed write is logged at `debug` and never fails the event, so Massdriver does not send it again.
 
 Without `MASSDRIVER_API_KEY`, the automation does not call the Massdriver API.
 

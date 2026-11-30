@@ -791,7 +791,7 @@ The instance's `stash:view` permission covers these results, because a deploymen
 
 How one step of a deployment ran. Set on a deployment. Format: JSON. Widget name: `deployment.step`.
 
-Automations write this key with their own name as the step: [autodeploy-downstream](/continuous-delivery/automations/autodeploy-downstream#results-in-the-stash) writes `md/v1/step/autodeploy`, and [upgrade-train](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/upgrade-train) writes `md/v1/step/upgrade-train`. [log-results](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/log-results) writes `md/v1/step/<step>`, `md/v1/changes/<step>`, and `md/v1/compliance/<step>` from a deployment's logs.
+Automations write this key with their own name as the step: [autodeploy-downstream](/continuous-delivery/automations/autodeploy-downstream#results-in-the-stash) writes `md/v1/step/autodeploy`, [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure#results-in-the-stash) writes `md/v1/step/rollback`, and [upgrade-train](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/upgrade-train) writes `md/v1/step/upgrade-train`. [log-results](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/log-results) writes `md/v1/step/<step>`, `md/v1/changes/<step>`, and `md/v1/compliance/<step>` from a deployment's logs.
 
 ```json
 {
