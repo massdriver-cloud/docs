@@ -32,7 +32,7 @@ Bundles encapsulate best practices, validations, policies, and resource contract
 
 ### Proactive Guardrails
 
-Invalid, insecure, or out-of-policy configurations are impossible to express. Issues are prevented up front rather than caught in review. The bundle schema validates all inputs before deployment begins.
+The bundle schema validates all inputs before deployment begins.
 
 ### Pipeline-Free Automation
 
