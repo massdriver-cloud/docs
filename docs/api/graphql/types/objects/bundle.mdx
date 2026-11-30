@@ -182,7 +182,9 @@ can host application bundles.
 
 #### [<code style={{ fontWeight: 'normal' }}>Bundle.<b>runtime</b></code>](#runtime)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Bundle</b></code>](/api/graphql/types/objects/bundle.mdx) <Badge class="badge badge--secondary " text="object"/> \{#runtime\} 
 The runtime version this application bundle was built from. `null` when the
-bundle is not an application.
+bundle is not an application, or when you cannot view the runtime's
+repository. `inherited` on each field still says which fields come from the
+runtime.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Bundle.<b>app</b></code>](#app)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BundleApp!</b></code>](/api/graphql/types/objects/bundle-app.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#app\} 
