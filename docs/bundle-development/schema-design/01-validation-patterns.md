@@ -5,11 +5,11 @@ title: JSON Schema Validation Patterns
 sidebar_label: Validation Patterns
 ---
 
-This page covers common JSON Schema patterns for building robust bundle parameter schemas. For Massdriver-specific extensions like `$md.immutable` and `$md.enum`, see [Massdriver Annotations](./massdriver-annotations).
+JSON Schema patterns for bundle `params`. For `$md.immutable`, `$md.enum`, and the other Massdriver keywords, see [Massdriver Annotations](./massdriver-annotations).
 
 ## Human-readable Enum Labels
 
-Display human-readable labels in dropdowns while submitting machine-readable values. Use `oneOf` with `const` and `title`:
+Use `oneOf` with `const` and `title` to show a label in the dropdown and save a different value:
 
 ```yaml
 properties:
@@ -27,7 +27,7 @@ properties:
 
 ## Immutable Fields
 
-Prevent field changes after provisioning using `$md.immutable`. Useful for fields that would cause resource recreation:
+`$md.immutable` makes a field read-only once the instance is provisioned. Use it for fields whose change would recreate the cloud resource:
 
 ```yaml
 properties:
@@ -37,13 +37,11 @@ properties:
     type: string
 ```
 
-:::note
-Supported on top-level properties and nested properties within objects. See [Massdriver Annotations](./massdriver-annotations) for complete documentation.
-:::
+It works on top-level properties and on properties nested in objects. See [Massdriver Annotations](./massdriver-annotations#mdimmutable).
 
 ## Range Exclusion
 
-Exclude specific values from a range using `not`:
+Exclude values from a range with `not`:
 
 ```yaml
 properties:
@@ -61,7 +59,7 @@ properties:
 
 ### Conditionally Requiring Fields
 
-Require a field only when another field is set using `dependencies`:
+`dependencies` with a list requires fields only when another field is set:
 
 ```yaml
 properties:
@@ -84,7 +82,7 @@ properties:
 
 ### Conditionally Displaying Fields
 
-Show fields only when conditions are met by placing conditional fields under `dependencies`:
+`dependencies` with a schema adds fields only when another field is set:
 
 ```yaml
 properties:
@@ -109,7 +107,7 @@ properties:
 
 ### Boolean-based Conditionals
 
-Use `oneOf` within `dependencies` to handle boolean toggles:
+Use `oneOf` under `dependencies` to show fields when a boolean is on:
 
 ```yaml
 stream:
@@ -144,7 +142,7 @@ stream:
 
 ### Enum-based Conditionals
 
-Show different fields based on enum selection:
+Show different fields for each enum value:
 
 ```yaml
 capacity:
@@ -174,11 +172,11 @@ capacity:
               const: PAY_PER_REQUEST
 ```
 
-For more complex conditionals, see JSON Schema [if-then-else](https://json-schema.org/understanding-json-schema/reference/conditionals.html#if-then-else).
+For other conditionals, see JSON Schema [if-then-else](https://json-schema.org/understanding-json-schema/reference/conditionals.html#if-then-else).
 
 ## Property Reuse with YAML Anchors
 
-Use YAML anchors (`&`) and references (`*`) to DRY up repetitive schemas.
+YAML anchors (`&`) and aliases (`*`) reuse schema fragments.
 
 ### Defining Anchors
 
@@ -217,7 +215,7 @@ SortKeyProperties: &sort_key_properties
 
 ### Using References
 
-The `<<` operator (YAML merge key) injects anchor properties into the current context, similar to JavaScript's spread operator:
+The YAML merge key `<<` copies an anchor's keys into the current map:
 
 ```yaml
 primary_index:
@@ -255,7 +253,7 @@ primary_index:
 
 ## Sets (User-defined Keys)
 
-For IaC provisioning that requires unique identifiers, use `propertyNames` with `additionalProperties` to let users define map keys:
+Use `propertyNames` with `additionalProperties` for a map whose keys the user chooses, such as when the IaC needs a unique identifier for each item:
 
 ```yaml
 type: object
@@ -276,11 +274,11 @@ additionalProperties:
     - year
 ```
 
-Users will be prompted to enter a unique identifier for each item added.
+The form asks for a unique key for each item.
 
 ## Custom Validation Messages
 
-Provide human-friendly error messages for complex patterns using the `message` field:
+`message` replaces the error text for a keyword:
 
 ```yaml
 read_capacity:
@@ -293,7 +291,7 @@ read_capacity:
     maximum: "must be less than 3000."
 ```
 
-This is especially useful for complex regex patterns:
+It is most useful for regex patterns:
 
 ```yaml
 grn:
@@ -310,7 +308,7 @@ grn:
 
 ## See Also
 
-- [Massdriver Annotations](./massdriver-annotations) - `$md.*` extensions for immutability, dynamic enums, and more
-- [Bundle YAML Specification](/bundle-development/bundle-yaml-spec) - Complete bundle reference
-- [JSON Schema Specification](https://json-schema.org/specification.html) - Official JSON Schema docs
-- [UI Schema](./ui-schema) - Field order, array item titles, and other form display options
+- [Massdriver Annotations](./massdriver-annotations)
+- [UI Schema](./ui-schema)
+- [Bundle YAML Specification](/bundle-development/bundle-yaml-spec)
+- [JSON Schema Specification](https://json-schema.org/specification.html)

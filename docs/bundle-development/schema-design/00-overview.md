@@ -6,14 +6,8 @@ sidebar_label: Overview
 image: /img/og/schema-design.png
 ---
 
-Design parameter schemas for your bundles using JSON Schema (draft-07). This section covers validation patterns, Massdriver-specific extensions, and form display options.
+A bundle's `params` block is a JSON Schema (draft-07), written in YAML in `massdriver.yaml`. It defines the instance's configuration form and the IaC inputs.
 
-## In this section
-
-- **[Validation Patterns](./validation-patterns)** - Common JSON Schema patterns for enums, conditionals, ranges, and more
-- **[Massdriver Annotations](./massdriver-annotations)** - `$md.*` extensions for immutability, dynamic enums, and sensitive fields
-- **[UI Schema](./ui-schema)** - Field order, array item titles, and other form display options
-
-## Quick reference
-
-All schemas are written in YAML format (used in `massdriver.yaml` files) and follow JSON Schema draft-07.
+- **[Validation Patterns](./validation-patterns)**: enums with labels, conditionals, ranges, sets, and custom error messages.
+- **[Massdriver Annotations](./massdriver-annotations)**: `$md.*` keywords for immutable fields, dynamic enums, organization pickers, copy rules, and sensitive resource fields.
+- **[UI Schema](./ui-schema)**: field order, widgets, and array item titles.
