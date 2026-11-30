@@ -6,32 +6,31 @@ sidebar_label: Organizations
 image: /img/og/concepts-organizations.png
 ---
 
-Organizations are the top-level entity in Massdriver. They are the primary way to manage access to Massdriver.
+An organization is the top-level entity in Massdriver. Projects, repositories, resources, groups, and service accounts belong to it, and access is granted within it.
 
 ## Add a member to your organization
 
-Members are added through groups — every user belongs to one or more groups, and the group's policies determine what they can do.
+Members are added through groups. Every user belongs to one or more groups, and each group's policies decide what its members can do. See [Access Control](/platform-operations/security/access-control).
 
-1. Open the [**Groups**](https://app.massdriver.cloud/orgs?destination=/settings/groups) tab in your org's settings.
-2. Click the group you want to add the user to (e.g., `Developers`, `Organization Admin`).
+1. Open the [**Groups**](https://app.massdriver.cloud/orgs?destination=/settings/groups) tab in your organization's settings.
+2. Click the group to add the user to, such as `Developers` or `Organization Admin`.
 3. In the **Members** section, click **Add member**.
-4. Enter the user's email address and click **Add member** in the modal.
+4. Enter the user's email address and click **Add member**.
 
-If the email belongs to an existing organization member they're added to the group directly; otherwise an invitation email is sent.
+An existing organization member is added to the group directly. Anyone else receives an invitation email.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/add-member-to-group.webm" type="video/webm" />
 </video>
 
-
 ## Find your organization ID
 
-To find your organization ID, hover over your organization name logo in the top left corner of the Massdriver UI and click the copy button next to your organization ID.
+The organization ID is the path segment after `/orgs/` in every Massdriver URL. In `https://app.massdriver.cloud/orgs/sandbox/projects`, it is `sandbox`. **Organization settings** also has a **Copy organization ID** button.
 
-### Use your organization ID in the Massdriver CLI
+### Use your organization ID in the Mass CLI
 
-To use your organization ID in the Massdriver CLI, export the `MASSDRIVER_ORG_ID` environment variable to the value of your organization ID.
+Set `MASSDRIVER_ORGANIZATION_ID` (or its alias `MASSDRIVER_ORG_ID`), or `organization_id` in a profile of the CLI configuration file. See [Mass CLI configuration](/reference/cli/overview#configuration).
 
 ```bash
-export MASSDRIVER_ORG_ID=your-org-id
+export MASSDRIVER_ORGANIZATION_ID=your-org-id
 ```

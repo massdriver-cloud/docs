@@ -6,17 +6,13 @@ sidebar_label: Resources & Resource Types
 image: /img/og/concepts-resources.png
 ---
 
-## Overview
+A **resource** is structured data that a [bundle](/concepts/bundles) produces to describe what it provisioned. A **resource type** is the JSON Schema contract a resource must match. One bundle's resource fills another bundle's dependency through that contract.
 
-**Resources** are structured outputs produced by [bundles](/concepts/bundles) that represent cloud resources and their configuration. **Resource Types** are JSON Schema-based contracts that define what data a resource contains and how it can connect to other infrastructure components.
+> Resource types were previously called **artifact definitions**, and resources **artifacts**. The old names still appear in some API fields, CLI aliases, and the `massdriver_artifact` Terraform resource.
 
-Together, they enable type-safe composition of infrastructure — one bundle's outputs become another bundle's inputs through a validated contract.
+## How resources work
 
-> **Naming note:** Resource Type was previously called "Artifact Definition", and Resource was previously called "Artifact". The new names disambiguate Massdriver's API from the OCI registry's notion of artifacts.
-
-## How Resources Work
-
-When a PostgreSQL bundle provisions a database, it produces a resource containing connection details. An application bundle can then consume this resource as a connection, automatically receiving the correct database hostname, port, and credentials — all validated against the resource type schema.
+A PostgreSQL bundle produces a resource with the database's connection details. An application bundle that depends on that resource type receives the hostname, port, and credentials at deploy time, validated against the resource type's schema.
 
 **Example PostgreSQL Resource**:
 ```json
@@ -36,12 +32,12 @@ When a PostgreSQL bundle provisions a database, it produces a resource containin
 
 ## Resource Types
 
-Resource types serve as contracts between infrastructure components:
+A resource type:
 
-1. **Contract Definition**: Define the schema for what data a resource contains
-2. **Type Safety**: Ensure only compatible components can connect
-3. **Cross-Tool State Transit**: Enable state to pass between Terraform, Helm, Bicep, etc.
-4. **Sensitive Data Protection**: Mark fields with `$md.sensitive` for automatic masking
+1. Defines the schema of a resource's data
+2. Allows links only between components that produce and consume the same type
+3. Passes state between tools, for example from an OpenTofu bundle to a Helm bundle
+4. Masks fields marked `$md.sensitive`
 
 **Example Resource Type**:
 ```json
@@ -64,45 +60,48 @@ Resource types serve as contracts between infrastructure components:
 }
 ```
 
-## Resource Origins
+## Resource origins
 
-### Provisioned Resources
-Created automatically when a bundle deploys:
-- Associated with a specific instance
-- Identified by: `{project}-{environment}-{component}.{field}`
-- Automatically updated on redeployment
-- Lifecycle tied to the source instance
+### Provisioned resources
 
-### Imported Resources
-Created manually for external resources:
-- Cloud authentication (AWS IAM roles, GCP service accounts)
-- Existing resources not managed by Massdriver
-- Identified by UUID
-- Independent lifecycle
+A deployed bundle produces them:
 
-## Connection Lifecycle
+- Belong to the instance that produced them
+- ID is `<instance ID>.<field>`, for example `ecomm-prod-db.authentication`
+- Updated on each deployment of the instance
+- Removed with the instance
 
-1. **Nominal Typing**: When you connect components in the UI, the system validates resource type compatibility
-2. **Structural Matching**: Once provisioned, the actual data is validated against the schema
-3. **Data Injection**: During deployment, resource data is injected into the consuming bundle
+### Imported resources
+
+You create them for things Massdriver does not provision, such as cloud credentials (AWS IAM roles, GCP service accounts) and existing infrastructure. Use **Import Resource** on the **Resources** page, or `mass resource create`. See [Import a Resource](/guides/import-resource).
+
+- ID is a UUID
+- Lifecycle is independent of any instance
+
+## How a resource reaches a bundle
+
+1. **Link**: drawing a link between two components checks that both ends use the same resource type.
+2. **Validation**: a produced resource is validated against the resource type's schema.
+3. **Injection**: at deploy time, the resource's data is passed to the consuming bundle as the dependency's value.
+
+A dependency can also be filled by an [environment default](/guides/share-resources) or a [remote reference](/guides/sharing-infrastructure). See [Dependencies & Links](/concepts/dependencies).
 
 ## Resource types are versioned
 
-A resource type is a published artifact, not a loose schema. It is authored as a `massdriver.yaml`, published to a repository in your organization's catalog, and pinned by version — the same model bundles use.
+A resource type is authored as a `massdriver.yaml`, published to its own OCI repository in your organization's catalog, and versioned like a bundle:
 
-Every resource type has:
-
-- A semantic version and release channels
-- A repository in the OCI catalog, with the same access grants and attribute filters as a bundle repository
-- Immutable published versions. Once a version exists it cannot be overwritten
+- Each version is a semantic version. Dependencies can reference a release channel such as `~1` or `latest`.
+- Published versions are immutable, except `0.0.0`, which can be republished.
+- Resource type repositories are not grant-gated. Anyone with `repo:view` and `repo:pull` can use them.
 
 ```bash
 mass resource-type create aws-vpc
 mass resource-type publish ./aws-vpc
 mass resource-type pull aws-vpc@2.1.0
+mass resource-type get aws-vpc
 ```
 
-Versioning the resource type versions the contract between bundles. Adding a required field to a payload that three bundles consume is a breaking change to all three, and a major version bump is how the platform is told so.
+The version is the version of the contract between bundles. Adding a required field to a payload that three bundles consume breaks all three, so it needs a major version bump.
 
 ## Usage in massdriver.yaml
 
@@ -122,9 +121,9 @@ resources:
     required: true
 ```
 
-A dependency accepts a range and Massdriver resolves it at deploy time. A resource pins the single version it produces. See [Version Resolution](/bundle-development/dependencies-resources/version-resolution).
+A dependency accepts a range, which Massdriver resolves at deploy time. A name without `@` means `latest`. A resource names the version it produces. See [Version Resolution](/bundle-development/dependencies-resources/version-resolution).
 
-> `connections` and `artifacts` are the previous names for these blocks. They still work and publish with a warning, but a slot declared that way carries no version range and takes part in no version checks.
+> `connections` and `artifacts` are the previous names for these blocks. They still work, and `mass bundle publish` warns about them. A slot declared that way carries no version range and takes part in no version checks.
 
 ## Best Practices
 
@@ -138,5 +137,5 @@ A dependency accepts a range and Massdriver resolves it at deploy time. A resour
 - [Bundle YAML Specification](/bundle-development/bundle-yaml-spec) - Connection and resource configuration
 - [Resource Type Specification](/bundle-development/dependencies-resources/resource-type-spec) - Complete schema reference
 - [Version Resolution](/bundle-development/dependencies-resources/version-resolution) - How a version range picks a resource at deploy time
-- [Resource Types Repository](https://github.com/massdriver-cloud/artifact-definitions) - Standard resource types
+- [Official Resource Types](/onboarding/official-resource-types) - The resource types Massdriver publishes ([repository](https://github.com/massdriver-cloud/massdriver-resource-types))
 - [Massdriver Annotations](/bundle-development/schema-design/massdriver-annotations) - `$md.sensitive` and other extensions
