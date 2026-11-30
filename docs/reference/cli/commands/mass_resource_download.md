@@ -60,22 +60,17 @@ mass resource download 12345678-1234-1234-1234-123456789012 --format json
 mass resource download [resource-id] [flags]
 ```
 
-### Examples
-
-```
-  # Download resource using UUID (imported resources)
-  mass resource download 12345678-1234-1234-1234-123456789012
-
-  # Download resource using friendly slug (provisioned resources)
-  mass resource download api-prod-database-connection
-  mass resource download network-useast1-vpc-network -f yaml
-```
-
 ### Options
 
 ```
   -f, --format string   Download format (json, yaml, etc.) (default "json")
   -h, --help            help for download
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

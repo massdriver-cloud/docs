@@ -39,12 +39,6 @@ mass component add ecomm aws-rds-cluster --id db \
 mass component add <project-id> <bundle-oci-repo-name> [flags]
 ```
 
-### Examples
-
-```
-mass component add ecomm aws-rds-cluster --id db --name "Primary Database"
-```
-
 ### Options
 
 ```
@@ -53,6 +47,12 @@ mass component add ecomm aws-rds-cluster --id db --name "Primary Database"
   -h, --help                        help for add
       --id string                   Short identifier for this component (e.g., db). Max 20 chars, lowercase alphanumeric.
   -n, --name string                 Display name (defaults to --id if not provided)
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

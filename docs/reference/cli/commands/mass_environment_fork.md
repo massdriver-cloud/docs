@@ -65,12 +65,6 @@ mass environment fork ecomm-production staging --copy-environment-defaults
 mass environment fork [parent-environment] [new-ID] [flags]
 ```
 
-### Examples
-
-```
-mass environment fork ecomm-production staging
-```
-
 ### Options
 
 ```
@@ -81,6 +75,12 @@ mass environment fork ecomm-production staging
   -d, --description string          Optional environment description
   -h, --help                        help for fork
   -n, --name string                 Environment name (defaults to new-ID if not provided)
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

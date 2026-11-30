@@ -47,17 +47,17 @@ mass environment delete ecomm-staging --force
 mass environment delete [environment] [flags]
 ```
 
-### Examples
-
-```
-mass environment delete ecomm-staging
-```
-
 ### Options
 
 ```
   -f, --force   Skip confirmation prompt
   -h, --help    help for delete
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

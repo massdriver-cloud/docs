@@ -55,18 +55,6 @@ mass resource list --environment ecomm-prod -o json
 mass resource list [flags]
 ```
 
-### Examples
-
-```
-  # List all resources
-  mass resource list
-
-  # Search and filter
-  mass resource list --search database
-  mass resource list --type aws-iam-role --origin provisioned
-  mass resource list --environment ecomm-prod -o json
-```
-
 ### Options
 
 ```
@@ -78,6 +66,12 @@ mass resource list [flags]
   -s, --search string        Full-text search across resource name
       --sort string          Sort field (name, created_at)
   -t, --type string          Filter by resource type id (e.g. aws-iam-role)
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

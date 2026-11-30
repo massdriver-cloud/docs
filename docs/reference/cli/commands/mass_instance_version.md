@@ -36,16 +36,16 @@ The version can be:
 mass instance version <instance-id>@<version> [flags]
 ```
 
-### Examples
-
-```
-mass instance version api-prod-db@latest
-```
-
 ### Options
 
 ```
   -h, --help   help for version
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO
