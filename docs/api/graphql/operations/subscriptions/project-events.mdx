@@ -45,7 +45,8 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 Subscribe to events within a specific project via WebSocket.
 
 Receives events for the project itself, its environments, and its blueprint
-(components and links). Requires read access to the project.
+(components and links). Requires `project:view` on the project. If you
+lose access, events arrive as `null`.
 
 ```graphql
 subscription {

@@ -49,7 +49,8 @@ for its default resources (set/removed), and creation, update, and deletion
 events for every instance, connection, and alarm in that environment
 (including alarm firing-state transitions). Environment creation events are
 delivered via `projectEvents` (the environment must exist before you can
-subscribe to it).
+subscribe to it). Requires `project:view` on the environment's project.
+If you lose access, events arrive as `null`.
 
 ```graphql
 subscription {
