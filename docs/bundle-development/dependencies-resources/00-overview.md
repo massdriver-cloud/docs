@@ -6,36 +6,30 @@ sidebar_label: Overview
 image: /img/og/dependencies-resources.png
 ---
 
-Dependencies and resources enable type-safe composition of infrastructure components in Massdriver.
+Bundles compose through typed, versioned contracts.
 
-## Key concepts
+- **Resources** are what a bundle produces for other bundles: database credentials, cluster access, network layouts. A bundle declares them under `resources:` in `massdriver.yaml`.
+- **Dependencies** are the resources a bundle consumes. A bundle declares them under `dependencies:`.
+- **Resource types** are the versioned JSON Schemas that both sides agree on.
 
-- **Resources** are what a bundle produces for other bundles to consume — database connection details, cluster credentials, network layouts. Bundles declare them under `resources:` in `massdriver.yaml`.
-- **Dependencies** are what a bundle consumes from other bundles' resources. Bundles declare them under `dependencies:` in `massdriver.yaml`.
-- **Resource types** are the versioned schemas that define the contract between bundles.
+A **link** between two components on the project blueprint fills one bundle's dependency with another bundle's resource. In each environment, the link becomes a **connection** between the two instances. A dependency can also be filled by an [environment default](/guides/sharing-infrastructure#using-environment-defaults) or a [remote reference](/guides/sharing-infrastructure#using-remote-references).
 
-Drawing a line between two components on the canvas fills one bundle's dependency with another bundle's resource.
+## Checks
 
-## How it works
+- A link can only join a resource and a dependency of the same resource type.
+- A resource's payload must validate against its resource type's schema when the bundle publishes it.
+- A link records the version range of the bundle at each end, so one blueprint can serve environments that run different bundle versions.
+- At deploy time, the resource filling each dependency must have a version that the dependency's range accepts. See [Version Resolution](./version-resolution).
 
-When you draw a dependency between bundles on the canvas, Massdriver validates that:
+## Pages
 
-1. The resource's type matches the type the dependency expects
-2. The resource data conforms to the resource type schema
-3. The bundle versions at each end fall inside the dependency's version ranges
-
-The first two checks happen when you draw the line, so incompatible infrastructure never reaches a deployment. The third is re-checked per environment, so one blueprint can serve environments running different bundle versions.
-
-## In this section
-
-- **[Resource Type Specification](./resource-type-spec)** - Authoring, versioning, and publishing a resource type
-- **[Version Resolution](./version-resolution)** - How a version range picks a resource at deploy time
-- **[Massdriver Resource Types](./massdriver-resource-types)** - Official types for service accounts, Kubernetes clusters, WireGuard tunnels, and event destinations
+- **[Resource Type Specification](./resource-type-spec)**: authoring, versioning, and publishing a resource type.
+- **[Version Resolution](./version-resolution)**: how a version range picks a resource at deploy time.
+- **[Massdriver Resource Types](./massdriver-resource-types)**: official types for service accounts, Kubernetes clusters, and WireGuard tunnels.
 
 ## Related documentation
 
-- [Concepts: Dependencies](/concepts/dependencies) - Version ranges on a dependency
-- [Concepts: Resources & Resource Types](/concepts/resources-and-types) - Conceptual overview
-- [Bundle YAML: dependencies](/bundle-development/bundle-yaml-spec#dependencies) - What a bundle consumes
-- [Bundle YAML: resources](/bundle-development/bundle-yaml-spec#resources) - What a bundle produces
-- [Resource Types Repository](https://github.com/massdriver-cloud/artifact-definitions) - Standard resource types (the GitHub repo URL retains the legacy name)
+- [Dependencies](/concepts/dependencies)
+- [Resources and Resource Types](/concepts/resources-and-types)
+- [Bundle YAML: dependencies](/bundle-development/bundle-yaml-spec#dependencies)
+- [Bundle YAML: resources](/bundle-development/bundle-yaml-spec#resources)

@@ -3,7 +3,7 @@ id: massdriver-resource-types
 slug: /bundle-development/dependencies-resources/massdriver-resource-types
 title: Massdriver Resource Types
 sidebar_label: Massdriver Resource Types
-description: Official resource types for Massdriver service accounts, Kubernetes clusters, WireGuard tunnels, and event destinations.
+description: Official resource types for Massdriver service accounts, Kubernetes clusters, and WireGuard tunnels.
 ---
 
 [massdriver-resource-types](https://github.com/massdriver-cloud/massdriver-resource-types) holds the official resource types for Massdriver platform features. Install them in your organization, then use them as dependencies of your bundles, or import resources of these types.
@@ -13,7 +13,6 @@ description: Official resource types for Massdriver service accounts, Kubernetes
 | [`massdriver-service-account`](#massdriver-service-account) | The credentials of a Massdriver service account: `url`, `organization_id`, and `api_key`. These are the settings of the Massdriver CLI, Go SDK, and Terraform provider. | |
 | [`massdriver-kubernetes-cluster`](#massdriver-kubernetes-cluster) | Access to a Kubernetes API server, in kubeconfig format: `cluster`, `user` (token, client certificate, or exec plugin), and `namespace`. | `kubeconfig.yaml` |
 | [`massdriver-wireguard-tunnel`](#massdriver-wireguard-tunnel) | A WireGuard client configuration in wg-quick format, so that deployments can reach private networks of remote environments. | `wg0.conf` |
-| [`massdriver-event-destination-https`](#massdriver-event-destination-https) | A Massdriver event destination that posts signed CloudEvents to an HTTPS URL, with its signing secret. | |
 
 Each type's directory has a `massdriver.yaml` with the JSON Schema of the type, the instructions that Massdriver shows when you import a resource, and export templates.
 
@@ -25,7 +24,7 @@ You need the [Massdriver CLI](/reference/cli/overview), and a profile or API key
 git clone https://github.com/massdriver-cloud/massdriver-resource-types.git
 cd massdriver-resource-types
 
-for type in massdriver-service-account massdriver-kubernetes-cluster massdriver-wireguard-tunnel massdriver-event-destination-https; do
+for type in massdriver-service-account massdriver-kubernetes-cluster massdriver-wireguard-tunnel; do
   mass resource-type create "$type"
   mass resource-type publish "$type"
 done
@@ -44,7 +43,7 @@ dependencies:
     required: true
 ```
 
-Fields marked `$md.sensitive`, such as API keys, tokens, private keys, and signing secrets, are masked in the Massdriver UI and API. A deployment gets the full values. A person needs `resource:export` to download them. Refer to [Resource Type Specification](/bundle-development/dependencies-resources/resource-type-spec) and [Version Resolution](/bundle-development/dependencies-resources/version-resolution).
+Fields marked `$md.sensitive`, such as API keys, tokens, and private keys, are masked in the Massdriver UI and API. A deployment gets the full values. Downloading them requires `resource:export`. See [Resource Type Specification](/bundle-development/dependencies-resources/resource-type-spec) and [Version Resolution](/bundle-development/dependencies-resources/version-resolution).
 
 ## massdriver-service-account
 
@@ -84,7 +83,7 @@ A new service account has no permissions. Add it to a group with policies that a
 | Publishes bundles and resource types | `repo:view`, `repo:create`, `repo:push` |
 | Manages event destinations | `organization:manageEventDestinations` |
 
-Limit each policy with conditions, such as `{"md-project": ["api"]}`. Refer to [Access control](/platform-operations/security/access-control).
+Limit each policy with conditions, such as `{"md-project": ["api"]}`. See [Access control](/platform-operations/security/access-control).
 
 Set an expiration on the token, and make a new token with the `createServiceAccountAccessToken` mutation before it expires. Update the resource, then revoke the old token.
 
@@ -203,35 +202,6 @@ The server must forward traffic from the tunnel to the private network, and allo
 Delete the key files after you save the resource. Use one key pair for each tunnel, so that you can revoke Massdriver's access alone by removing its `[Peer]` from the server.
 
 The type has no `PreUp`, `PostUp`, `PreDown`, or `PostDown` fields. wg-quick runs those as shell commands as root, so a resource cannot carry them.
-
-## massdriver-event-destination-https
-
-An [event destination](/platform-operations/event-destinations) with the [HTTP adapter](/platform-operations/event-destinations/http) and an `https://` URL. A bundle that runs the receiver of the events depends on this type, and uses `url` and `signing_secret`.
-
-| Field | Value |
-|---|---|
-| `id` | The destination ID, a UUID. |
-| `name` | The destination name. |
-| `url` | The `https://` URL of the receiver. Massdriver refuses hosts with private addresses. |
-| `signing_secret` | The signing secret, `whsec_...`. Sensitive. |
-| `event_types` | The selected event types, such as `deployment.failed` or `deployment.*`. Empty for every event. |
-| `attributes` | The attribute filter, such as `{"md-environment": "prod"}`. `{}` for none. |
-| `condition` | The jq condition. Leave it out for none. |
-
-Create the destination, then read it with its signing secret:
-
-```bash
-mass event destination create \
-  --name "Production deployments" \
-  --url https://hooks.example.com/massdriver \
-  --event-type 'deployment.*' \
-  --attribute md-environment=prod \
-  --condition '.data.metadata.deployment_action == "PROVISION"'
-
-mass event destination get <id> -o json
-```
-
-Update the resource when you change the destination. The receiver verifies each request with the signing secret. Refer to [Verify the signature](/platform-operations/event-destinations/http#verify-the-signature).
 
 ## Validate a change
 
