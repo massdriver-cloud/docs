@@ -125,7 +125,7 @@ resource "massdriver_imported_resource" "network" {
 }
 ```
 
-Rename `aws_subnet.public`, `aws_subnet.private`, `aws_subnet.database` and `aws_nat_gateway.this` to the monolith's addresses. With [terraform-aws-modules/vpc](https://registry.terraform.io/modules/terraform-aws-modules/vpc/aws/latest), build the lists from `module.vpc.public_subnet_objects`, `private_subnet_objects` and `database_subnet_objects`. Check the tiers: a subnet the monolith calls `private` with no NAT route is `internal` here, and `postgres` places databases in `internal` subnets, or in `private` subnets when there are no `internal` ones.
+Rename `aws_subnet.public`, `aws_subnet.private`, `aws_subnet.database` and `aws_nat_gateway.this` to the monolith's addresses. With [terraform-aws-modules/vpc](https://registry.terraform.io/modules/terraform-aws-modules/vpc/aws/latest), build the lists from `module.vpc.public_subnet_objects`, `private_subnet_objects` and `database_subnet_objects`. Check the tiers: a subnet the monolith calls `private` with no NAT route is `internal` here, and `postgres` places databases in `internal` subnets, or in `private` subnets when there are no `internal` ones. When the private subnets route `0.0.0.0/0` through a NAT instance rather than a NAT gateway, set `internet_egress = true`.
 
 <details>
 <summary>Without changing the monolith: from the AWS CLI</summary>
@@ -446,7 +446,7 @@ The bundles that run on the cluster expect what the catalog's `ecs-cluster` buil
 - The `FARGATE` and `FARGATE_SPOT` capacity providers on the cluster. A service with **Run on Spot** on uses `FARGATE_SPOT`.
 - An HTTPS listener with a certificate for `*.<domain>`
 - A load balancer security group that allows outbound traffic to the tasks' container ports. Each service picks its own port, so the catalog allows every TCP port to the VPC's range.
-- Private subnets with a route out through NAT, so tasks can pull images and reach the Massdriver API
+- Private subnets with a route out through NAT, so tasks can pull images and reach the Massdriver API. With a NAT instance instead of a NAT gateway, set `internet_egress = true`.
 
 Developers then add `ecs-service` (or an app built on it) with `postgres`, `s3-bucket`, `sqs-queue` or `valkey`. A service with **Subdomain** `orders` answers at `https://orders.<domain>` behind the existing load balancer. The [automation `-ecs` bundles](./04-automations.md) run on the same imported cluster.
 
@@ -489,7 +489,7 @@ When a piece of the monolith needs a change anyway, move it into a bundle. State
 2. From the bundle's step directory, point `tofu` at the instance's state with an `http` backend, and import each resource. Refer to [State management](/platform-operations/state-management#4-importing-resources-into-state). `tofu import` runs locally, so it needs:
 
    - AWS credentials for the account. The bundle's `aws` provider assumes the role with the deployment's identity token (`assume_role_with_web_identity`), which does not exist on your machine. Replace that provider block for the import with one that uses your own credentials, such as a profile.
-   - A value for every variable without a default. `mass bundle build` writes them to `_massdriver_variables.tf`; put the instance's params and the credential object in a throwaway `import.auto.tfvars.json`.
+   - A value for every variable without a default. `mass bundle build` writes them to `_massdriver_variables.tf`; put the instance's params, the credential object, and `md_metadata` in a throwaway `import.auto.tfvars.json`. Resource names come from `md_metadata.name_prefix`, so set it to the instance's name prefix, such as `acme-orders-prod-network`.
 
    Keep the backend file, the replaced provider block and the variable values out of the bundle: none of it may be published.
 
@@ -518,7 +518,7 @@ When a piece of the monolith needs a change anyway, move it into a bundle. State
 
    The `/massdriver:import` agent does this step for you, including the backend, the variables and the cleanup. Refer to [Claude Code and opencode](#claude-code-and-opencode).
 
-3. Run `mass instance deploy orders-prod-network --plan` until the plan changes nothing in AWS. Change the bundle's code or params, not the cloud, until it does.
+3. Run `mass instance deploy orders-prod-network --plan` until the plan replaces and destroys nothing. Change the bundle's code or params, not the cloud, until it does. A clean plan still adds the bundle's own resources, such as its alarms and `massdriver_resource`, and updates tags. Check every other in-place change: a provider default that differs from the resource's current value, such as an SQS queue's `max_message_size`, changes the resource unless the param sets it.
 4. Deploy it, or propose the deployment for a second person to approve. Then `tofu state rm` the same addresses from the monolith and delete their code there.
 5. Set the instance's resource as the environment default in place of the imported one, and delete the imported resource.
 
