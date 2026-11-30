@@ -1277,7 +1277,7 @@ type RootQueryType {
   | `md-bundle` | Bundle names and every published version as `name@version`, deployed or not |
   | `md-resource-type` | Resource type names and every version as `name@version` |
   | `md-repo-artifact-type` | `bundle` and `resource-type` |
-  | `md-id` | Project, environment, component, instance, and repository identifiers |
+  | `md-id` | Full identifiers of projects, environments, components, and instances, such as `api-prod`, and repository names |
   | A custom attribute key | The values declared for the attribute |
 
   Any other key returns an empty page. Requires the `organization:manageGroups` action.
@@ -11786,7 +11786,9 @@ type Bundle {
 
   """
   The runtime version this application bundle was built from. `null` when the
-  bundle is not an application.
+  bundle is not an application, or when you cannot view the runtime's
+  repository. `inherited` on each field still says which fields come from the
+  runtime.
   """
   runtime: Bundle
 
