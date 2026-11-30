@@ -47,6 +47,7 @@ For the fields that every event has, refer to [Event Reference](/platform-operat
 | `environment.created` | An environment was created in a project. |
 | `environment.updated` | The name, description, or settings of an environment changed. |
 | `environment.deleted` | An environment was deleted. |
+| `environment.forked` | An environment was forked from a parent environment, or a fork was forked again to re-apply the parent's values. Each instance got its parent instance's params (except fields the bundle marks not copyable), version, and release strategy, and the parent's environment defaults, secrets, and remote references when the fork asked to copy them. A new fork also sends `environment.created` and `instance.created` for each instance. |
 
 ### `data.entity`
 
@@ -63,6 +64,8 @@ For the fields that every event has, refer to [Event Reference](/platform-operat
 | `attributes` | map | The custom attributes set on the environment. |
 | `project_id` | UUID | The ID of the project. |
 | `created_at`, `updated_at` | time | |
+| `parent_environment` | object | On `environment.forked` only. The parent environment, with the same fields. |
+| `copy_env_defaults`, `copy_secrets`, `copy_remote_references` | boolean | On `environment.forked` only. Whether the fork copied the parent's environment defaults, secrets, and remote references. |
 
 ### `data.attributes`
 
