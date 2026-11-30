@@ -11,7 +11,7 @@ sidebar_label: CLI
 This feature is alpha. Names, fields, and behavior can change or be removed at any time without notice.
 :::
 
-The `mass alpha stash` commands are not in a released version of `mass` yet. They will be available in a future `mass` release.
+The `mass alpha stash` commands need `mass` 2.7.0 or later.
 
 Alpha commands are under `mass alpha`. They can change or be removed at any time, without notice.
 
@@ -94,7 +94,7 @@ mass alpha stash list "$MASSDRIVER_DEPLOYMENT_ID" -o json | jq -r '.[].key'
 
 ## Inside a deployment
 
-In a provisioner, `mass alpha stash` signs in with the deployment's token (`MASSDRIVER_DEPLOYMENT_ID` and `MASSDRIVER_TOKEN`) when no API key is set. That token can read and write the stash of its deployment and of the deployment's instance, environment, component, and project.
+In a provisioner, `mass alpha stash` signs in with the deployment's token (`MASSDRIVER_DEPLOYMENT_ID` and `MASSDRIVER_TOKEN`) when no API key is set. That token can read and write the stash of its deployment and of the deployment's instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies.
 
 ```bash
 mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.db/hostname" "$DB_HOST" --label "Database hostname"
