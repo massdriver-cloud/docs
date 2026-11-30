@@ -348,7 +348,7 @@ To resume a destination, click **Resume**, or use [`resumeEventDestination`](/ap
 
 When a send to a destination fails, Massdriver records the time in the destination's [`failingSince`](/api/graphql/types/objects/event-destination#failing-since) field. All failures of a send count: failures that Massdriver retries, and failures that make an event fail at once. Condition errors, and events that the audit log no longer keeps, do not count, because they are not about the destination. One successful send clears `failingSince`.
 
-If a send fails and `failingSince` is 24 hours or more in the past, Massdriver pauses the destination. Thus Massdriver pauses a destination whose sends have failed for 24 hours with no success. The pause occurs at the first failed send after the 24 hours. A destination that refuses every event is paused in the same way as a destination that is down. Self-hosted installations can change this time with `MD_EVENT_DESTINATIONS_PAUSE_AFTER_HOURS`.
+If a send fails and `failingSince` is 24 hours or more in the past, Massdriver pauses the destination. A destination that refuses every event is paused in the same way as a destination that is down. Self-hosted installations can change this time with `MD_EVENT_DESTINATIONS_PAUSE_AFTER_HOURS`.
 
 When Massdriver pauses a destination, it records an `event_destination.paused` event. To be told when this occurs, send `event_destination.paused` events to a different destination.
 
@@ -366,4 +366,6 @@ Self-hosted installations can change event delivery with these environment varia
 | `MD_EVENT_DESTINATIONS_FAILED_RETENTION_DAYS` | `30` | The number of days that Massdriver keeps failed events. An event that is not sent within this number of days becomes a failed event. |
 | `MD_AUDIT_LOG_RETENTION_DAYS` | Not set: keep every event | The number of days that Massdriver keeps the audit log. A value below `1` keeps every event. It cannot be less than `MD_EVENT_DESTINATIONS_FAILED_RETENTION_DAYS`, because a failed event is read from the audit log when you send it again. Refer to [Self-Hosted Installation](/platform-operations/self-hosted/install). |
 | `MD_EVENT_DESTINATIONS_CONDITION_TIMEOUT_MS` | `1000` | The time in milliseconds that a condition can run on one event. A condition that runs longer makes the event fail. |
+| `MD_EVENT_DESTINATIONS_LAG_ALERT_MINUTES` | `15` | How old the oldest waiting event of an active destination can be before Massdriver records `event_destination.lagging`. |
+| `MD_EVENT_DESTINATIONS_DELIVERY_CONCURRENCY` | `10` | The number of delivery jobs that each Massdriver server pod runs at once. Each job can hold one database connection. |
 | `MD_EVENT_DESTINATIONS_ALLOW_PRIVATE_ADDRESSES` | `false` | When `true`, the HTTP adapter accepts and sends events to private addresses. Set it when your destinations are on an internal network. Refer to [Private addresses](/platform-operations/event-destinations/http#private-addresses). |
