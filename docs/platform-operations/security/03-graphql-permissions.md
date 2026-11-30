@@ -247,6 +247,7 @@ Each stash action is checked on the entity that holds the entries: the project, 
 | `alphaStashEvents` | Subscription | `stash:view` on the project, and on the environment when you pass `environmentId` | |
 | `alphaWidgetCatalog` | Query | *no explicit gate* | Static catalog of widgets and their well-known keys. |
 | `alphaWidgetsForScopes` | Query | `stash:view` on every scope | |
+| `alphaUiNotices` | Query and subscription | *visibility-filtered* | Returns the notices of the projects and environments where you have `stash:view`. |
 
 ## Audit Log
 

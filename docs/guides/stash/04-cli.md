@@ -13,12 +13,16 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 The `mass alpha stash` commands are not in a released version of `mass` yet. They will be available in a future `mass` release.
 
+Alpha commands are under `mass alpha`. They can change or be removed at any time, without notice.
+
 | Command | What it does |
 |---|---|
 | `mass alpha stash get <scope>.<key>` | Prints the value |
 | `mass alpha stash set <scope>.<key> <value>` | Sets the value |
 | `mass alpha stash delete <scope>.<key>` | Deletes the entry |
 | `mass alpha stash list <scope>` | Lists the entries in one stash |
+
+Outside a deployment, the CLI signs in with your `mass` profile or with `MASSDRIVER_API_KEY` and `MASSDRIVER_ORGANIZATION_ID`. For a CI job or a script, use a service account's access token. See [CLI configuration](/reference/cli/overview#configuration). In a deployment, see [Inside a deployment](#inside-a-deployment).
 
 ## Addresses
 
@@ -37,7 +41,7 @@ An environment and a component have the same shape. The CLI looks up both. When 
 
 ## get
 
-Prints the value exactly as it is stored, with no trailing newline. A sensitive value is printed only for callers who can write its stash. Other callers get an error.
+Prints the value exactly as it is stored, with no trailing newline. A sensitive value is printed only for callers who have `stash:export` on its stash. Other callers get an error.
 
 ```bash
 DB_HOST=$(mass alpha stash get "billing-dev-app.db/hostname")
@@ -61,7 +65,7 @@ mass alpha stash set <scope>.<key> <value> [flags]
 | `--label` | A name for the entry, up to 255 characters. It is not encrypted. |
 | `--ttl` | Delete the entry this many seconds after the write. |
 | `--immutable` | Keep the first value. Later writes fail. |
-| `--sensitive` | Encrypt the value and hide it from callers who cannot write the stash. |
+| `--sensitive` | Encrypt the value and hide it from callers without `stash:export`. |
 
 Each set replaces the whole entry, including the label, the format, the TTL, and the flags.
 
@@ -81,7 +85,7 @@ mass alpha stash delete "billing-dev-app.ami-id" --force
 
 ## list
 
-Lists the entries in one stash. A sensitive value shows as `(sensitive)` unless you can write the stash. Use `-o json` for JSON output.
+Lists the entries in one stash. A sensitive value shows as `(sensitive)` unless you have `stash:export`. Use `-o json` for JSON output.
 
 ```bash
 mass alpha stash list billing-dev
