@@ -1,0 +1,247 @@
+.hero {
+  --grid: var(--ifm-color-emphasis-200);
+  position: relative;
+  margin: 0 0 3rem;
+  padding: 3rem 2rem 2.5rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background-color: var(--ifm-background-surface-color);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 0% 0%, transparent 0%, var(--ifm-background-surface-color) 75%);
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ifm-color-primary);
+  margin: 0 0 1rem;
+}
+
+.title {
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.25rem;
+  max-width: 22ch;
+}
+
+.accentText {
+  color: var(--ifm-color-primary);
+}
+
+.lede {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ifm-color-emphasis-800);
+  max-width: 62ch;
+  margin: 0 0 1.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 1.15rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1.5px solid transparent;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.buttonPrimary {
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.buttonPrimary:hover {
+  background: var(--ifm-color-primary-dark);
+  color: #fff;
+}
+
+[data-theme="dark"] .buttonPrimary,
+[data-theme="dark"] .buttonPrimary:hover {
+  color: #0b1512;
+}
+
+.buttonSecondary {
+  border-color: var(--ifm-color-emphasis-400);
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-color);
+}
+
+.buttonSecondary:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.button:focus-visible,
+.cardLink:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.fit {
+  margin: 0.5rem 0 1rem;
+}
+
+.fitNarrow {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .fitWide {
+    display: none;
+  }
+
+  .fitNarrow {
+    display: block;
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 3rem;
+}
+
+.card:last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1200px) {
+  .cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .card {
+    grid-column: span 2;
+  }
+
+  .card:nth-child(n + 4),
+  .card:last-child {
+    grid-column: span 3;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+  transition: border-color 0.12s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+.cardTag {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ifm-color-primary);
+  margin-bottom: 0.4rem;
+}
+
+.cardTitle {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+.cardBody {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ifm-color-emphasis-800);
+  margin: 0 0 1rem;
+  flex: 1;
+}
+
+.cardLinks {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.cardLinks li {
+  margin: 0;
+}
+
+.cardLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ifm-font-color-base);
+}
+
+.cardLink .arrow {
+  color: var(--ifm-color-primary);
+}
+
+.cardLink:hover {
+  text-decoration: none;
+  color: var(--ifm-color-primary);
+}
+
+.arrow {
+  transition: transform 0.12s ease;
+}
+
+.cardLink:hover .arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 2rem 1.25rem 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .lede {
+    font-size: 1rem;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
