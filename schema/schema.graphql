@@ -1261,6 +1261,42 @@ type RootQueryType {
   ): [String!]!
 
   """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List the values that a policy condition can name for one attribute key, across your organization,
+  ordered by value. Use it to suggest values while a policy is written. A condition can also name a
+  value that is not in this list.
+
+  | Key | Values |
+  |-----|--------|
+  | `md-project` | Project identifiers |
+  | `md-environment` | Environment identifiers, such as `prod`, each listed once |
+  | `md-component` | Component identifiers, such as `database`, each listed once |
+  | `md-instance` | Instance identifiers |
+  | `md-repo` | Repository names |
+  | `md-bundle` | Bundle names and every published version as `name@version`, deployed or not |
+  | `md-resource-type` | Resource type names and every version as `name@version` |
+  | `md-repo-artifact-type` | `bundle` and `resource-type` |
+  | `md-id` | Project, environment, component, instance, and repository identifiers |
+  | A custom attribute key | The values declared for the attribute |
+
+  Any other key returns an empty page. Requires the `organization:manageGroups` action.
+  """
+  alphaPolicyAttributeValues(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The attribute key, for example `md-environment` or `TEAM`."
+    key: String!
+
+    "Narrow the values by their text."
+    filter: AlphaPolicyAttributeValueFilter
+
+    "Cursor from a previous page's `cursor.next` or `cursor.previous`."
+    cursor: Cursor
+  ): AlphaPolicyAttributeValuesPage
+
+  """
   Return the catalog of V2 event types.
 
   Filter by `entity` to narrow the list.
@@ -5198,6 +5234,52 @@ input CreateResourceGrantInput {
 
   "Restrict this grant to recipient environments whose attributes match every condition."
   recipientConditions: Conditions!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A value that a policy condition can name for an attribute key.
+"""
+type AlphaPolicyAttributeValue {
+  "The value to put in the condition, for example `prod`."
+  value: String!
+
+  "A name to show for the value. For `md-project` it is the project name; otherwise it is the value."
+  label: String!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaPolicyAttributeValue items.
+"""
+type AlphaPolicyAttributeValuesPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type policy_attribute_value."
+  items: [AlphaPolicyAttributeValue]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Match attribute values by their text.
+"""
+input AlphaPolicyAttributeValueTextFilter {
+  "Return values that begin with this text, ignoring case. `\"aws-\"` matches `\"aws-aurora\"`."
+  startsWith: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Filters for the attribute values list.
+"""
+input AlphaPolicyAttributeValueFilter {
+  "Filter by the value's text."
+  value: AlphaPolicyAttributeValueTextFilter
 }
 
 """
