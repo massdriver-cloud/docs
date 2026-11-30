@@ -6,41 +6,31 @@ sidebar_label: Module Patterns
 image: /img/og/module-patterns.png
 ---
 
-If your team has an existing library of Terraform or OpenTofu modules — naming utilities, diagnostic configurations, RBAC helpers, VM extensions, and other shared modules — this guide explains how each pattern maps to Massdriver and where your modules should live after migration.
+Where each kind of shared Terraform or OpenTofu module goes in Massdriver: naming utilities, shared child modules, decorators such as diagnostic settings and VM extensions, and organization-wide configuration. It builds on [bundles](/concepts/bundles), [resources](/concepts/resources-and-types), and [dependencies](/concepts/dependencies). New to these? Start with the [getting started guides](/getting-started/deploying-first-bundle).
 
-This guide assumes you're familiar with [bundles](/concepts/bundles), [resources](/concepts/resources-and-types), and [dependencies](/concepts/dependencies). If you're new to these concepts, start with the [getting started guides](/getting-started/deploying-first-bundle).
-
-## The Migration Map
-
-Before diving into each pattern, here's the quick reference:
+## Summary
 
 | Traditional Module Pattern | Massdriver Pattern | What Happens to the Module |
 |---|---|---|
 | **Naming / tagging utilities** | Eliminated by [`md_metadata`](/getting-started/using-bundle-metadata) | Delete it |
 | **Shared child modules** (IAM, secrets, firewall) | Child modules referenced by git source | Keep it, reference it via git |
-| **Decorator modules** (diagnostics, extensions) | Child modules baked into bundles or standalone bundles with connections | Move or promote it |
+| **Decorator modules** (diagnostics, extensions) | Child modules baked into bundles, or standalone bundles with dependencies | Move or promote it |
 | **Meta / org config** (Entra, DNS, SSO, Policy) | Full standalone bundles | Promote it |
 
 ## Pattern 1: Naming and Tagging Utilities
 
-**These go away entirely.**
+**Delete these.**
 
-If you have OpenTofu or Terraform modules that generate consistent resource names, apply standard tags, or enforce naming conventions, Massdriver replaces them with [`md_metadata`](/getting-started/using-bundle-metadata) — a context object automatically injected into every bundle deployment.
-
-:::tip Entire Module Categories Can Disappear
-
-This is one of the most immediate wins when migrating to Massdriver. Your naming module, your tagging module, and any "context" modules that pass around project/environment/team identifiers are all replaced by a single built-in mechanism.
-
-:::
+Modules that generate resource names, apply standard tags, or pass project and environment identifiers around are replaced by [`md_metadata`](/getting-started/using-bundle-metadata), which every deployment receives in its params.
 
 ### What md_metadata provides
 
-- **`name_prefix`** — A unique, consistent identifier in the format `{project}-{environment}-{component}-{suffix}` (e.g., `ecomm-prod-api-abc1`). Use this everywhere you previously concatenated project, environment, and app names.
-- **`default_tags`** — Standard tags automatically applied to every deployment, including `managed-by`, `md-project`, `md-environment`, `md-component`, and `md-instance`.
+- **`name_prefix`**: a unique identifier in the form `{project}-{environment}-{component}-{suffix}`, such as `ecomm-prod-api-abc1`. Use it wherever you concatenated project, environment, and app names.
+- **`default_tags`**: tags for every cloud resource. They always include `managed-by` and `md-instance`. The other keys, such as `md-project` and `md-environment`, come from the organization's [default tags](/concepts/organization-settings#default-tags) setting.
 
 ### Before and after
 
-**Before** — Your bundle calls a naming utility module:
+**Before**: the bundle calls a naming module:
 
 ```hcl
 module "naming" {
@@ -57,7 +47,7 @@ resource "azurerm_storage_account" "main" {
 }
 ```
 
-**After** — Massdriver injects the context automatically:
+**After**: the bundle reads `md_metadata`:
 
 ```hcl
 resource "azurerm_storage_account" "main" {
@@ -68,30 +58,30 @@ resource "azurerm_storage_account" "main" {
 }
 ```
 
-No module call. No variables for project, environment, or app name. No git submodule. The naming parameters are removed from the bundle's `params` in `massdriver.yaml`, which means developers never see them in the configuration form — eliminating an entire class of misconfiguration.
+The project, environment, and app name params leave the bundle's `params`, so they are not in the form and cannot be set wrong.
 
-For the full reference on `md_metadata` fields, see [Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata).
+For every `md_metadata` field, see [Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata).
 
 ## Pattern 2: Shared Child Modules
 
-**These stay as modules, referenced by git source.**
+**Keep these as modules, referenced by git source.**
 
-Child modules are the building blocks you call from inside other modules. Common examples include:
+Child modules are called from inside other modules:
 
-- **IAM / RBAC helpers** — Modules that create role assignments, service principals, or managed identities
-- **Secret processors** — Modules that fetch secrets from Key Vault or Secrets Manager and expose them
-- **Firewall rule builders** — Modules that open network access based on connection data
-- **Provider configuration** — Modules that configure cloud provider authentication
+- **IAM and RBAC helpers**: role assignments, service principals, managed identities
+- **Secret readers**: fetch secrets from Key Vault or Secrets Manager
+- **Firewall rule builders**: open network access based on dependency data
+- **Provider configuration**: cloud provider authentication
 
-These modules don't need to become bundles because they don't represent independently deployable infrastructure. They're implementation details of a bundle.
+They are not deployable on their own, so they do not become bundles.
 
 ### Why local paths don't work
 
-When you publish a bundle with the [Massdriver CLI](https://github.com/massdriver-cloud/mass), **only the bundle directory and its subdirectories are packaged**. A relative module source that reaches outside the bundle directory — for example, `source = "../../../modules/opentofu/azure-role-assignment"` — points to files that won't exist in the published bundle, and the deployment will fail when the provisioner tries to resolve the module.
+`mass bundle publish` packages only the bundle directory and its subdirectories. A relative module source outside it, such as `source = "../../../modules/opentofu/azure-role-assignment"`, does not exist in the published bundle, and the deployment fails when the provisioner resolves the module.
 
 ### Reference modules with git sources
 
-Instead, reference shared child modules with a [git source](https://opentofu.org/docs/language/modules/sources/#generic-git-repository) and a pinned `ref`:
+Reference shared child modules with a [git source](https://opentofu.org/docs/language/modules/sources/#generic-git-repository) and a pinned `ref`:
 
 ```hcl
 module "role_assignment" {
@@ -101,13 +91,13 @@ module "role_assignment" {
 }
 ```
 
-At deploy time the provisioner clones the module from git, so nothing outside the bundle directory needs to be packaged. Every bundle references the same module, and pinning a `ref` (a tag or commit SHA) gives you explicit, per-bundle version control — you can roll a module change out to bundles one at a time.
+The provisioner clones the module at deploy time. Pinning `ref` to a tag or commit SHA versions the module per bundle, so you can roll a module change out one bundle at a time.
 
-The modules can live in a dedicated modules repository, or even in the same repository as your bundles — a common layout keeps them alongside bundles in your catalog:
+The modules can live in their own repository or next to your bundles:
 
 ```
 massdriver-catalog/
-├── artifact-definitions/
+├── resource-types/
 ├── bundles/
 │   ├── azure-storage-account/
 │   ├── azure-cognitive-search/
@@ -127,7 +117,7 @@ massdriver-catalog/
         └── ...
 ```
 
-Even when a module lives in the same repository as the bundle that calls it, reference it via git — not a relative path:
+Even in the same repository, reference the module through git, not a relative path:
 
 ```hcl
 module "diagnostics" {
@@ -138,7 +128,7 @@ module "diagnostics" {
 
 ### Private module repositories
 
-If your modules live in a **private** git repository, the [Terraform](/bundle-development/provisioners/terraform) and [OpenTofu](/bundle-development/provisioners/opentofu) provisioners support SSH authentication through the `ssh.private_key` configuration option. Values in the `config` block are [jq queries](/bundle-development/provisioners/overview) evaluated against the bundle's `params` and `connections`, so you can source the key from either:
+For a private git repository, the [Terraform](/bundle-development/provisioners/terraform) and [OpenTofu](/bundle-development/provisioners/opentofu) provisioners take an SSH key in `ssh.private_key`. `config` values are [jq expressions](/bundle-development/provisioners/overview#the-jq-context) over the bundle's `params` and `dependencies`, so the key can come from either:
 
 ```yaml title="massdriver.yaml"
 steps:
@@ -146,59 +136,53 @@ steps:
     provisioner: opentofu
     config:
       ssh:
-        private_key: .connections.landing_zone.git_ssh_key
+        private_key: .dependencies.landing_zone.git_ssh_key
 ```
 
-When `ssh.private_key` is set, the provisioner configures SSH authentication and automatically rewrites HTTPS git URLs to use SSH — so your `git::https://...` module sources work against private repositories without modification.
+With `ssh.private_key` set, the provisioner rewrites HTTPS git URLs to SSH, so `git::https://...` module sources work against private repositories unchanged.
 
-### How connections supercharge child modules
+### Child modules that take a resource
 
-The real power of this pattern comes from combining child modules with Massdriver [connections](/concepts/dependencies). When a bundle declares a connection, it receives the full resource data from another bundle — including infrastructure IDs, IAM policies, authentication details, and network configuration.
+A bundle's [dependency](/concepts/dependencies) receives the full payload of another bundle's resource: infrastructure IDs, IAM details, credentials, and network configuration. A child module can take that payload as one input.
 
-Consider a bundle for a VM-based API that needs access to a PostgreSQL database. The database resource includes everything the child module needs:
+A VM-based API that needs a PostgreSQL database declares the dependency:
 
 ```yaml title="massdriver.yaml"
-connections:
-  required:
-    - database
-  properties:
-    database:
-      $ref: postgresql
+dependencies:
+  database:
+    resource_type: postgresql@~1
+    required: true
 ```
 
-Inside the bundle, a shared child module processes that connection:
+A shared child module takes the resource:
 
 ```hcl
 module "postgres_access" {
-  source = "git::https://github.com/your-org/massdriver-catalog.git//modules/opentofu/azure-postgres-artifact?ref=v1.4.0"
+  source = "git::https://github.com/your-org/massdriver-catalog.git//modules/opentofu/azure-postgres-access?ref=v1.4.0"
 
-  # The connection resource provides everything needed
-  postgres_artifact = var.database
+  postgres = var.database
 
   # The identity to grant access to
   principal_id = azurerm_user_assigned_identity.app.principal_id
 }
 ```
 
-The child module handles fetching secrets from Key Vault, creating the IAM role assignment, and opening the firewall — all codified once by your security team and reused by every bundle that needs database access.
-
-This pattern means that many of your existing "utility" modules — RBAC helpers, firewall managers, secret fetchers — become resource processors that live once in your catalog and get called from any bundle that declares the right connection.
+The module reads secrets from Key Vault, creates the role assignment, and opens the firewall. Your security team writes it once, and every bundle that depends on a `postgresql` resource calls it. RBAC helpers, firewall managers, and secret readers become modules like this.
 
 ## Pattern 3: Decorator Modules
 
-**These either get baked into bundles or become standalone bundles.**
+**Bake these into bundles, or make them standalone bundles.**
 
-Decorator modules attach configuration to existing resources without creating new independent infrastructure. Azure diagnostic settings are the canonical example: they don't "return" anything useful, they just ensure that a resource sends logs and metrics to the right place.
+Decorator modules attach configuration to existing cloud resources and produce nothing other bundles use:
 
-Other examples:
-- **Azure diagnostic settings** — Attach log/metric forwarding to any resource
-- **VM extensions** — Install monitoring agents, custom scripts, or security tools
-- **Resource locks** — Prevent accidental deletion of critical resources
-- **Backup policies** — Attach backup configuration to databases or VMs
+- **Azure diagnostic settings**: forward logs and metrics from a resource
+- **VM extensions**: install monitoring agents, custom scripts, or security tools
+- **Resource locks**: prevent deletion of critical resources
+- **Backup policies**: attach backup configuration to databases or VMs
 
 ### Option A: Bake into the resource bundle
 
-If the decorator is **mandatory for every instance** of a resource (e.g., every storage account must have diagnostic settings), make it a child module called from within the resource bundle:
+If every instance needs the decorator, such as diagnostic settings on every storage account, call it as a child module from the bundle:
 
 ```hcl title="bundles/azure-storage-account/src/main.tf"
 resource "azurerm_storage_account" "main" {
@@ -211,26 +195,26 @@ module "diagnostics" {
   source = "git::https://github.com/your-org/massdriver-catalog.git//modules/opentofu/azure-diagnostic-settings?ref=v2.0.1"
 
   target_resource_id         = azurerm_storage_account.main.id
-  log_analytics_workspace_id = var.log_analytics.data.infrastructure.workspace_id
+  log_analytics_workspace_id = var.log_analytics.infrastructure.workspace_id
 }
 ```
 
-This guarantees compliance — there's no way to deploy the storage account without diagnostics.
+The storage account cannot be deployed without diagnostics.
 
-### Option B: Standalone bundle with connections
+### Option B: Standalone bundle with a dependency
 
-If the decorator is **optional or varies by environment** (e.g., production VMs get a security extension but dev VMs don't), make it a standalone bundle that takes a connection to the resource it decorates:
+If the decorator is optional or differs by environment, such as a security extension on production VMs only, make it a bundle that depends on the resource it decorates:
 
 ```yaml title="massdriver.yaml"
 name: azure-vm-monitoring-extension
 description: Attaches Azure Monitor Agent to a virtual machine
 
-connections:
-  required:
-    - virtual_machine
-  properties:
-    virtual_machine:
-      $ref: your-org/azure-virtual-machine
+version: 1.0.0
+
+dependencies:
+  virtual_machine:
+    resource_type: azure-virtual-machine@~1
+    required: true
 
 params:
   properties:
@@ -244,15 +228,13 @@ params:
 steps:
   - path: src
     provisioner: opentofu
+
+ui: {}
 ```
 
-:::important
+A bundle does not have to produce resources. A decorator bundle only consumes dependencies and provisions cloud resources.
 
-A bundle doesn't need to produce resources to be useful. Decorator bundles exist purely to consume connections and provision side-effect cloud resources. This is a valid and supported pattern in Massdriver.
-
-:::
-
-This approach gives you per-environment flexibility: in production, connect the monitoring extension to the VM. In development, leave it disconnected.
+Add the extension to the production environment and link it to the VM. Leave it out of development.
 
 ### Which option to choose
 
@@ -265,30 +247,30 @@ This approach gives you per-environment flexibility: in production, connect the 
 
 ## Pattern 4: Meta and Organizational Config
 
-**These become full standalone bundles.**
+**Make these standalone bundles.**
 
-Meta config modules manage cross-cutting organizational resources that don't belong to any single application. Examples include:
+These modules manage organization-wide resources that belong to no single application:
 
-- **SSO / Entra ID Apps** — SAML/OIDC configurations for SaaS integrations
-- **DNS zones and records** — Domain management
-- **Automation / service accounts** — Shared service principals or email accounts
-- **Organizational groups** — Azure AD groups, AWS Organizations OUs
-- **Azure Policy assignments** — Governance rules applied across subscriptions
-- **Management Groups** — Azure management group hierarchies
-- **Resource Locks** — Subscription-level deletion protection
-- **Budgets and cost alerts** — Cloud spending controls
+- **SSO and Entra ID apps**: SAML and OIDC configuration for SaaS integrations
+- **DNS zones and records**
+- **Automation and service accounts**: shared service principals or mailboxes
+- **Organizational groups**: Azure AD groups, AWS Organizations OUs
+- **Azure Policy assignments**: governance rules across subscriptions
+- **Management groups**: Azure management group hierarchies
+- **Resource locks**: subscription-level deletion protection
+- **Budgets and cost alerts**
 
-These should be designed as full bundles because they benefit from:
+As bundles they get:
 
-- **Audit trail** — Every change is tracked as a versioned deployment
-- **Rollback** — Revert to a previous configuration instantly
-- **Ephemeral testing** — Test an Entra App configuration change in a preview environment before applying to production
-- **Operator guides** — Documentation lives alongside the bundle in `operator.md`, so the team managing Entra knows exactly what other systems depend on it
-- **Connections** — Other bundles can depend on these resources. An Entra App bundle could produce a resource that application bundles consume for SSO configuration
+- **An audit trail**: every change is a versioned deployment.
+- **Rollback** to a previous deployment.
+- **Preview environments** to test a change, such as to an Entra app, before production.
+- **Operator guides** in `operator.md`, next to the bundle.
+- **Resources** other bundles depend on. An Entra app bundle can produce a resource that application bundles use for SSO.
 
-:::tip DNS as a Connection
+:::tip DNS zones
 
-DNS zone management is a common case where the meta config pattern intersects with connections. Design your DNS zone as a bundle that produces a resource, then set it as an [environment default](/guides/sharing-infrastructure#using-environment-defaults). Bundles on that canvas can consume the DNS zone resource to manage their own records — meaning your application bundles are trusted to manage their domains within the zone for that environment.
+Make the DNS zone a bundle that produces a resource, and set it as an [environment default](/guides/sharing-infrastructure#using-environment-defaults). Bundles in that environment then depend on the zone to manage their own records in it.
 
 :::
 
@@ -319,29 +301,29 @@ params:
       minimum: 5
       maximum: 1440
 
-connections:
-  required:
-    - azure_service_principal
-  properties:
-    azure_service_principal:
-      $ref: azure-service-principal
+dependencies:
+  azure_authentication:
+    resource_type: azure-service-principal@~1
+    required: true
 
-artifacts:
-  properties:
-    entra_app:
-      $ref: your-org/azure-entra-application
+resources:
+  entra_app:
+    resource_type: azure-entra-application@~1
+    required: true
+
+steps:
+  - path: src
+    provisioner: opentofu
+
+ui: {}
 ```
 
-Now when someone needs to update SSO settings, they configure it through the bundle — with validation, audit trail, and the ability to test the change in a preview environment first.
+SSO changes then go through the bundle's form, with validation, an audit trail, and a preview environment to test them first.
 
-## What's Next?
+## Related Documentation
 
-- [Creating a Bundle from an OpenTofu Module](/guides/bundle-from-opentofu) — Step-by-step conversion of a single module
-- [Bootstrap Your Platform](/guides/bootstrap-platform) — Model your entire platform architecture before implementing
-- [Custom Resource Types](/guides/custom-resource-type) — Create the contracts that connect your bundles
-- [Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata) — Full reference for `md_metadata`
-- [Sharing Infrastructure](/guides/sharing-infrastructure) — Environment defaults and remote references
-
-## Need Help?
-
-- [Community Slack](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1sxag35w2-eYw7gatS1hwlH2y8MCmwXA)
+- [Creating a Bundle from an OpenTofu Module](/guides/bundle-from-opentofu)
+- [Bootstrap Your Platform](/guides/bootstrap-platform)
+- [Custom Resource Types](/guides/custom-resource-type)
+- [Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata)
+- [Sharing Infrastructure](/guides/sharing-infrastructure)

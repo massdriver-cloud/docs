@@ -8,98 +8,79 @@ image: /img/og/provisioners-terraform.png
 
 # Terraform Provisioner
 
-[Massdriver](https://www.massdriver.cloud/) provisioner for managing resources with [Terraform](https://www.terraform.io/). You can view the GitHub repository for this provisioner [here](https://github.com/massdriver-cloud/provisioner-terraform).
+Runs a step with [Terraform](https://www.terraform.io/). Source: [provisioner-terraform](https://github.com/massdriver-cloud/provisioner-terraform). For new bundles, prefer the [OpenTofu provisioner](/bundle-development/provisioners/opentofu).
 
 ## Structure
 
-This provisioner expects the `path` to contain an Terraform module.
+The step's `path` holds a Terraform module.
 
-If you wish to use a [dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock) (`.terraform.lock.hcl`) with your module, be sure it is in the module directory when you publish with the [Massdriver CLI](https://github.com/massdriver-cloud/mass). For this reason, it's best to check this dependency lock file into source control.
+To use a [dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock) (`.terraform.lock.hcl`), keep it in the module directory when you publish, and check it into source control.
+
+State is kept in Massdriver's HTTP state backend, one state per instance and step. The provisioner writes the backend configuration, so the module must not declare a backend.
+
+## Actions
+
+| Action | Runs |
+|--------|------|
+| `plan` | `terraform plan`, then Checkov against the plan |
+| `provision` | `terraform plan`, Checkov, `terraform apply`, then publishes [resources](#resources) |
+| `decommission` | `terraform plan -destroy`, `terraform apply`, then deletes the step's resources |
 
 ## Tooling
 
-The following tools are included in this provisioner:
-
-* [Checkov](https://www.checkov.io/): Included to scan terraform configurations for common policy and compliance violations.
+* [Checkov](https://www.checkov.io/) scans the plan for policy and compliance violations on `plan` and `provision`.
 
 ## Configuration
 
-The following configuration options are available:
-
-| Configuration Option | Type | Default | Description |
+| Key | Type | Default | Description |
 |-|-|-|-|
-| `log_level` | string | `null` | Sets the `TF_LOG` environment variable to control Terraform log verbosity. Supported values: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` |
-| `json` | boolean | `false` | Enables JSON output for Terraform. |
-| `checkov.enable` | boolean | `true` | Enables Checkov policy evaluation. If `false`, Checkov will not be run. |
-| `checkov.quiet` | boolean | `true` | Only display failed checks if `true` (adds the `--quiet` flag). |
-| `checkov.halt_on_failure` | boolean | `false` | Halt provisioning run and mark deployment as failed on a policy failure (removes the `--soft-fail` flag). |
-| `ssh.private_key` | string | `null` | A private SSH key used to access private module repositories. When set, the provisioner configures SSH authentication and rewrites HTTPS git URLs to use SSH. |
-
+| `log_level` | string | | Sets `TF_LOG`: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `JSON`, or `OFF`. |
+| `json` | boolean | `false` | Adds `-json` to plan and apply. |
+| `checkov.enable` | boolean | `true` | Runs Checkov. |
+| `checkov.quiet` | boolean | `true` | Shows only failed checks (`--quiet`). |
+| `checkov.halt_on_failure` | boolean | `false` | Fails the deployment on a failed check (drops `--soft-fail`). |
+| `ssh.private_key` | string | | SSH private key for private module repositories. When set, the provisioner rewrites `https://` git URLs to SSH. |
 
 ## Inputs
 
-Since Terraform is [compatible with variables expressed in JSON syntax](https://developer.hashicorp.com/terraform/language/values/variables#variable-definitions-tfvars-files), both the params and connections are left unmodified and simply copied into the module directory as `_params.auto.tfvars.json` and `_connections.auto.tfvars.json`, respectively.
+Terraform [reads variables from JSON files](https://developer.hashicorp.com/terraform/language/values/variables#variable-definitions-tfvars-files), so the provisioner copies `params.json` and `connections.json` into the module directory unchanged, as `_params.auto.tfvars.json` and `_connections.auto.tfvars.json`. Each param and each dependency is a variable of the same name.
 
-In order to view the structure of the params and connections fields you can run `mass bundle build` with the Massdriver CLI, and it will generate a `_massdriver_variables.tf` file with full type expressions for each parameter and connection. If modifications to fields are required, use a [`locals`](https://developer.hashicorp.com/terraform/language/values/locals) block to manipulate the data as needed.
+`mass bundle build` writes `_massdriver_variables.tf` with a typed variable declaration for each param and dependency. To reshape a value, use a [`locals`](https://developer.hashicorp.com/terraform/language/values/locals) block.
 
-## Artifacts
+## Resources
 
-Artifacts can be created two ways using this provisioner: using the [Massdriver](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest) Terraform provider, and using Terraform `outputs`.
+A step publishes the resources declared in the bundle's `resources` block in one of two ways.
 
-### Massdriver Terraform Provider
+### `massdriver_resource`
 
-Refer to the [provider documentation](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/massdriver_artifact) for the `massdriver_artifact` resource. An example is below:
+The [`massdriver_resource`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/resource) resource of the Massdriver provider:
 
 ```hcl
-resource "massdriver_artifact" "bucket" {
-  field                = "bucket"
-  provider_resource_id = aws_s3_bucket.main.arn
-  name                 = "AWS S3 Bucket: ${aws_s3_bucket.main.arn}"
-  artifact = jsonencode(
-    {
-      data = {
-        infrastructure = {
-          arn = aws_s3_bucket.main.arn
-        }
-      }
-      specs = {
-        aws = {
-          region = var.bucket.region
-        }
-      }
-    }
-  )
+resource "massdriver_resource" "bucket" {
+  field = "bucket"
+  name  = "S3 bucket ${aws_s3_bucket.main.bucket}"
+  resource = jsonencode({
+    arn    = aws_s3_bucket.main.arn
+    region = var.region
+  })
 }
 ```
 
-### Terraform Outputs
+`field` is the resource's name in `massdriver.yaml`. `resource` is the payload, which must match the resource type's schema.
 
-After every provision, this provider will scan the module directory for files matching the pattern `artifact_<name>.jq`. If a file matching this pattern is present, it will be used as a JQ template to render and publish a Massdriver artifact. The inputs to the JQ template will be a JSON object with the params, connections, envs, secrets and module outputs as top level fields.
+### jq templates
 
-```json
-{
-    "params": {
-        ...
-    },
-    "connections": {
-        ...
-    },
-    "envs": {
-        ...
-    },
-    "secrets": {
-        ...
-    },
-    "outputs": {
-        ...
-    }
-}
-```
+After `terraform apply`, the provisioner renders a jq template for each resource. The template is `steps[].resources.<name>.template` in `massdriver.yaml`, or a `resource_<name>.jq` file in the module directory. See [Provisioners: Resources](/bundle-development/provisioners/overview#resources).
 
-To demonstrate, let's say there is a AWS S3 bucket bundle with a single param (`region`), a single connection (`aws_iam_role`), and a single artifact (`bucket`). The `massdriver.yaml` would be similar to:
+The template reads `params`, `connections`, `envs`, `secrets`, and `outputs`, where `outputs` holds the module's outputs.
 
+Take a bucket bundle with one param, one dependency, and one resource:
 
-```yaml massdriver.yaml
+```yaml title="massdriver.yaml"
+steps:
+  - path: src
+    provisioner: terraform
+
 params:
   required:
     - region
@@ -107,91 +88,18 @@ params:
     region:
       type: string
 
-connections:
-  required:
-  - aws_authentication
-  properties:
-    aws_authentication:
-      $ref: aws-iam-role
+dependencies:
+  aws_authentication:
+    resource_type: aws-iam-role@~1
+    required: true
 
-artifacts:
-  required:
-    - bucket
-  properties:
-    bucket:
-      $ref: aws-s3-bucket
+resources:
+  bucket:
+    resource_type: aws-s3-bucket@~1
+    required: true
 ```
 
-Since the artifact is named `bucket` a file named `artifact_bucket.jq` would need to be in the module directory and the provisioner would use this file as a JQ template, passing the params, connections and outputs to it. There are two approaches to building the proper artifact structure:
-1. Fully render the artifact in the Terraform output
-2. Build the artifact using the jq template
-
-Here are examples of each approach.
-
-#### Fully Render as Terraform Output
-
-If you choose to fully render the artifact in Terraform, it would be similar to:
-
-```hcl
-output "artifact_bucket" {
-  value = {
-    data = {
-      infrastructure = {
-        arn = aws_s3_bucket.main.arn
-      }
-    }
-    specs = {
-      aws = {
-        region = var.region
-      }
-    }
-  }
-}
-```
-
-In this case, the input to the `artifact_bucket.jq` template file would be:
-
-```json
-{
-    "params": {
-        "region": "us-east-1"
-    },
-    "connections": {
-        "aws_authentication": {
-            "data": {
-                "arn": "arn:aws:iam::012345678910:role/role_name",
-                "external_id": "s0mes3cr3tv@lue"
-            }
-        }
-    },
-    "envs": {},
-    "secrets": {},
-    "outputs": {
-        "artifact_bucket": {
-            "data": {
-                "infrastructure": {
-                    "arn": "arn:aws:s3:::the_bucket_name"
-                }
-            },
-            "specs": {
-                "aws": {
-                    "region": "us-east-1"
-                }
-            }
-        }
-    }
-}
-```
-
-Thus, the `artifact_bucket.jq` file would simply be:
-
-```jq
-.outputs.artifact_bucket
-```
-
-#### Build Artifact in JQ Template
-
-Alternatively, you can build the artifact using the JQ template. This approach is best if you are attempting to minimize changes to your Terraform module. With this approach, all you would need to output is the bucket ARN.
+Output only the values the resource needs:
 
 ```hcl
 output "bucket_arn" {
@@ -199,40 +107,45 @@ output "bucket_arn" {
 }
 ```
 
-In this case, the input to the `artifact_bucket.jq` template file would be:
+The template's input is:
 
 ```json
 {
-    "params": {
-        "region": "us-east-1"
-    },
-    "connections": {
-        "aws_authentication": {
-            "data": {
-                "arn": "arn:aws:iam::012345678910:role/role_name",
-                "external_id": "s0mes3cr3tv@lue"
-            }
-        }
-    },
-    "outputs": {
-        "bucket_arn": "arn:aws:s3:::the_bucket_name"
+  "params": {
+    "region": "us-east-1"
+  },
+  "connections": {
+    "aws_authentication": {
+      "arn": "arn:aws:iam::012345678910:role/role_name",
+      "external_id": "s0mes3cr3tv@lue"
     }
+  },
+  "envs": {},
+  "secrets": {},
+  "outputs": {
+    "bucket_arn": "arn:aws:s3:::the_bucket_name"
+  }
 }
 ```
 
-Now the artifact structure must be built through the `artifact_bucket.jq` template:
+Build the resource in `src/resource_bucket.jq`:
 
-```jq
+```jq title="src/resource_bucket.jq"
 {
-    "data": {
-        "infrastructure": {
-            "arn": .outputs.bucket_arn
-        }
-    },
-    "specs": {
-        "aws": {
-            "region": .params.region
-        }
-    }
+  "arn": .outputs.bucket_arn,
+  "region": .params.region
 }
 ```
+
+Or inline, in `massdriver.yaml`:
+
+```yaml
+steps:
+  - path: src
+    provisioner: terraform
+    resources:
+      bucket:
+        template: '{arn: .outputs.bucket_arn, region: .params.region}'
+```
+
+To build the whole payload in Terraform instead, output it as an object and return it from the template, such as `.outputs.bucket`.

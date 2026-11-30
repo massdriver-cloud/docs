@@ -5,40 +5,21 @@ title: Massdriver Custom Annotations
 sidebar_label: Massdriver Annotations
 ---
 
-Massdriver extends JSON Schema with custom annotations prefixed with `$md.` to provide platform-specific functionality. These annotations enhance bundle configuration with features like immutability enforcement, dynamic enums from connected resources, pickers for groups, service accounts, and projects, and selective parameter copying between environments.
+Massdriver adds JSON Schema keywords prefixed with `$md.`:
+
+| Annotation | Used in | Effect |
+|---|---|---|
+| [`$md.immutable`](#mdimmutable) | Bundle `params` | Field is read-only once the instance is provisioned. |
+| [`$md.enum`](#mdenum) | Bundle `params` | Dropdown built from a dependency's resource data. |
+| [`$md.list`](#mdlist) | Bundle `params` | Dropdown of groups, service accounts, or projects in the organization. |
+| [`$md.copyable`](#mdcopyable) | Bundle `params` | Whether a field is copied to another instance. |
+| [`$md.sensitive`](#mdsensitive) | Resource type `schema` | Field is masked in the API and UI. |
 
 ## `$md.immutable`
 
-### Scope
-
-**Bundle params schemas only** - Used in bundle `params` field to control field editability in instance configuration.
-
-### Use Case
-
-Prevents modification of critical infrastructure parameters after initial provisioning that would cause resource recreation or breaking changes. Common examples include VPC CIDR blocks, database identifiers, or storage bucket names that cannot be changed without destroying and recreating the resource.
-
-### Problem Solved
-
-- **Prevents accidental destruction**: Guards against configuration changes that would trigger resource recreation
-- **Enforces infrastructure stability**: Ensures critical infrastructure parameters remain stable across deployments
-- **Improves user experience**: Clearly indicates to users which fields cannot be changed after initial creation
-
-### Behavior
-
-When an instance is provisioned, fields marked with `$md.immutable: true` are transformed to read-only fields in the UI. For instances that haven't been provisioned yet, these fields remain editable.
-
-:::note
-This annotation is currently supported on top-level properties and nested properties within objects.
-:::
-
-### Example
+Makes a field read-only after the instance is provisioned. Use it for values whose change would recreate the cloud resource, such as a VPC CIDR, a database identifier, or a bucket name.
 
 ```yaml
-title: VPC Configuration
-type: object
-required:
-  - cidr
-  - name
 properties:
   cidr:
     title: CIDR Range
@@ -52,187 +33,107 @@ properties:
     $md.immutable: true
   enable_dns:
     title: Enable DNS
-    description: This can be toggled after creation
     type: boolean
     default: true
 ```
 
-### Technical Details
+When the instance's status is provisioned or failed, Massdriver replaces `$md.immutable` with the standard `readOnly` keyword in the instance's params schema. In any other status, such as before the first deployment or after a decommission, the field is editable.
 
-Internally, `$md.immutable` is transformed to the JSON Schema standard `readOnly` property when the instance is in a provisioned state. The transformation only applies to instances that have been deployed at least once.
-
----
+It works on top-level properties and on properties nested in objects.
 
 ## `$md.enum`
 
-### Scope
+Builds a dropdown from the data of a resource that fills one of the bundle's dependencies, such as the subnets of a connected VPC.
 
-**Bundle params schemas only** - Used in bundle `params` field to create dynamic dropdowns based on connected resource data.
+| Key | Required | Description |
+|---|---|---|
+| `dependency` | Yes | Name of a dependency in the bundle's `dependencies` block. |
+| `connection` | No | Deprecated name for `dependency`. When both are set, `dependency` wins. |
+| `options` | Yes | jq filter that returns the options as an array, run against the resource's payload. |
+| `value` | No | jq filter for each option's saved value. Default `.`. |
+| `label` | No | jq filter for each option's label. Default: the `value` filter. |
 
-### Use Case
+The payload has the shape of the dependency's resource type schema.
 
-Creates dynamic dropdown options based on data from connected resources. This allows users to select from available resources in their connected infrastructure, such as:
-- Selecting a specific database instance from a connected database cluster
-- Choosing a subnet from a connected VPC
-- Picking an IAM role from a connected security resource
-- Selecting a topic from a connected messaging service
-
-### Problem Solved
-
-- **Dynamic configuration**: Provides real-time options based on actual infrastructure state rather than static values
-- **Reduces configuration errors**: Users select from valid options instead of manually typing resource identifiers
-- **Improves discoverability**: Users can see what resources are available in their connected infrastructure
-- **Type-safe selections**: Ensures users select valid resources that exist in their environment
-
-### Configuration
-
-The `$md.enum` annotation expects a map with the following properties:
-
-| Property | Required | Description |
-|----------|----------|-------------|
-| `dependency` | Yes | Name of the dependency to query |
-| `connection` | — | The name `dependency` replaced. Still accepted; `dependency` wins when a bundle sets both |
-| `options` | Yes | JQ filter to extract available options from the resource data |
-| `value` | No | JQ formatter for option values (defaults to `.`) |
-| `label` | No | JQ formatter for option labels (defaults to `value` formatter) |
-
-### Example: Simple Array of Strings
-
-Select a database instance name from a connected PostgreSQL cluster:
+### Example: Array of Strings
 
 ```yaml
-title: Database Configuration
-type: object
-required:
-  - database_instance
-connections:
+dependencies:
+  postgres_cluster:
+    resource_type: postgresql-cluster@~1
+    required: true
+
+params:
   required:
-    - postgres_cluster
+    - database_instance
   properties:
-    postgres_cluster:
-      $ref: postgresql-authentication
-properties:
-  database_instance:
-    title: Database Instance
-    description: Select the database instance to connect to
-    type: string
-    $md.enum:
-      dependency: postgres_cluster
-      options: .data.instances[]
+    database_instance:
+      title: Database Instance
+      type: string
+      $md.enum:
+        dependency: postgres_cluster
+        options: .instances
 ```
 
-**How it works:**
-- Queries the resource filling the `postgres_cluster` dependency
-- Extracts instance names using the JQ filter `.data.instances[]`
-- Creates a dropdown with each instance as both the value and label
+Each string in `instances` is both the value and the label.
 
-### Example: Complex Objects with Custom Labels
-
-Select a subnet with human-readable labels:
+### Example: Objects with Labels
 
 ```yaml
-title: Network Configuration
-type: object
-required:
-  - subnet_id
-connections:
+dependencies:
+  vpc:
+    resource_type: aws-vpc@~1
+    required: true
+
+params:
   required:
-    - vpc
+    - subnet_id
   properties:
-    vpc:
-      $ref: aws-vpc
-properties:
-  subnet_id:
-    title: Subnet
-    description: Select the subnet for resource deployment
-    type: string
-    $md.enum:
-      dependency: vpc
-      options: .data.infrastructure.subnets[]
-      value: .id
-      label: '"\(.name) - \(.cidr) (\(.availability_zone))"'
+    subnet_id:
+      title: Subnet
+      type: string
+      $md.enum:
+        dependency: vpc
+        options: .infrastructure.subnets
+        value: .id
+        label: '"\(.name) - \(.cidr) (\(.availability_zone))"'
 ```
 
-**How it works:**
-- Queries the resource filling the `vpc` dependency
-- Iterates over subnets using `.data.infrastructure.subnets[]`
-- Extracts the subnet ID as the value: `.id`
-- Creates a formatted label: `"Private Subnet 1 - 10.0.1.0/24 (us-east-1a)"`
-
-### Example: IAM Policies
-
-Select an IAM policy from a connected security resource:
-
-```yaml
-title: Security Configuration
-type: object
-required:
-  - iam_policy
-connections:
-  required:
-    - security
-  properties:
-    security:
-      $ref: aws-iam-role
-properties:
-  iam_policy:
-    title: IAM Policy
-    description: Select the IAM policy to attach
-    type: string
-    $md.enum:
-      dependency: security
-      options: .data.security.iam | keys
-      value: .
-      label: .
-```
-
-### Error Handling
-
-If the dependency is not wired up or the JQ query is invalid, Massdriver will display an error option in the dropdown:
-- `"ERROR: Dependency not found: <dependency_name>"`
-- `"ERROR: Invalid JQ query: <query>"`
-
-These errors help developers identify configuration issues during bundle development.
-
-### Technical Details
-
-The `$md.enum` extension:
-1. Finds the specified dependency by its name on the consuming bundle
-2. Executes the JQ `options` filter against the resource filling it
-3. For each result, applies the `value` and `label` formatters
-4. Generates a JSON Schema `oneOf` array with `const` (value) and `title` (label) pairs
-5. Removes the `$md.enum` annotation from the final schema
-
----
-
-## `$md.list`
-
-### Scope
-
-**Bundle params schemas only** - Used in bundle `params` field to let users pick groups, service accounts, or projects in your Massdriver organization.
-
-### Use Case
-
-Some bundles need to know who or what in the organization they serve. For example:
-- The group that owns a database and gets paged for its alarms
-- The service account that a CI pipeline deploys with
-- The project whose budget a shared resource is charged to
+Each subnet saves its `id`, and its label reads like `Private Subnet 1 - 10.0.1.0/24 (us-east-1a)`.
 
 ### Behavior
 
-The field becomes a dropdown of the groups, service accounts, or projects in your organization. The value saved in params is the ID:
+Massdriver resolves `$md.enum` when it returns the instance's params schema:
+
+1. Reads the payload of the resource that fills the dependency.
+2. Runs `options` against it. The result must be an array. A result of `null` gives an empty dropdown.
+3. Runs `value` and `label` against each item.
+4. Replaces `$md.enum` with a `oneOf` of `const` (value) and `title` (label) pairs, sorted by title.
+
+When the options cannot be built, the dropdown has one option with no value that shows the error:
+
+- `ERROR: Dependency not found: <name>`: the dependency is not filled.
+- `ERROR: Dependency could not be read: <name>`
+- `ERROR: jq expression error: <error>`
+- ``ERROR: The jq expression in `options` returned single value instead of array: <value>``
+
+A field with `$md.enum` is not copied to another instance unless it also sets `$md.copyable: true`. See [`$md.copyable`](#mdcopyable).
+
+## `$md.list`
+
+A dropdown of the groups, service accounts, or projects in your organization, such as the group that owns a database and gets paged for its alarms, the service account a CI pipeline deploys with, or the project a shared resource is charged to.
 
 | `resource` | Options | Saved value |
 |------------|---------|-------------|
 | `group` | Every group in the organization | Group UUID |
-| `service_account` | Every service account in the organization, when the user has `organization:manageServiceAccounts`. Other users see no options. | Service account UUID |
+| `service_account` | Every service account, when the user has `organization:manageServiceAccounts`. Other users see no options. | Service account UUID |
 | `project` | The projects the user has `project:view` on | Project identifier |
 
-Each user sees the options they can view. Two users can see different lists for the same field.
+Each user sees the options they can view, so two users can see different lists for the same field.
 
-**Values the user cannot view.** An instance can store a value that the current user cannot view, for example a project that someone else picked. That value stays in the dropdown with the title `You cannot view this project` (or `group`, `service account`). The saved config stays valid, and the user can keep it, remove it, or replace it.
+**Values the user cannot view.** An instance can store a value that the current user cannot view, such as a project someone else picked. The value stays in the dropdown with the title `You cannot view this project` (or `group`, or `service account`). The user can keep it, remove it, or replace it.
 
-**Saving.** A save can keep or remove any stored value. Every value that a save adds must be one the user can view. Otherwise the save fails:
+**Saving.** A save can keep or remove any stored value. Every value a save adds must be one the user can view. Otherwise the save fails:
 
 ```
 references project secret, which you cannot select
@@ -240,7 +141,7 @@ references project secret, which you cannot select
 
 The same check applies when you copy an instance's params or fork an environment. Fields with `$md.copyable: false` are not copied, so they are not checked.
 
-**Deploying.** A deploy does not check stored values again. If a user loses access to a project after they pick it, or a picked group is deleted, the stored ID stays in params. Your bundle code must handle an ID that no longer exists.
+**Deploying.** A deployment does not check stored values again. If a user loses access to a project after picking it, or a picked group is deleted, the stored ID stays in params. Bundle code must handle an ID that no longer exists.
 
 ### Example: Single Pick
 
@@ -256,7 +157,7 @@ properties:
 
 ### Example: Multi Pick
 
-Put `$md.list` on `items` to pick more than one value:
+Put `$md.list` on `items`:
 
 ```yaml
 properties:
@@ -272,80 +173,47 @@ properties:
 
 ### Publish Validation
 
-`mass bundle publish` fails when a `$md.list` declaration is not valid. Each error gives the JSON pointer to the field, for example:
+`mass bundle publish` fails when a `$md.list` declaration is not valid. Each error gives the JSON pointer to the field:
 
 ```
 $md.list at #/properties/owner_project: resource must be one of group, service_account, project
 ```
 
 A declaration is not valid when:
-- `resource` is missing or is not `group`, `service_account`, or `project`
-- It has a key other than `resource`
-- The field `type` is not `string`. For a multi pick, put `$md.list` on `items`.
-- The field also sets `enum`, `const`, `default`, or `oneOf`
 
-### Technical Details
+- `resource` is missing or is not `group`, `service_account`, or `project`.
+- It has a key other than `resource`.
+- The field's `type` is not `string`. For a multi pick, put `$md.list` on `items`.
+- The field also sets `enum`, `const`, `default`, or `oneOf`.
 
-The `$md.list` extension:
-1. Lists the groups, service accounts, or projects that the current user can view
-2. Adds every stored value that is not in that list, with a `You cannot view this ...` title
-3. Generates a JSON Schema `oneOf` array with `const` (ID) and `title` (name) pairs
-4. Removes the `$md.list` annotation from the final schema
-
----
+When Massdriver returns the instance's params schema, it replaces `$md.list` with a `oneOf` of `const` (ID) and `title` (name) pairs: the values the user can view, plus every stored value they cannot.
 
 ## `$md.copyable`
 
-### Scope
+Controls whether a field is copied when params move from one instance to another:
 
-**Bundle params schemas only** - Used in bundle `params` field to control which fields are copied during `copyInstance` operations.
+- the [`copyInstance`](/api/graphql/operations/mutations/copy-instance) mutation
+- [`forkEnvironment`](/api/graphql/operations/mutations/fork-environment)
+- [`createProjectFromEnvironment`](/api/graphql/operations/mutations/create-project-from-environment) with `copyParams`
 
-### Use Case
+`$md.copyable: false` leaves the field out of the copy. Without the annotation, a field is copied, except a field with `$md.enum`, whose options usually depend on the source environment. Set `$md.copyable: true` to copy it anyway.
 
-Controls which parameters should be copied when duplicating instance configuration between environments (e.g., from production to staging). This is particularly useful for:
-- Excluding environment-specific secrets (passwords, API keys, tokens)
-- Preventing sensitive data from being duplicated across environments
-- Allowing safe configuration reuse while maintaining security boundaries
-
-### Problem Solved
-
-- **Security**: Prevents accidental exposure of production secrets in lower environments
-- **Environment isolation**: Ensures environment-specific credentials remain isolated
-- **Configuration reuse**: Allows copying common configuration while excluding sensitive fields
-- **Workflow efficiency**: Enables quick environment setup without manual field-by-field copying
-
-### Behavior
-
-When using the `copyInstance` GraphQL mutation to copy configuration from one instance to another:
-- Fields with `$md.copyable: false` are **excluded** from the copy
-- Fields with `$md.copyable: true` or without the annotation (default) are **included**
-- The annotation works recursively through nested objects
-- Overrides can still be applied to non-copyable fields during the copy operation
-
-### Example: Database Configuration
+The check recurses into nested objects that declare `properties`. It does not stop anyone from editing the field.
 
 ```yaml
-title: Database Configuration
-type: object
-required:
-  - name
-  - size
-  - admin_password
 properties:
   name:
     title: Database Name
     type: string
-    # Copyable by default - will be copied from prod to staging
   size:
     title: Instance Size
     type: string
     enum: ["small", "medium", "large"]
-    # Copyable by default - staging might override to "small"
   admin_password:
     title: Admin Password
     type: string
     format: password
-    $md.copyable: false  # Never copy passwords between environments
+    $md.copyable: false
   database:
     title: Database Settings
     type: object
@@ -353,175 +221,67 @@ properties:
       username:
         title: Username
         type: string
-        # Copyable - same username across environments is fine
       password:
         title: Database Password
         type: string
         format: password
-        $md.copyable: false  # Don't copy nested passwords either
+        $md.copyable: false
       host:
         title: Database Host
         type: string
-        # Copyable - might be overridden per environment
-      port:
-        title: Port
-        type: number
-        default: 5432
-        # Copyable - usually the same across environments
 ```
 
-### Example: API Configuration with Secrets
-
-```yaml
-title: API Configuration
-type: object
-properties:
-  api_endpoint:
-    title: API Endpoint
-    type: string
-    # Copyable - staging will override with staging endpoint
-  rate_limit:
-    title: Rate Limit
-    type: number
-    default: 1000
-    # Copyable - same limit for all environments
-  api_key:
-    title: API Key
-    type: string
-    format: password
-    $md.copyable: false  # Each environment needs its own API key
-  secret_token:
-    title: Secret Token
-    type: string
-    format: password
-    $md.copyable: false  # Never share tokens between environments
-  timeout:
-    title: Request Timeout (seconds)
-    type: number
-    default: 30
-    # Copyable - operational setting can be shared
-```
-
-### Using copyPackageParams
-
-The `copyInstance` GraphQL mutation respects the `$md.copyable` annotation:
+`copyInstance` copies params between two instances of the same component, deep-merging `overrides` on top:
 
 ```graphql
-mutation CopyFromProdToStaging {
-  copyPackageParams(
-    organizationId: "org-123"
-    srcPackageId: "pkg-prod-database"
-    destPackageId: "pkg-staging-database"
-    overrides: {
-      name: "staging-database"
-      size: "small"
-      database: {
-        host: "staging-db.example.com"
-        password: "new-staging-password"
+mutation {
+  copyInstance(
+    organizationId: "my-org"
+    sourceId: "ecomm-prod-db"
+    destinationId: "ecomm-staging-db"
+    input: {
+      overrides: {
+        name: "staging-database"
+        size: "small"
+        database: { host: "staging-db.example.com", password: "new-staging-password" }
       }
     }
   ) {
-    result {
-      id
-      params
-    }
-    errors {
-      message
-      path
-    }
+    successful
+    result { id params }
   }
 }
 ```
 
-**What gets copied:**
-- ✅ `name` is overridden to "staging-database"
-- ✅ `size` is overridden to "small"
-- ✅ `database.username` is copied from production
-- ✅ `database.host` is overridden to staging host
-- ✅ `database.port` is copied from production (default value)
-- ❌ `admin_password` is **excluded** (not copied, override required)
-- ❌ `database.password` is **excluded** but set via override
+The destination gets `name`, `size`, and `database.host` from `overrides`, `database.username` from the source, and `database.password` from `overrides`. `admin_password` is not copied, so it stays unset until someone sets it.
 
-### Technical Details
-
-The `$md.copyable` annotation:
-- Defaults to `true` if not specified
-- Is evaluated recursively for nested objects
-- Only affects the `copyInstance` operation
-- Does not prevent direct editing or setting of these fields
-- Works at any level of nesting in the params schema
-
-### Best Practices
-
-1. **Mark all secrets as non-copyable**: passwords, API keys, tokens, certificates
-2. **Consider environment-specific values**: endpoints, hostnames, resource IDs
-3. **Allow copying of operational settings**: timeouts, retry counts, feature flags
-4. **Use overrides for environment-specific values** when copying between environments
-5. **Test your copy workflow** to ensure secrets don't leak between environments
-
----
+Mark secrets such as passwords, API keys, tokens, and certificates `$md.copyable: false`.
 
 ## `$md.sensitive`
 
-### Scope
-
-**Resource type schemas only** - Used in resource type `schema` field to mask sensitive data in GraphQL queries and API responses.
-
-### Use Case
-
-Marks fields in resource payloads as sensitive, causing their values to be masked when resources are retrieved via GraphQL queries or REST API GET operations. This is essential for:
-- Protecting credentials (passwords, API keys, tokens, certificates)
-- Masking connection strings with embedded secrets
-- Hiding sensitive configuration data
-- Preventing accidental exposure in logs, UIs, or monitoring tools
-
-:::note
-All resources are encrypted at rest and in transit. The `$md.sensitive` annotation controls whether field values are **masked in API responses and UI displays**, not whether they are encrypted for storage or transmission.
-:::
-
-### Problem Solved
-
-- **Data protection**: Prevents sensitive values from being exposed in API responses and UI displays
-- **Compliance**: Helps meet security and compliance requirements for credential handling
-- **Auditability**: Allows users to see resource structure without exposing actual secrets
-- **Debugging**: Preserves field names and structure while hiding sensitive values
-
-### Behavior
-
-When a resource is queried via GraphQL or REST API:
-- Fields marked with `$md.sensitive: true` are replaced with `"[SENSITIVE]"` in the response
-- The structure of the resource is preserved (object keys, array lengths)
-- The `downloadArtifact` operation returns unmasked values for actual usage
-- **All `downloadArtifact` operations are tracked in the audit log** for security and compliance
-- Masking is applied recursively to nested objects and arrays
-
-**Masking behavior:**
-- **Scalar fields**: Value becomes `"[SENSITIVE]"`
-- **Objects marked sensitive**: All nested values become `"[SENSITIVE]"`, keys preserved
-- **Arrays marked sensitive**: All items become `"[SENSITIVE]"`, length preserved
-
-### Example
+Used in a resource type's `schema`. Masks a field's value when a resource is read through the API or shown in the UI. Resources are encrypted at rest and in transit either way. A deployment gets the full values.
 
 ```yaml
-$md:
-  name: postgresql-authentication
-properties:
-  username:
-    type: string
-  password:
-    type: string
-    $md.sensitive: true
-  connection_string:
-    type: string
-    $md.sensitive: true
-  infrastructure:
-    type: object
-    properties:
-      arn:
-        type: string
+schema:
+  type: object
+  properties:
+    username:
+      type: string
+    password:
+      type: string
+      $md.sensitive: true
+    connection_string:
+      type: string
+      $md.sensitive: true
+    infrastructure:
+      type: object
+      properties:
+        arn:
+          type: string
 ```
 
-**GraphQL response:**
+The resource's `payload` field returns:
+
 ```json
 {
   "username": "admin",
@@ -533,96 +293,56 @@ properties:
 }
 ```
 
-### Export Endpoint
+- A sensitive scalar becomes `"[SENSITIVE]"`.
+- A sensitive object keeps its keys, and each value becomes `"[SENSITIVE]"`.
+- A sensitive array keeps its length, and each item becomes `"[SENSITIVE]"`.
+- Masking recurses into properties with `type: object` and into arrays of objects.
 
-To retrieve unmasked resource values for actual usage (e.g., connecting to infrastructure):
+Write the key as `$md.sensitive: true`. A nested `$md: {sensitive: true}` map is not read.
+
+To read the unmasked payload, use the [`exportResource`](/api/graphql/operations/mutations/export-resource) mutation. It requires `resource:export`, and each call is recorded in the audit log.
 
 ```graphql
 mutation {
-  exportResource(
-    organizationId: "org-123"
-    id: "art-456"
-  ) {
+  exportResource(organizationId: "my-org", id: "<resource-id>") {
     successful
     result { id payload }
   }
 }
 ```
 
-The `exportResource` mutation returns the complete, unmasked resource payload.
-
-:::important
-Every `exportResource` operation is tracked in the audit log, providing a complete record of when sensitive resource data is accessed and by whom. This ensures compliance and security monitoring for credential access.
-:::
-
-### Technical Details
-
-The `$md.sensitive` annotation:
-1. Is evaluated when resolving the GraphQL `payload` field on resources
-2. Walks the resource payload in parallel with the resource type schema
-3. Replaces values marked as sensitive with `"[SENSITIVE]"`
-4. Preserves structure for objects (keeps keys) and arrays (keeps length)
-5. Does not affect the stored resource data — masking only occurs in API responses
-6. Does not affect the `exportResource` mutation — the full payload is returned
-
-### Best Practices
-
-1. **Mark all credentials as sensitive**: passwords, tokens, API keys, certificates, private keys
-2. **Consider connection strings**: Often contain embedded credentials
-3. **Protect PII**: Personal identification information should be marked sensitive
-4. **Balance visibility**: Mark fields as sensitive only if they contain actual secrets
-5. **Document requirements**: Include comments in schemas explaining why fields are sensitive
-6. **Test masking**: Verify sensitive fields are properly masked in GraphQL responses
-
----
-
-## Using Multiple Annotations Together
-
-You can combine these annotations for powerful configuration patterns:
+## Combining Annotations
 
 ```yaml
-title: Production Database
-type: object
-required:
-  - identifier
-  - admin_password
-connections:
+dependencies:
+  vpc:
+    resource_type: aws-vpc@~1
+    required: true
+
+params:
   required:
-    - vpc
+    - identifier
+    - admin_password
   properties:
-    vpc:
-      $ref: aws-vpc
-properties:
-  identifier:
-    title: Database Identifier
-    description: Unique identifier for the database (cannot be changed)
-    type: string
-    pattern: "^[a-z][a-z0-9-]*$"
-    $md.immutable: true
-    # Copyable by default, but user must provide unique identifier
-  
-  subnet_id:
-    title: Subnet
-    description: Select the subnet for database deployment
-    type: string
-    $md.enum:
-      dependency: vpc
-      options: .data.infrastructure.private_subnets[]
-      value: .id
-      label: '"\(.name) (\(.availability_zone))"'
-    # Copyable - staging might use different subnet
-  
-  admin_password:
-    title: Admin Password
-    description: Master password for the database
-    type: string
-    format: password
-    $md.immutable: true  # Cannot change after creation
-    $md.copyable: false  # Never copy passwords between environments
+    identifier:
+      title: Database Identifier
+      type: string
+      pattern: "^[a-z][a-z0-9-]*$"
+      $md.immutable: true
+    subnet_id:
+      title: Subnet
+      type: string
+      $md.enum:
+        dependency: vpc
+        options: .infrastructure.private_subnets
+        value: .id
+        label: '"\(.name) (\(.availability_zone))"'
+    admin_password:
+      title: Admin Password
+      type: string
+      format: password
+      $md.immutable: true
+      $md.copyable: false
 ```
 
-This example demonstrates:
-- **`$md.immutable`** on identifier: Prevents renaming after creation
-- **`$md.enum`** on subnet: Dynamic subnet selection from VPC
-- **`$md.immutable` + `$md.copyable: false`** on password: Secure and stable
-
+`identifier` cannot change after creation. `subnet_id` lists the subnets of the connected VPC and is not copied to other instances. `admin_password` cannot change after creation and is never copied.

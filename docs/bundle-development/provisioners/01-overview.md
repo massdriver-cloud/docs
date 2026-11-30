@@ -8,35 +8,31 @@ image: /img/og/provisioners.png
 
 # Provisioner Specification
 
-A **provisioner** is a Docker image designed to execute infrastructure-as-code (IaC) operations (e.g., `plan`, `provision`, and `decommission`) on a [Massdriver bundle](/concepts/bundles). Provisioners allow you to combine and package multiple tools to create powerful workflows for deploying and managing your bundles. Massdriver currently supports four official provisioners.
+A **provisioner** is a container image that runs one step of a [bundle](/concepts/bundles) for a `plan`, `provision`, or `decommission` deployment. Massdriver has four official provisioners:
 
 * [OpenTofu](/bundle-development/provisioners/opentofu)
 * [Terraform](/bundle-development/provisioners/terraform)
 * [Helm](/bundle-development/provisioners/helm)
 * [Bicep](/bundle-development/provisioners/bicep)
 
-:::note
-Massdriver also supports the use of custom, private, provisioners in self-hosted installations. See our [documentation](/platform-operations/self-hosted/custom-provisioners) for more information.
-:::
-
----
+Self-hosted installations can also run [custom provisioners](/platform-operations/self-hosted/custom-provisioners).
 
 ## Configuration
 
-The `steps` block in the `massdriver.yaml` file specifies the steps to execute during a bundle deployment, and the provisioner to use for each step.
+The `steps` block in `massdriver.yaml` lists the steps a deployment runs and the provisioner for each.
 
-### Fields
+- **`path`** (required): the step's directory in the bundle.
+- **`provisioner`** (required): `opentofu`, `terraform`, `helm`, or `bicep`. Add `:<tag>` to pin an image tag, such as `opentofu:1.10`. Without a tag, the step runs the `latest` image, `massdrivercloud/provisioner-<name>:latest`.
+- **`skip_on_delete`**: `true` skips the step on decommission, so its cloud resources stay, such as encryption keys.
+- **`config`**: provisioner settings. Each provisioner page lists its keys. A string is a jq expression evaluated against [the jq context](#the-jq-context). Booleans and numbers are used as is, and maps are evaluated key by key. An expression that fails or returns `null` fails the deployment.
+- **`resources`**: jq templates that render the step's resources. See [Resources](#resources).
 
-- **`provisioner`**: **REQUIRED** Specifies the provisioner use (e.g., `terraform`, `opentofu`, `helm`, `bicep`).
-- **`path`**: **REQUIRED** The relative path to the IaC for this step of the bundle.
-- **`skip_on_delete`**: If set to `true`, the step will be skipped during the `decommission` action. This is useful for retaining resources like encryption keys.
-- **`config`**: A block that allows custom configuration for the provisioner. Refer to the provisioner documention for a list of accepted values. Each field within the `config` block must be specified as `jq` formatted queries, run against the deployment context described in [The jq context](#the-jq-context).
+Steps run in order on `plan` and `provision`, and in reverse order on `decommission`.
 
 ### Example
 
 ```yaml
 steps:
-
   - path: src
     provisioner: opentofu
 
@@ -45,86 +41,99 @@ steps:
     skip_on_delete: true
     config:
       namespace: .params.namespace
-      release_name: .params.provisioner.release_name
+      release_name: .params.release_name
 
   - path: another
     provisioner: bicep
     skip_on_delete: true
     config:
-      region: .dependencies.foo.specs.region
+      location: .dependencies.azure_credentials.region
       resource_group: '@text "foo"'
-      delete_resource_group: 'true'
+      delete_resource_group: true
 ```
 
 ### The jq context
 
-Every `jq` expression in a `config` block, and in the `params.jq`, `connections.jq`, `envs.jq`, and `secrets.jq` templates, runs against the same object:
+`config` expressions and `app.envs` expressions run against this object:
 
 | Key | Holds |
 |-----|-------|
-| `.params` | The instance's parameters, plus `md_metadata` |
-| `.dependencies` | The resources filling the bundle's dependency slots, keyed by slot name |
-| `.resources` | The resources the bundle produces, keyed by slot name |
-| `.id` | The instance identifier |
+| `.params` | The instance's params, plus `md_metadata` |
+| `.dependencies` | The resources that fill the bundle's dependencies, keyed by dependency name |
 
-`.connections` and `.artifacts` are deprecated aliases for `.dependencies` and `.resources`. They hold the same data and still work, so existing bundles keep running, but new expressions should use the current names.
+`.connections` is a deprecated alias for `.dependencies`. It holds the same data.
 
 ```yaml
 config:
-  # Preferred
-  region: .dependencies.azure_credentials.specs.region
-
-  # Deprecated alias, same value
-  region: .connections.azure_credentials.specs.region
+  region: .dependencies.azure_credentials.region
 ```
 
----
+The bundle's own resources do not exist yet when these expressions run, so they cannot be read.
+
+`md_metadata` holds `name_prefix`, `default_tags`, and `observability.alarm_webhook_url`, among others. `default_tags` always includes `managed-by` and `md-instance`. Its other keys come from the organization's [default tags](/concepts/organization-settings#default-tags) setting.
 
 ## Environment
 
-Each bundle step will be executed in a isolated container. The bundle directory will be placed at `/massdriver/bundle`.
+Each step runs in its own container. The bundle is at `/massdriver/bundle`, and the step runs in `/massdriver/bundle/<path>`.
 
 ### Inputs
 
-The following files are generated and placed at the specified path in the provisioner.
+| File | Holds |
+|------|-------|
+| `/massdriver/params.json` | The instance's params, plus `md_metadata` |
+| `/massdriver/dependencies.json` | The resources that fill the bundle's dependencies |
+| `/massdriver/connections.json` | Deprecated. The same document as `dependencies.json` |
+| `/massdriver/envs.json` | The resolved `app.envs` |
+| `/massdriver/secrets.json` | The instance's secrets, decrypted |
+| `/massdriver/config.json` | The step's `config`, with its jq expressions evaluated |
+| `/massdriver/oidc/<level>.jwt` | [Deployment identity tokens](/platform-operations/security/deployment-identity-tokens), when enabled |
 
-| File Path                       | Description                                     |
-|---------------------------------|-------------------------------------------------|
-| `/massdriver/params.json`        | Parameters from instance configuration          |
-| `/massdriver/dependencies.json`  | The resources filling the bundle's dependencies |
-| `/massdriver/connections.json`   | Deprecated. The same document as `dependencies.json` |
-| `/massdriver/envs.json`          | Environment variables                           |
-| `/massdriver/secrets.json`       | Secrets (in decrypted form)                     |
-| `/massdriver/config.json`        | Provisioner configuration (from `config` block) |
-
-`dependencies.json` and `connections.json` hold the same document. Both are written on every step, so a custom provisioner image can move to the new name whenever it is ready.
-
-For more information about how a provisioner interacts with these files, refer to the provisioner-specific documentation.
+Both `dependencies.json` and `connections.json` are written for every step, so a custom provisioner can move to the new name when it is ready. The official provisioners still read `connections.json`.
 
 ### Environment Variables
 
-The following environment variables are injected into the container and provide context about the bundle, deployment, and execution environment:
+| Variable | Description |
+|----------|-------------|
+| `MASSDRIVER_BUNDLE_NAME` | Name of the bundle. |
+| `MASSDRIVER_BUNDLE_VERSION` | Version of the bundle. |
+| `MASSDRIVER_DEPLOYMENT_ACTION` | `plan`, `provision`, or `decommission`. |
+| `MASSDRIVER_DEPLOYMENT_ID` | ID of the deployment. |
+| `MASSDRIVER_INSTANCE_ID` | Identifier of the instance, such as `api-prod-db`. |
+| `MASSDRIVER_ORGANIZATION_ID` | Identifier of the organization. |
+| `MASSDRIVER_ORGANIZATION_UUID` | UUID of the organization. |
+| `MASSDRIVER_STEP_PATH` | `path` of the current step. |
+| `MASSDRIVER_TOKEN` | The deployment's token for the Massdriver API. |
+| `MASSDRIVER_URL` | Base URL of the Massdriver API. |
+| `MASSDRIVER_OIDC_<LEVEL>_TOKEN_FILE` | Path of each [deployment identity token](/platform-operations/security/deployment-identity-tokens), when enabled. |
+| `TRACEPARENT` | W3C trace context of the deployment. |
+| `MASSDRIVER_BUNDLE_ID` | Deprecated. ID of the bundle release. |
+| `MASSDRIVER_MANIFEST_ID` | Deprecated. ID of the component. |
+| `MASSDRIVER_PACKAGE_ID` | Deprecated. ID of the instance. |
+| `MASSDRIVER_PACKAGE_NAME` | Deprecated. Name prefix of the instance, such as `ecomm-prod-api-0000`. |
+| `MASSDRIVER_TARGET_MODE` | Deprecated. Mode of the environment. |
 
-| Variable                          | Description                                                                    |
-|-----------------------------------|--------------------------------------------------------------------------------|
-| `MASSDRIVER_BUNDLE_ID`            | (Deprecated) Globally unique identifier for the bundle being deployed.                      |
-| `MASSDRIVER_BUNDLE_NAME`          | The name of the bundle being deployed.                                         |
-| `MASSDRIVER_BUNDLE_TYPE`          | (Deprecated) The type of the bundle (`application` or `infrastructure`).       |
-| `MASSDRIVER_BUNDLE_VERSION`       | The version of the bundle being deployed.                                      |
-| `MASSDRIVER_DEPLOYMENT_ACTION`    | Action being executed: `plan`, `provision`, or `decommission`.                 |
-| `MASSDRIVER_DEPLOYMENT_ID`        | Unique identifier for the deployment operation.                                |
-| `MASSDRIVER_INSTANCE_ID`          | Unique identifier for the instance being deployed (`api-prod-db`)                                |
-| `MASSDRIVER_MANIFEST_ID`          | (Deprecated) Identifier for the component (legacy variable name; component was previously called manifest). |
-| `MASSDRIVER_ORGANIZATION_ID`      | Identifier for the organization executing the deployment.                      |
-| `MASSDRIVER_PACKAGE_ID`           | (Deprecated) Unique identifier for the instance associated with this deployment (legacy variable name). |
-| `MASSDRIVER_PACKAGE_NAME`         | (Deprecated) The human-readable name of the instance, e.g. `ecomm-prod-api-0000` (legacy variable name). |
-| `MASSDRIVER_STEP_PATH`            | Path of the current step in the bundle deployment process.                     |
-| `MASSDRIVER_TARGET_MODE`          | (Deprecated) Deployment mode (`standard` or `preview`); legacy variable name preserved for backwards compatibility. |
-| `MASSDRIVER_TOKEN`                | Authentication token for accessing Massdriver APIs or services.                |
-| `MASSDRIVER_URL`                  | Base URL for interacting with Massdriver services.                             |
+## Resources
 
----
+After a `provision`, the official provisioners publish the step's resources with jq templates. Each template renders one resource named in the bundle's `resources` block. Templates come from, in priority order:
 
-## Artifacts
+1. `steps[].resources.<name>.template` in `massdriver.yaml`
+2. `resource_<name>.jq` in the step directory
+3. `artifact_<name>.jq` in the step directory (legacy)
 
-Each provisioner supports the ability to publish artifacts or connection to other bundles. Please refer to the provisioner-specific documentation for more details.
+A template reads this object and must return exactly one JSON object:
+
+```json
+{
+  "params": {},
+  "connections": {},
+  "envs": {},
+  "secrets": {},
+  "outputs": {}
+}
+```
+
+`outputs` is what the step produced: the module outputs for OpenTofu and Terraform, the deployment outputs for Bicep, and an array of rendered manifests for Helm. A template for a name that is not declared in `resources` fails the deployment. The provisioner also deletes any resource of the instance whose name is no longer declared.
+
+On `decommission`, the provisioner deletes the resources that the step has templates for.
+
+OpenTofu and Terraform steps can also publish resources with the `massdriver_resource` resource of the [Massdriver provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/resource).
