@@ -10284,10 +10284,24 @@ type Instance {
   """
   The bundle version that was last successfully deployed to infrastructure.
 
-  May differ from `resolvedVersion` if the version constraint has been updated
-  but no deployment has occurred yet. Null if the instance has never been deployed.
+  Plans, proposals, and deployments that have not finished or did not succeed
+  do not change this value. May differ from `resolvedVersion` if the version
+  constraint has been updated but no deployment has completed yet. Null if the
+  instance has never been deployed or its infrastructure has been decommissioned.
   """
   deployedVersion: String
+
+  """
+  The bundle version of the last provision that ran, even if it failed, was
+  aborted, or is still running.
+
+  A provision that fails or is aborted can still change the infrastructure, so
+  use this version to match the instance's current state. `deployedVersion` is
+  the version of the last provision that completed. Plans and proposals that
+  have not run do not change this value. Null if no provision has run or the
+  infrastructure has been decommissioned.
+  """
+  lastAppliedVersion: String
 
   """
   The newest bundle version available that satisfies the version constraint

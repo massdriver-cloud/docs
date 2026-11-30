@@ -91,6 +91,7 @@ type Instance {
   updatedAt: DateTime!
   resolvedVersion: String!
   deployedVersion: String
+  lastAppliedVersion: String
   availableUpgrade: String
   cost: CostSummary!
   firingAlarmCount: Int!
@@ -241,8 +242,21 @@ with `deployedVersion` to determine if a redeployment would change anything.
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>deployedVersion</b></code>](#deployed-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#deployed-version\} 
 The bundle version that was last successfully deployed to infrastructure.
 
-May differ from `resolvedVersion` if the version constraint has been updated
-but no deployment has occurred yet. Null if the instance has never been deployed.
+Plans, proposals, and deployments that have not finished or did not succeed
+do not change this value. May differ from `resolvedVersion` if the version
+constraint has been updated but no deployment has completed yet. Null if the
+instance has never been deployed or its infrastructure has been decommissioned.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>Instance.<b>lastAppliedVersion</b></code>](#last-applied-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#last-applied-version\} 
+The bundle version of the last provision that ran, even if it failed, was
+aborted, or is still running.
+
+A provision that fails or is aborted can still change the infrastructure, so
+use this version to match the instance's current state. `deployedVersion` is
+the version of the last provision that completed. Plans and proposals that
+have not run do not change this value. Null if no provision has run or the
+infrastructure has been decommissioned.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>availableUpgrade</b></code>](#available-upgrade)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#available-upgrade\} 
