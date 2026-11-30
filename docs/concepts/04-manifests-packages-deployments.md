@@ -26,7 +26,7 @@ The instance ID is `<project>-<environment>-<component>`, for example `ecomm-pro
 
 ![Instance details panel](/img/screenshots/instance-details.png)
 
-Click a component on the canvas to open its instance. The instance panel has these tabs: **Overview**, **Config**, **History**, **Metadata**, **Secrets** (when the bundle declares secrets), **Monitor**, **Guide**, **Dependencies**, and **Resources**.
+Click a component on the canvas to open its instance. The instance panel has these tabs: **Overview**, **Config**, **History**, **Signals**, **Secrets** (when the bundle declares secrets), **Monitor**, **Guide**, **Dependencies**, and **Resources**.
 
 ### Alarms
 

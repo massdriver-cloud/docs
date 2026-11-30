@@ -49,8 +49,8 @@ When a plan completes, drift writes two JSON entries:
 
 | Key | Stash | Value |
 |---|---|---|
-| `md/v1/drift` | The instance | `{"status": "detected", "resources": 2, "checked_at": "2026-11-27T20:03:24Z"}`. `status` is `none`, `detected`, or `unknown`. `resources` is the sum of the counts in the plan summaries. |
-| `md/v1/changes/drift` | The plan deployment | `{"tool": "drift", "add": 0, "change": 1, "destroy": 1}`, summed over the bundle's steps. Not written when the result is unknown, because some steps have no count. |
+| [`md/v1/drift`](/guides/stash/well-known-keys#mdv1drift) | The instance | `{"status": "detected", "resources": 2, "checked_at": "2026-11-27T20:03:24Z"}`. `status` is `none`, `detected`, or `unknown`. `resources` is the sum of the counts in the plan summaries. |
+| [`md/v1/changes/drift`](/guides/stash/well-known-keys#mdv1changesstep) | The plan deployment | `{"tool": "drift", "add": 0, "change": 1, "destroy": 1}`, summed over the bundle's steps. Not written when the result is unknown, because some steps have no count. |
 
 Entries in a deployment's stash are immutable: when Massdriver sends an event again, the first value stays. A failed write is logged at `debug` and never fails the event. The UI shows both keys as widgets. Refer to [well-known keys](/guides/stash/well-known-keys). With `results.prefix` set outside `md/`, such as `results/v1`, each result shows as a labeled metadata row.
 

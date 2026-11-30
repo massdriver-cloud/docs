@@ -46,14 +46,11 @@ On each rollback deployment it creates, the automation writes:
 
 | Key | Stash | Label | Value |
 |---|---|---|---|
-| `md/v1/step/rollback` | The rollback deployment | Rollback | `{"tool": "rollback-on-failure", "status": "succeeded", "finished_at": "...", "message": "Rolls back failed deployment <id> to deployment <id> (v1.2.3)"}`. The message says when the rollback waits for approval. |
+| `md/v1/step/rollback` | The rollback deployment | Rollback | `{"tool": "rollback-on-failure", "action": "apply", "status": "succeeded", "finished_at": "...", "message": "Rolls back failed deployment <id> to deployment <id> (v1.2.3)"}`. The message says when the rollback waits for approval. |
 
 Entries in a deployment's stash are immutable. When Massdriver sends an event again, the first value stays.
 
-The keys become widgets once the server's widget catalog has them. Until then, the server rejects an `md/` key that
-is not in the catalog. Set `results.prefix` to a prefix outside `md/`, such as `results/v1`, to see each result as a
-metadata row with its label meanwhile. A failed write is logged at `debug` and never fails the event, so Massdriver
-does not send it again.
+A failed write is logged at `debug` and never fails the event, so Massdriver does not send it again.
 
 ## Settings
 

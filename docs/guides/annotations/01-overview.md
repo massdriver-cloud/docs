@@ -17,10 +17,10 @@ Annotations show [stash](/guides/stash) values in the Massdriver UI: on the envi
 
 | You want | Use | Who sees it | Setup |
 |---|---|---|---|
-| A built-in picture for everyone, such as a status dot, a usage bar, traffic, a banner, or header links | An automatic widget: write a well-known [`md/v1/` key](/guides/stash/well-known-keys) | Everyone with `stash:view` on the stash | None. The widget shows when the key has a valid value. |
+| A built-in picture for everyone, such as a status dot, traffic, a banner, an on-call card, or a scorecard | An automatic widget: write a well-known [`md/v1/` key](/guides/stash/well-known-keys) | Everyone with `stash:view` on the stash | None. The widget shows when the key has a valid value. |
 | A built-in picture that reads your own keys | A [widget that you add](/guides/annotations/widgets#inputs-of-a-widget-that-you-add): choose a stash entry for each input | Only you | Right-click the canvas and choose **Add widget** |
 | Your own text with stash values in it | A [note](/guides/annotations/notes): Liquid text that renders as markdown | Only you | Right-click the canvas and choose **Pin note** |
-| A list of values on the Metadata panels | A labeled stash entry: write the entry with `--label` | Everyone with `stash:view` on the stash | None. See [Metadata](/guides/annotations/metadata). |
+| A list of values on the Signals tab and the project overview | A labeled stash entry: write the entry with `--label` | Everyone with `stash:view` on the stash | None. See [Metadata](/guides/annotations/metadata). |
 
 Notes and widgets that you add are yours. Other members of your organization do not see them, and you do not see theirs. Service accounts cannot add them. You need `project:view` on the project to add one. You can have up to 200 in each project.
 
@@ -89,7 +89,7 @@ An automatic widget comes from a stash key. To change it, set the key again. To 
 
 ## Show or hide automatic widgets
 
-Click the **Widgets** button in the canvas toolbar, after the inactive instances button. When it is off, automatic widgets, the widgets and deployment results on the instance **Metadata** tab, and the canvas warning badge do not show. Your own widgets and notes still show. The setting is saved in your browser and applies only to you.
+Click the **Widgets** button in the canvas toolbar, after the inactive instances button. When it is off, automatic widgets, the widgets, deployment results, and scorecards on the instance **Signals** tab, and the canvas warning badge do not show. Your own widgets and notes still show. The setting is saved in your browser and applies only to you.
 
 When you add a widget in the same place as an automatic one, you see your widget. If your widget has no value, you see the automatic one.
 
@@ -110,5 +110,5 @@ Sensitive stash values are never available to notes or widgets. A sensitive key 
 
 - [Notes](/guides/annotations/notes): Liquid, the stash values that a note can read, and examples.
 - [Widgets](/guides/annotations/widgets): each widget, its key, and what it looks like.
-- [Metadata](/guides/annotations/metadata): labeled entries and results on the Metadata panels.
+- [Metadata](/guides/annotations/metadata): labeled entries and results on the Signals tab.
 - [Stash](/guides/stash): how to write the values that annotations show.

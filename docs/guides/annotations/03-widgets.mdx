@@ -11,6 +11,7 @@ import {
   UsageBarState,
   BannerState,
   HeaderLinkState,
+  ResultPillState,
 } from "@site/src/components/Annotations";
 
 # Widgets
@@ -22,23 +23,32 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 A widget is a built-in picture that shows [stash](/guides/stash) values. There are two ways to show one.
 
 - **Automatic.** Write a well-known `md/v1/` key. Everyone with `stash:view` on the stash sees the widget. You do not set anything up.
-- **Added by you.** Right-click the canvas, choose **Add widget**, and choose a stash entry for each input. Only you see it. For a step-by-step example, see [Add a widget from your own keys](/guides/annotations#add-a-widget-from-your-own-keys).
+- **Added by you.** Right-click the canvas, choose **Add widget**, and choose a stash entry for each input. Only you see it. You can add a status dot, a usage bar, traffic, a banner, or header links. For a step-by-step example, see [Add a widget from your own keys](/guides/annotations#add-a-widget-from-your-own-keys).
 
 When you add a widget in the same place as an automatic one, you see your widget. If your widget has no value, you see the automatic one.
 
 Each widget has a tooltip. It shows the widget's label and value, for example `Connection pool: 37 of 100 (37%)`, and when the stash entry was last updated, for example `Updated 2m ago`. The label is the stash entry's label, which you set with `--label`. A usage bar without an entry label uses the `label` field of its value. Otherwise the widget uses a default label: `Health`, `Traffic`, or `Usage`.
 
-To hide automatic widgets, click the **Widgets** button in the canvas toolbar, after the inactive instances button. The setting is saved in your browser and applies only to you. Widgets that you add still show.
+To hide automatic widgets, click the **Widgets** button in the canvas toolbar, after the inactive instances button. The setting is saved in your browser and applies only to you. It hides the automatic widgets on the canvas, in the instance panel, and on the project overview. Widgets that you add still show.
 
 ## Well-known keys
 
-| Key | Set on | Format | Widget |
-|---|---|---|---|
-| `md/v1/health` | Instance | TEXT | [Status dot](#status-dot) |
-| `md/v1/usage` | Instance | JSON | [Usage bar](#usage-bar) |
-| `md/v1/traffic` | Instance | JSON | [Traffic](#traffic) on the lines that leave the instance |
-| `md/v1/banner` | Environment | JSON | [Banner](#banner) |
-| `md/v1/links` | Environment | JSON | [Header links](#header-links) |
+| Key | Set on | Format | Widget | Add by hand |
+|---|---|---|---|---|
+| `md/v1/health` | Instance | TEXT | [Status dot](#status-dot) | yes |
+| `md/v1/usage` | Instance | JSON | [Usage bar](#usage-bar) | yes |
+| `md/v1/traffic` | Instance | JSON | [Traffic](#traffic) on the lines that leave the instance | yes |
+| `md/v1/banner` | Environment | JSON | [Banner](#banner) | yes |
+| `md/v1/links` | Environment | JSON | [Header links](#header-links) | yes |
+| `md/v1/urls` | Instance | JSON | [Instance links](#instance-links) | no |
+| `md/v1/oncall` | Environment | JSON | [On call](#on-call-and-leaderboard) | no |
+| `md/v1/leaderboard` | Environment | JSON | [Leaderboard](#on-call-and-leaderboard) | no |
+| `md/v1/scorecard/<scorecard>` | Instance, environment, or project | JSON | [Scorecards](#scorecards) | no |
+| `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending` | Instance | JSON | [Scorecard facts](#instance-scorecards) | no |
+| `md/v1/parity` | Environment | JSON | [Parity](#environment-scorecards-and-parity) | no |
+| `md/v1/ownership` | Project or environment | JSON | [Ownership](#project-scorecards-and-ownership) | no |
+
+[Deployment results](/guides/stash/well-known-keys#deployment-results) show in deployment details, on the instance **Signals** tab, and as a warning badge on the canvas. [Notices](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) show under the bell in the app header.
 
 The `md/` prefix is reserved. The server checks each write to an `md/` key. See [Well-known keys](/guides/stash/well-known-keys) for the rules and the full schema of each key.
 
@@ -259,6 +269,123 @@ mass alpha stash set billing-dev.links '{"links": [{"label": "Shop", "url": "htt
 | `links` | array | yes | `links` on the environment (JSON) | `links` |
 
 Each item is one button. The first 8 links with an `http` or `https` `url` show. A link without a `label` shows the URL host.
+
+## Instance links
+
+Buttons in the instance panel header, under the instance's details: **Docs**, **API**, and **App**. A button opens its URL in a new tab.
+
+### Automatic: `md/v1/urls`
+
+Set on the instance. Format: JSON.
+
+The value must match the [`md/v1/urls` schema](/guides/stash/well-known-keys#mdv1urls).
+
+| Field | Button |
+|---|---|
+| `docs_url` | **Docs** |
+| `api_url` | **API** |
+| `app_url` | **App** |
+
+```bash
+mass alpha stash set billing-dev-app.md/v1/urls '{"docs_url": "https://docs.example.com/billing", "app_url": "https://billing.example.com"}' --format json
+```
+
+### What it looks like
+
+One outlined button for each field that is set, in the order of the table. A field that is not set has no button.
+
+## On call and leaderboard
+
+Cards in the top-right corner of the environment canvas. **On call** is above **Leaderboard**. A card shows only when its key has at least one person.
+
+### Automatic: `md/v1/oncall` and `md/v1/leaderboard`
+
+Set on the environment. Format: JSON. Both keys have the same shape.
+
+The value must match the [`md/v1/oncall` schema](/guides/stash/well-known-keys#mdv1oncall) or the [`md/v1/leaderboard` schema](/guides/stash/well-known-keys#mdv1leaderboard).
+
+| Field | Meaning |
+|---|---|
+| `title` | Optional. The card's title. The default is `On call` or `Leaderboard`. |
+| `entries` | Up to 25 people, in order. Each has any of a `name`, an `image_url`, an `email`, and `handles`. |
+
+```bash
+mass alpha stash set billing-prod.md/v1/oncall '{"entries": [{"name": "Jo Park", "email": "jo@example.com", "handles": ["slack:@jo"]}, {"name": "Lee Chen", "handles": ["github:lee"]}]}' --format json
+```
+
+The [oncall](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/oncall) automation writes `md/v1/oncall` from PagerDuty or incident.io. The [leaderboard](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/leaderboard) automation writes `md/v1/leaderboard` from GitHub pull requests.
+
+### What it looks like
+
+| Part | Shows |
+|---|---|
+| Title | The `title`, or the default. Click it to collapse or expand the card. Your browser keeps this setting. |
+| Person | A picture from `image_url`, or the first letter of the person's name, and the name. The name is `name`, or `email`, or the first handle. |
+| Rank | On the leaderboard, a number before each person: 1, 2, 3, and so on. |
+| Contact card | Hover over a person to see the name, the email, and the handles. |
+
+Click a person with an email to write to them. A person with no name, email, or handle and no http or https `image_url` does not show.
+
+### Other places on-call shows
+
+The `md/v1/oncall` list also shows, as a row of pictures:
+
+- In the [dashboard](/guides/dashboard) side panel of an environment and of an instance in it, and of an environment or instance that you cannot view.
+- On a **No access** node on the canvas, for an environment that you cannot view, so you know whom to ask. Without an on-call list, the node shows the groups that have access.
+
+A row shows up to 6 people. The others are under a **+N** button. This list does not follow the **Widgets** button.
+
+The `alphaInstanceOncall` field of a resource returns the on-call list of the environment that produced it. Anyone with `resource:view` on the resource can read it.
+
+## Scorecards
+
+A scorecard gives each instance a level, such as `gold`, and a score from 0 to 100, and rolls them up to environments and projects. The [scorecards](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/scorecards) automation writes these keys. See [Scorecards](/guides/stash/well-known-keys#scorecards) for each key's schema.
+
+The UI shows a scorecard's name with its first letter in upper case and `_` and `-` as spaces: `production-readiness` shows as **Production readiness**.
+
+| Level pill | Looks like | Score |
+|---|---|---|
+| Green | <ResultPillState tone="success" text="gold" label="Green level pill: gold" /> | 80 or more |
+| Amber | <ResultPillState tone="warning" text="silver" label="Amber level pill: silver" /> | 50 to 79 |
+| Red | <ResultPillState tone="error" text="bronze" label="Red level pill: bronze" /> | Under 50 |
+| Gray | <ResultPillState tone="neutral" text="bronze" label="Gray level pill: bronze" /> | No `score`, in a roll-up |
+
+A scorecard whose `evaluated_at` is more than 24 hours ago shows at half opacity, and its time says `stale`.
+
+### Instance scorecards
+
+`md/v1/scorecard/<scorecard>` on an instance shows in two places.
+
+**Canvas.** A level pill next to the instance name. When an instance has more than one scorecard, the pill shows the first one by name. Its tooltip shows the scorecard and the level, then the `message`, or the `id`, of each failed check, or `No failed checks`.
+
+**Signals tab.** A **Scorecards** card, with one row for each scorecard, sorted by name. A row shows the name, the level pill, the score, the counts such as `3 passed · 1 failed · 0 unknown`, and when it was evaluated. **Show 4 checks** lists each check with a passed, failed, or unknown icon, its `id`, and its `message`.
+
+The same card shows these instance keys:
+
+| Key | Shows |
+|---|---|
+| `md/v1/pending` | When `changed` is true, a warning: `Configuration changes from 2h ago are not deployed.`, with the time from `changed_at`. Without `changed_at`: `Configuration changes are not deployed.` |
+| `md/v1/delivery` | **Delivery, last 30 days**: `12 deployments · 8.3% failed · median 4m 12s · last completed`. Each optional part shows only when its field is set. |
+| `md/v1/reliability` | **Reliability, last 30 days**: `4 alarms · 0 firing · 1h 2m in alarm · median recovery 5m 0s` |
+| `md/v1/currency` | **Currency**: `1.2.0 → 1.4.0 · 2 versions behind · 14 days behind` |
+
+The number of days in **Delivery** and **Reliability** is `window_days`. The card does not show `rolled_back`, `automated`, `last_completed_at`, `incidents`, `last_fired_at`, `latest_published_at`, or `deployed_at`.
+
+### Environment scorecards and parity
+
+`md/v1/scorecard/<scorecard>` and `md/v1/parity` on an environment show in a panel at the top of the canvas legend, above your notes.
+
+- Each scorecard shows its name, the level pill, the number of instances, the count at each level such as `2 gold · 2 silver · 1 bronze`, `Lowest level: bronze`, and when it was evaluated.
+- Parity shows `1 difference from billing-prod`, each item's instance and field with its message, and when it was checked.
+
+### Project scorecards and ownership
+
+`md/v1/scorecard/<scorecard>` and `md/v1/ownership` on a project show in a **Scorecards** card on the project's **Overview** tab.
+
+- Each scorecard shows the same row as on an environment.
+- **Ownership** shows the names of the groups, or `No owning groups`, and the number of members, such as `6 members`.
+
+The web app does not show `md/v1/ownership` on an environment. Read it with [`alphaWidgetsForScopes`](/guides/stash/api#alphawidgetsforscopes) or `mass alpha stash get`.
 
 ## Inputs of a widget that you add
 
