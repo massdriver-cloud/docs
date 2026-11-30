@@ -113,13 +113,16 @@ Set Massdriver server environment variables in `massdriver.additionalEnvs`, and 
 ```yaml
 massdriver:
   additionalEnvs:
-    MD_DOCS_URL: "https://docs.internal.example.com"
     MD_AUDIT_LOG_RETENTION_DAYS: "365"
 ```
 
 **Documentation link**
 
-`MD_DOCS_URL` sets the documentation link in the sidebar. The default is `https://docs.massdriver.cloud`.
+`massdriver.docsUrl` sets the documentation link in the sidebar. The default is `https://docs.massdriver.cloud`.
+
+**Session length**
+
+`massdriver.sessionTtlHours` sets how many hours a login session lasts, whether or not the user is active. The default is `720`.
 
 **Audit log retention**
 

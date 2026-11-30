@@ -6,7 +6,7 @@ sidebar_label: OIDC
 image: /img/og/self-hosted-oidc.png
 ---
 
-Massdriver uses the [OpenID Connect (OIDC)](https://openid.net/connect/) protocol for user authentication. This guide covers how to configure OIDC for your self-hosted Massdriver instance, including provider-specific setup instructions.
+Self-hosted Massdriver authenticates users with [OpenID Connect (OIDC)](https://openid.net/connect/) providers: Google, GitHub, Microsoft Entra ID, and Okta.
 
 ## Overview
 
@@ -23,7 +23,7 @@ oidc:
 
 ### Redirect URI
 
-When configuring your OAuth application with a provider, you'll need to set the redirect (callback) URI. The format is:
+Set this redirect (callback) URI in the provider's OAuth application:
 
 ```
 https://api.<your-domain>/auth/<provider>/callback
@@ -53,11 +53,11 @@ https://api.massdriver.example.com/auth/github/callback
 
 ### Optional Fields
 
-**`autojoinOrganization`** — Adds users who sign in via this OIDC provider to the admin group of the specified Massdriver organization. Only users who are not yet members of the organization join; existing members keep their groups. Every new user gets full admin access, so use this only when everyone who can sign in to the provider should administer the organization. Without this, new users will be prompted to create a new organization. Use the organization ID (e.g., `myorg`), not the display name (e.g., `"My First Organization"`).
+**`autojoinOrganization`** — Adds users who sign in via this OIDC provider to the admin group of the specified Massdriver organization. Only users who are not yet members of the organization join; existing members keep their groups. Every new user gets full admin access, so use this only when everyone who can sign in to the provider should administer the organization. Without it, new users are prompted to create an organization. Use the organization ID (e.g., `myorg`), not the display name (e.g., `"My First Organization"`).
 
-**`uiLabel`** — Overrides the default button text on the login page. Useful if you want to show something like `"Sign in with Corporate SSO"` instead of the default provider name.
+**`uiLabel`** — Overrides the button text on the login page, for example `"Sign in with Corporate SSO"`.
 
-**`uiIconUrl`** — URL to a custom icon displayed on the sign-in button. Useful for branding the login experience with your company's identity provider icon.
+**`uiIconUrl`** — URL of an icon for the sign-in button.
 
 ## Provider Setup
 
@@ -184,7 +184,7 @@ oidc:
     autojoinOrganization: "<your org>"
     uiLabel: "Okta"
     okta:
-      site: "<https://your-org.okta.com>"
+      site: "https://your-org.okta.com"
 ```
 
 **Using a custom authorization server:**
@@ -201,7 +201,7 @@ oidc:
     autojoinOrganization: "<your org>"
     uiLabel: "Okta"
     okta:
-      site: "<https://your-org.okta.com>"
+      site: "https://your-org.okta.com"
       authorizationServerId: "<authorization-server-id>"
 ```
 
@@ -227,10 +227,10 @@ oidc:
 
 ## Disabling QuickStart Login
 
-Once OIDC is configured and verified, you should disable QuickStart login by removing the `quickstart` section from your `values-custom.yaml`, or setting it to an empty object:
+After OIDC works, disable QuickStart login: remove the `quickstart` section from `values-custom.yaml`, or set it to an empty object:
 
 ```yaml
 quickstart: {}
 ```
 
-QuickStart login is intended only for initial setup and testing. See the [installation guide](./install#step-5-configure-access) for more details.
+See [Configure Access](./install#step-5-configure-access).
