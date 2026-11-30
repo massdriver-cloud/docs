@@ -13,7 +13,7 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 This tour uses your own organization. Some steps write to the stash, approve or reject a deployment, or start one, so pick an environment you can change, for example a development environment. The examples use `billing-dev` and its instance `billing-dev-app`. Put your own ids in their place.
 
-Use a terminal at least 120 columns wide, so the side panel shows next to the map.
+Use a terminal at least 90 columns wide, so the side panel shows next to the map.
 
 ## 1. New to the map? Start here
 
@@ -65,7 +65,7 @@ Press `/` and type part of a name, an id, a project, or an instance id. The sele
 
 ![Searching for an environment by name](/img/screenshots/constellation-search.png)
 
-Press `enter`. When nothing in view matches, Massdriver Constellation searches every environment in your organization and moves the focus to the best match: an exact id first, then an id that starts with your text, then any name, id, or project that contains it.
+Press `enter`. When nothing in view matches, Massdriver Constellation searches every environment in your organization and moves the focus to the best match: an exact id first, then an id that starts with your text, then a name that starts with it, then any name, id, or project that contains it.
 
 Press `esc` to clear the search.
 
@@ -93,7 +93,7 @@ Press `v` to switch themes:
 - **constellation** scatters environments like stars, pulled together by the resources they share.
 - **metro** draws environments as stations on transit lines: a band for each project, producers on the left, and sparks running down the track to their consumers.
 - **radar** puts the focus at the center of a sweeping scope, with each environment on the ring as many hops out as it is. Blips light up as the sweep passes them.
-- **plain** lists environments by project, one line each, with their health, alarms, deployments in flight, failed instances, how many instances are up, upgrades, and banner. Nothing moves except the dot of an environment that is deploying. It is the quickest read of what is healthy and what needs a look.
+- **plain** lists environments by project, one line each, with their health, alarms, deployments in flight, failed instances, how many instances are up, upgrades, and banner. Nothing moves except the dot of an environment that is deploying.
 
 Press `p` to switch palettes: `night`, `rain`, and `blueprint`. Start in a theme and palette with `--theme` and `--palette`:
 
@@ -117,7 +117,7 @@ Massdriver Constellation streams the stash, so each key shows the moment it is s
 Open a second terminal and set a few [well-known keys](/guides/stash/well-known-keys):
 
 ```bash
-mass stash set billing-dev-app.md/v1/health degraded
+mass alpha stash set billing-dev-app.md/v1/health degraded
 ```
 
 `billing-dev` ripples and a 🩺 rises out of it. The ticker draws the change the way the widget looks, without the key: `🩺 Billing / Development · ● degraded`, with the dot in amber. In the side panel, the instance's dot turns amber too. Start with `--flashes words` to see the event's name in both places instead of the emoji.
@@ -125,7 +125,7 @@ mass stash set billing-dev-app.md/v1/health degraded
 Only keys that a widget draws reach the ticker or rise over the map. Set a key of your own:
 
 ```bash
-mass stash set billing-dev-app.build-number 1234
+mass alpha stash set billing-dev-app.build-number 1234
 ```
 
 Nothing happens on the map or the ticker, because no widget draws `build-number`. Pin a widget to it in the web app, and its changes show like a well-known key's.
@@ -133,7 +133,7 @@ Nothing happens on the map or the ticker, because no widget draws `build-number`
 Give the instance some traffic:
 
 ```bash
-mass stash set billing-dev-app.md/v1/traffic '{"rps": 1200, "errors_5m": 12, "p95_ms": 340}' --format json
+mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 1200, "errors_5m": 12, "p95_ms": 340}' --format json
 ```
 
 The links that leave `billing-dev` pick up a label like `1.2k/s 340ms ✕12`. The sparks speed up, and some turn red, because 10 or more errors is many. With 1 to 9 errors they turn amber. A 📈 rises, and the ticker shows `1.2k/s · ✕12 · 340ms`.
@@ -141,8 +141,8 @@ The links that leave `billing-dev` pick up a label like `1.2k/s 340ms ✕12`. Th
 Put up a banner and some links:
 
 ```bash
-mass stash set billing-dev.md/v1/banner '{"message": "Ledger failover test tonight", "level": "warning"}' --format json
-mass stash set billing-dev.md/v1/links '{"links": [{"label": "Grafana", "url": "https://grafana.example.com"}]}' --format json
+mass alpha stash set billing-dev.md/v1/banner '{"message": "Ledger failover test tonight", "level": "warning"}' --format json
+mass alpha stash set billing-dev.md/v1/links '{"links": [{"label": "Grafana", "url": "https://grafana.example.com"}]}' --format json
 ```
 
 The banner runs across the top of the map in amber, and a ⚑ appears next to `billing-dev`. `↗ Grafana` appears under the environment's name in the side panel. In terminals that support links, such as iTerm2, Ghostty, WezTerm, and kitty, you can click it. On the ticker, the banner arrives as 📣 with `⚑ Ledger failover test tonight`, and the links as 🔗 with `🔗 Grafana`.
@@ -150,7 +150,7 @@ The banner runs across the top of the map in amber, and a ⚑ appears next to `b
 Show a usage bar:
 
 ```bash
-mass stash set billing-dev-app.md/v1/usage '{"value": 86, "max": 100, "label": "connections"}' --format json
+mass alpha stash set billing-dev-app.md/v1/usage '{"value": 86, "max": 100, "label": "connections"}' --format json
 ```
 
 The bar is amber from 80% and red from 95%. A 📊 rises, and the ticker draws a small bar of its own.
@@ -158,7 +158,7 @@ The bar is amber from 80% and red from 95%. A 📊 rises, and the ticker draws a
 Set the health back when you are done:
 
 ```bash
-mass stash set billing-dev-app.md/v1/health healthy
+mass alpha stash set billing-dev-app.md/v1/health healthy
 ```
 
 See [Stash and annotations](/guides/dashboard/stash-and-annotations) for every widget, and for the notes and widgets you pin yourself.
@@ -224,7 +224,7 @@ Press `c` to see its configuration: the action, status, who deployed it and when
 
 Press `y` to approve a deployment awaiting approval. The same box as on the map asks first, and `c` in it shows the configuration before you decide.
 
-Press `x` to reject one. Type a reason if you want one, up to 200 characters, and press `enter`. `esc` cancels. The deployment API takes no message for a rejection, so the reason is kept in the deployment's stash under `review/rejection`. If the reason cannot be saved, the deployment is still rejected and the footer says so.
+Press `x` to reject one. Type a reason if you want one, up to 200 characters, and press `enter`. `esc` cancels. The reason is kept in the deployment's stash under `review/rejection`. If the reason cannot be saved, the deployment is still rejected and the footer says so.
 
 Only a deployment awaiting approval can be approved or rejected, so the key line shows `y` and `x` only when one is selected. `--read-only` turns off `y` and `x` here too.
 
