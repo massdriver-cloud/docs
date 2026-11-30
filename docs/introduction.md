@@ -5,7 +5,7 @@ title: Massdriver Docs
 sidebar_label: Introduction
 ---
 
-Massdriver is an internal developer platform that turns infrastructure-as-code into reusable, self-service components. Platform teams encode best practices, security policies, and architecture patterns into bundles. Developers deploy what they need through a visual interface without writing IaC or managing pipelines.
+Massdriver manages application delivery around the environment. CI builds your artifact. Massdriver deploys it with the infrastructure, dependencies, policy, permissions, and approvals that environment requires.
 
 ## How Massdriver Works
 
@@ -21,7 +21,6 @@ Massdriver is an internal developer platform that turns infrastructure-as-code i
 
 ## Core Principles
 
-- **Proactive guardrails** — Invalid, insecure, or out-of-policy configurations are impossible to express. Issues are prevented, not caught in review.
 - **The compliant path is the easiest path** — Developers get a simple, visual workflow that naturally adheres to ops policies.
 - **Pipeline-free automation** — Ephemeral, on-demand workflows replace permanent IaC pipelines.
 - **Type-safe composition** — Resource type schemas ensure components are compatible before deployment.
