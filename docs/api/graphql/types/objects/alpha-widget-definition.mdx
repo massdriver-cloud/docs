@@ -111,7 +111,7 @@ The format the key's value must be set with.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaWidgetDefinition.<b>schema</b></code>](#schema)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Map!</b></code>](/api/graphql/types/scalars/map.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#schema\} 
-The JSON Schema (draft 2020-12) that the key's value must match. Its `$id` names the key, for example `https://schemas.massdriver.cloud/stash/md/v1/usage.json`.
+The JSON Schema (draft 2020-12) that the key's value must match. Its `$id` names the key, for example `https://schemas.massdriver.cloud/stash/md/v1/usage.json`. When widgets on different kinds of entity read one key with different schemas, each schema has its own `$id`, for example `https://schemas.massdriver.cloud/stash/md/v1/scorecard-rollup.json` for `project.scorecard` and `environment.scorecard`.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaWidgetDefinition.<b>inputs</b></code>](#inputs)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AlphaWidgetInput!]!</b></code>](/api/graphql/types/objects/alpha-widget-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#inputs\} 

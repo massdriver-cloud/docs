@@ -46,7 +46,8 @@ Alpha: this API can change or be removed at any time, without notice.
 
 List your annotations in a project, oldest first. Other users' annotations are not returned.
 
-You need `project:view` on the project. Service accounts cannot have annotations.
+You need `project:view` on the project. Service accounts cannot have annotations, so the list is empty for
+one.
 
 ```graphql
 query {

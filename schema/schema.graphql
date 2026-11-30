@@ -1599,7 +1599,8 @@ type RootQueryType {
 
   List your annotations in a project, oldest first. Other users' annotations are not returned.
 
-  You need `project:view` on the project. Service accounts cannot have annotations.
+  You need `project:view` on the project. Service accounts cannot have annotations, so the list is empty for
+  one.
 
   ```graphql
   query {
@@ -1800,7 +1801,8 @@ type RootSubscriptionType {
   Subscribe to events within a specific project via WebSocket.
 
   Receives events for the project itself, its environments, and its blueprint
-  (components and links). Requires read access to the project.
+  (components and links). Requires `project:view` on the project. If you
+  lose access, events arrive as `null`.
 
   ```graphql
   subscription {
@@ -1838,7 +1840,8 @@ type RootSubscriptionType {
   events for every instance, connection, and alarm in that environment
   (including alarm firing-state transitions). Environment creation events are
   delivered via `projectEvents` (the environment must exist before you can
-  subscribe to it).
+  subscribe to it). Requires `project:view` on the environment's project.
+  If you lose access, events arrive as `null`.
 
   ```graphql
   subscription {
@@ -4291,7 +4294,7 @@ type AlphaWidgetDefinition {
   "The format the key's value must be set with."
   format: AlphaStashFormat!
 
-  "The JSON Schema (draft 2020-12) that the key's value must match. Its `$id` names the key, for example `https:\/\/schemas.massdriver.cloud\/stash\/md\/v1\/usage.json`."
+  "The JSON Schema (draft 2020-12) that the key's value must match. Its `$id` names the key, for example `https:\/\/schemas.massdriver.cloud\/stash\/md\/v1\/usage.json`. When widgets on different kinds of entity read one key with different schemas, each schema has its own `$id`, for example `https:\/\/schemas.massdriver.cloud\/stash\/md\/v1\/scorecard-rollup.json` for `project.scorecard` and `environment.scorecard`."
   schema: Map!
 
   "The widget's inputs."
