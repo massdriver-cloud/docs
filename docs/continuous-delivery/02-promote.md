@@ -8,15 +8,7 @@ image: /img/og/promote.png
 
 # Promote Configs Across Environments
 
-Promoting a config — staging → prod, dev → staging, region → region —
-shouldn't be a fresh PR full of `terraform apply` and one-line value
-flips. Massdriver promotes at the **instance level**: take the validated
-configuration on one instance, push it to another instance of the same
-component, and let the destination's plan deployment show the diff
-before anything ships.
-
-The command is `mass instance copy` — aliased `promote` for the common
-case:
+Massdriver promotes one instance at a time. `mass instance copy`, aliased `promote`, writes the configuration of one instance to another instance of the same component. Deploying the destination is a separate step.
 
 ```bash
 mass instance promote ecomm-staging-db --to ecomm-production-db
@@ -24,71 +16,54 @@ mass instance promote ecomm-staging-db --to ecomm-production-db
 
 ![Promoting an instance config from the CLI](/img/screenshots/promote-cli.png)
 
-Concretely: the source instance — here, a PostgreSQL instance in a PR
-preview env running `latest+dev` with tuned params — is the validated
-config you want to ship:
+The source here is a PostgreSQL instance in a preview environment, on `latest+dev` with tuned params:
 
 ![Source instance config in the preview env](/img/screenshots/promote-source-config.png)
 
-The destination — production — still has the older `v0.0.0` config:
+The destination, in production, is still on `v0.0.0`:
 
 ![Production instance before promote](/img/screenshots/promote-production-before.png)
 
-After `mass instance promote`, the destination is staged with the new
-config and version, ready for a deploy:
+After the promote, the destination has the source's params and version, ready to deploy:
 
 ![Production instance after promote](/img/screenshots/promote-production-after.png)
 
-## What gets promoted
+## What is copied
 
-By default: the source's `params` (minus any field the bundle marks
-`$md.copyable: false`), the source's version constraint, and the
-source's release channel. The destination is configured with the new
-state, then a **PLAN deployment** is created on the destination so you
-(or an approver) can review the diff before applying.
+- The source's params, except fields the bundle marks `$md.copyable: false`
+- The source's version constraint and release strategy (`stable` or `development`)
 
-Opt-in extras:
+| Flag | |
+|---|---|
+| `--to` | Required. The destination instance. |
+| `-o`, `--overrides` | A JSON or YAML file of params, deep-merged onto the source params before they are written. Use it for values that differ between environments, such as instance size or replica count. |
+| `--copy-secrets` | Copy the source's secret values. Needs `instance:configure` on the source. |
+| `--copy-remote-references` | Copy the source's remote references. Needs `resource:view` on each referenced resource, and a resource grant that shares it with the destination environment. |
 
-- `--copy-secrets` — also copy every secret value from source to dest.
-  Use sparingly: secrets are encrypted at rest and never returned from
-  the API, but copying them does relocate plaintext through the platform
-  process.
-- `--copy-remote-references` — also copy the source's per-instance
-  remote-reference overrides. Useful when both envs should point at the
-  same shared cluster, VPC, etc.
-- `--overrides <path>` — JSON or YAML file of param overrides
-  deep-merged on top of the source params before writing. The natural
-  way to tweak instance size or replica count between envs.
+The copy runs in one transaction. If a step or a permission check fails, nothing is copied.
 
-## The flow
+Without overrides, the destination gets the same configuration as the source.
+
+## Flow
 
 ```bash
-# 1. Promote staging's DB config to production. A plan deployment is
-#    created on `ecomm-production-db` so the team can review the diff.
+# Copy staging's database config to production
 mass instance promote ecomm-staging-db --to ecomm-production-db
 
-# 2. Production scales bigger than staging — apply an override on the way.
+# Or with production sizes
 mass instance promote ecomm-staging-db --to ecomm-production-db \
   --overrides ./prod-db.yaml
 
-# 3. Once the plan deployment looks good, ship it.
+# Review the change with a plan, then deploy
+mass instance deploy ecomm-production-db --plan
 mass instance deploy ecomm-production-db
 ```
 
-A promote with no overrides creates an *identical* destination
-configuration — which is exactly what you want for the staging → prod
-case where the config has already been validated in staging.
-
 ## Components must match
 
-Source and destination have to be instances of the same component (same
-bundle behind them). The API rejects mismatched copies with a clear
-error; the CLI surfaces it. This is what keeps "promote" sane — you
-can't accidentally write a Postgres config into a Redis instance.
+The source and destination must be instances of the same component. The API refuses any other copy.
 
-## Promote as a CI pattern
-
-Wire `mass instance promote` into your release pipeline:
+## In CI
 
 ```yaml
 - name: Promote staging configs to production
@@ -98,27 +73,18 @@ Wire `mass instance promote` into your release pipeline:
     mass instance promote ecomm-staging-app --to ecomm-production-app
 ```
 
-Because each `promote` ends in a *plan* deployment on the destination —
-not an apply — production never moves without explicit human action.
-Pair it with `mass instance deploy` once approval lands.
+A promote changes configuration only, so production does not change until someone deploys it. To require approval, give the CI service account `instance:propose` in production and deploy with `--propose`. Refer to [Two ways to deploy a change](/concepts/deployments#two-ways-to-deploy-a-change).
 
 ## Beyond two environments
 
-The same primitive works for any source → destination of the same
-component:
+Any two instances of the same component work:
 
-- Region rollouts: `mass instance promote api-prod-uswest-db --to api-prod-useast-db`
-- Per-tenant updates: `mass instance promote api-template-cache --to api-acme-cache`
-- Disaster recovery rehearsals: promote prod into a parallel env and
-  deploy from there.
-
-The CLI surface stays one command. The model underneath is the same as
-the UI uses; what you build on top of `promote` is your workflow, not
-Massdriver's opinion.
+- Regions: `mass instance promote api-prod-uswest-db --to api-prod-useast-db`
+- Tenants: `mass instance promote api-template-cache --to api-acme-cache`
+- Disaster recovery rehearsals: promote production into a parallel environment and deploy there.
 
 ## Reference
 
-- CLI command: [`mass instance copy`](/cli/commands/mass_instance) (alias `promote`).
-- API mutation: `copyInstance` in the V2 schema.
-- Related: [Fork an environment](/continuous-delivery/fork-environment) when you
-  want to clone a whole env, not just push one config.
+- [`mass instance copy`](/cli/commands/mass_instance_copy), alias `promote`
+- `copyInstance` in the [V2 API](/api/graphql)
+- [Fork an environment](/continuous-delivery/fork-environment) to copy a whole environment

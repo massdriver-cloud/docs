@@ -8,10 +8,7 @@ image: /img/og/preview-environments.png
 
 # Preview Environments from the CLI
 
-A **preview environment** is a per-branch (usually per-PR) clone of an
-existing env — production, staging, anywhere — that stands up when code
-changes and tears down when it merges. The CLI command for the entire
-lifecycle is one line:
+A preview environment is a fork of an existing environment for one branch or pull request. It is created when the code changes and removed when the branch merges. One command converges it:
 
 ```bash
 mass environment preview pr42 -f preview.yaml
@@ -19,48 +16,43 @@ mass environment preview pr42 -f preview.yaml
 
 ![Running mass environment preview with --follow](/img/screenshots/preview-cli.png)
 
-This is the four primitives — `forkEnvironment`,
-`setEnvironmentDefault`, `copyInstance`, `deployEnvironment` — composed
-behind a single declarative config. Every step is idempotent, so the
-same command runs on open, on every push, and on the converge after a
-rebase. CI doesn't need to track state.
+The command runs `forkEnvironment`, `setEnvironmentDefault`, `copyInstance`, `updateInstance`, and `deployEnvironment` from one YAML config. Each step is idempotent, so the same command runs on open, on every push, and after a rebase, and CI tracks no state.
 
-## The config
+## Config
+
+The smallest config forks `demo-production` into `demo-pr42`, seeds every instance from the parent, and deploys:
 
 ```yaml
-# preview.yaml — minimum viable form.
 project: demo
 baseEnvironment: production
 ```
 
-That's enough to fork `demo-production` into `demo-pr42`, seed every
-instance from the parent, and deploy. The full schema covers everything
-the API will accept:
+Every field:
 
 ```yaml
-project: demo                # parity boundary
-baseEnvironment: production  # the env we're forking
+project: demo                # required
+baseEnvironment: production  # required; the parent is <project>-<baseEnvironment>
 
-# Optional fork-level macros.
+# Fork options. Default false.
 copyEnvironmentDefaults: true
 copySecrets: false
 copyRemoteReferences: false
 
-# Required when the org gates `environment:create` on attribute policies.
+# Required when the organization declares custom attributes at the ENVIRONMENT scope.
+# Keys and values are strings. --attributes overrides it.
 attributes:
   region: us-east-1
-  pr: "${GITHUB_PR}"          # ${VAR} expanded from process env
+  pr: "${GITHUB_PR}"
 
-# Pin specific resources as defaults for this env.
+# Resources to set as environment defaults. The CLI uses resourceId; resourceType is for readers.
 environmentDefaults:
-  - resourceType: aws-iam-role        # documentation; CLI uses resourceId
-    resourceId: 161aeb95-...
+  - resourceType: aws-iam-role
+    resourceId: 161aeb95-e1c5-4f8d-803e-ef82087d7ad4
 
-# Per-instance overrides. Listed instances with no fields just inherit
-# from the fork's seed.
+# Per-instance overrides, by component ID. An instance listed with no fields keeps the fork's seed.
 instances:
   chatsvc:
-    version: "latest+dev"     # `+dev` pulls from the dev release channel
+    version: "latest+dev"     # +dev resolves development releases
     params:
       ingress:
         enabled: true
@@ -69,58 +61,40 @@ instances:
       - name: STRIPE_KEY
         value: ${STRIPE_TEST_KEY}
     remoteReferences:
-      # Fill chatsvc's `kubernetes_cluster` connection slot with a shared
-      # cluster from another project (UUID form).
+      # An imported resource, by UUID
       - resourceId: a1b2c3d4-...
         field: kubernetes_cluster
-      # Or address another instance's output: `<instance-id>.<field>`.
-      - resourceId: demo-prod-db.hostname
+      # A provisioned resource, as <instance-id>.<field>
+      - resourceId: demo-production-db.hostname
         field: database
 ```
 
-See the full reference in [Applications →
-Preview Environments](/applications/preview_environments/overview).
+The [preview environments reference](/applications/preview_environments/overview) has the full schema.
 
-## The flow `mass environment preview` executes
+## Steps
 
-1. **`forkEnvironment`** — creates `<project>-<ID>` (or returns the
-   existing one), seeds instances from the parent, optionally fans the
-   `copy*` macros.
-2. **`setEnvironmentDefault`** per entry in `environmentDefaults` — pins
-   the declared resources as defaults for this env.
-3. **Per-instance overrides** — for each `instances` entry, applies the
-   declared params (deep-merged via `copyInstance`), version, secrets,
-   and remote references.
-4. **`deployEnvironment`** — fans a provision deployment across every
-   instance in dependency order.
+1. **`forkEnvironment`** creates `<project>-<ID>`, or seeds the existing one again, from the parent, with the `copy*` options.
+2. **`setEnvironmentDefault`** sets each resource in `environmentDefaults`.
+3. For each entry in `instances`, `copyInstance` deep-merges `params` onto the parent's params, `updateInstance` sets `version`, and each secret and remote reference is set.
+4. **`deployEnvironment`** deploys every instance in dependency order.
 
-Re-running converges. Edited an instance manually mid-PR? The next
-`preview` run resets it. Forgot `copySecrets` on the first call?
-Add it to the YAML and re-run; secrets backfill.
+Running it again converges. Manual edits to the preview are reset. A `copySecrets: true` added later copies the secrets on the next run.
 
-## Environment-variable expansion
+| Flag | |
+|---|---|
+| `-f`, `--file` | The config. Default `preview.yaml`. |
+| `-n`, `--name` | The environment name. Defaults to the ID. |
+| `-d`, `--description` | The environment description. |
+| `-a`, `--attributes` | Custom attributes. Overrides `attributes` in the config. |
+| `--follow` | Stream every deployment's logs until the rollout completes, each line prefixed with the instance ID. |
 
-`${VAR}` / `$VAR` anywhere in the YAML is expanded from the process
-environment before parsing. This is the contract for piping CI metadata
-into the config without templating the whole file:
+The ID must match `^[a-z0-9]{1,20}$`.
 
-```yaml
-attributes:
-  pr: "${GITHUB_PR}"
+## Environment variables
 
-instances:
-  chatsvc:
-    params:
-      host: chatty-pr-${GITHUB_PR}.example.com
-    secrets:
-      - name: STRIPE_KEY
-        value: ${STRIPE_TEST_KEY}
-```
+`${VAR}` and `$VAR` anywhere in the file, comments included, expand from the process environment before parsing. A variable that is not set stays as written, and the CLI prints a warning that names it. `$$` is a literal `$`.
 
-Undefined variables expand to empty strings — same semantics as
-`os.ExpandEnv`.
-
-## A GitHub Actions example
+## GitHub Actions
 
 ```yaml
 name: Preview Environment
@@ -133,36 +107,30 @@ jobs:
   preview:
     runs-on: ubuntu-latest
     env:
-      MASSDRIVER_API_KEY: ${{ secrets.MASSDRIVER_API_KEY }}
-      MASSDRIVER_ORG_ID:  ${{ secrets.MASSDRIVER_ORG_ID }}
-      GITHUB_PR:          ${{ github.event.pull_request.number }}
+      MASSDRIVER_API_KEY:         ${{ secrets.MASSDRIVER_API_KEY }}
+      MASSDRIVER_ORGANIZATION_ID: ${{ secrets.MASSDRIVER_ORGANIZATION_ID }}
+      GITHUB_PR:                  ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
       - uses: massdriver-cloud/actions/setup@v5
 
-      # Converge on open / reopen / synchronize. Env identifiers can't
-      # contain dashes, so the PR number sits right against the prefix.
-      - name: Converge preview env
+      # Environment IDs cannot contain dashes.
+      - name: Converge preview environment
         if: github.event.action != 'closed'
         run: mass environment preview "pr${GITHUB_PR}" -f preview.yaml
 
-      # Tear down on close / merge. `decommission` runs the per-instance
-      # teardowns in reverse dependency order; `--follow` blocks until
-      # every instance is gone so the subsequent `delete` (which
-      # requires an empty environment) succeeds.
-      - name: Decommission preview env
+      # decommission removes instances in reverse dependency order. --follow waits until
+      # every instance is gone, because delete needs an empty environment.
+      - name: Remove preview environment
         if: github.event.action == 'closed'
         run: |
           mass environment decommission "demo-pr${GITHUB_PR}" --follow
           mass environment delete "demo-pr${GITHUB_PR}"
 ```
 
-## When to drop down to primitives
+## With the primitives
 
-`preview` is convenient but not load-bearing. If your team wants a
-different composition — say, fork on open, hold on to the env across
-PRs, promote configs from main into it — drive the primitives
-directly:
+For another flow, such as keeping one environment across pull requests and promoting configs from main into it, call the primitives:
 
 ```bash
 mass environment fork ecomm-production pr42 --copy-environment-defaults --copy-secrets
@@ -170,18 +138,13 @@ mass environment default ecomm-pr42 <shared-vpc-resource-id>
 mass instance promote ecomm-staging-app --to ecomm-pr42-app
 mass environment deploy ecomm-pr42
 
-# When the PR merges:
+# When the pull request merges
 mass environment decommission ecomm-pr42 --follow
 mass environment delete ecomm-pr42
 ```
 
-Same APIs. Same outcomes. Same idempotency guarantees.
-
 ## Reference
 
-- CLI command: [`mass environment preview`](/cli/commands/mass_environment) — see the `preview` subcommand.
-- Full schema reference: [Applications → Preview
-  Environments](/applications/preview_environments/overview).
-- Primitives this composes: [`fork`](/continuous-delivery/fork-environment),
-  [`promote`](/continuous-delivery/promote), `setEnvironmentDefault`,
-  `deployEnvironment`, `decommissionEnvironment`.
+- [`mass environment preview`](/cli/commands/mass_environment_preview)
+- [Preview environments reference](/applications/preview_environments/overview)
+- [Fork](/continuous-delivery/fork-environment), [promote](/continuous-delivery/promote), `setEnvironmentDefault`, `deployEnvironment`, `decommissionEnvironment`
