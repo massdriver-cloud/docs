@@ -7,7 +7,7 @@ sidebar_label: Version Resolution
 
 # Version Resolution
 
-A bundle names the resource types it consumes and produces, and the versions of those resource types it accepts. Massdriver resolves each range to one specific resource when the bundle deploys, using what is available in the target environment at that moment.
+A bundle names the resource types it consumes and produces, and the versions of those resource types it accepts. Massdriver resolves each range to one specific resource when the bundle deploys, using what is available in the environment at that moment.
 
 ## Declaring a range
 

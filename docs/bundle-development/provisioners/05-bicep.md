@@ -73,7 +73,7 @@ The provisioner then uses the first method in this table whose condition matches
 | Method | Selected when | Required fields |
 |-|-|-|
 | Service principal (secret) | `client_secret` is set | `client_id`, `client_secret`, `tenant_id` |
-| [Workload identity](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview) | the `AZURE_FEDERATED_TOKEN_FILE` environment variable is present (injected by the AKS workload identity webhook) | `client_id`, `tenant_id` — from config/connection or the webhook's injected env vars |
+| [Workload identity](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview) | the `AZURE_FEDERATED_TOKEN_FILE` environment variable is present (injected by the AKS workload identity webhook) | `client_id`, `tenant_id`, from config, the dependency, or the env vars the webhook injects |
 | Managed identity (user-assigned) | only `client_id` is set | `client_id` |
 | Managed identity (system-assigned) | none of the above match | none |
 

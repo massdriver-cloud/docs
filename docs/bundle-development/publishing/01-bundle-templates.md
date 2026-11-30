@@ -5,15 +5,11 @@ title: Creating Bundle Templates
 sidebar_label: Bundle Templates
 ---
 
-Bundle templates are boilerplate projects that help you quickly scaffold new Massdriver bundles. This guide explains how to create and configure custom templates for your organization.
-
-## Overview
-
-Templates allow you to standardize how bundles are created across your organization. Each template is a directory containing a `massdriver.yaml` file with [Liquid templating](https://shopify.github.io/liquid/) support, along with any IaC files needed for the bundle.
+A bundle template is a directory that `mass bundle new` copies to start a new bundle. Templates keep new bundles in your organization consistent.
 
 ## Directory Structure
 
-A templates directory has a simple flat structure where each subdirectory is a template:
+A templates directory holds one subdirectory per template. Each template has a `massdriver.yaml` at its root:
 
 ```
 templates/
@@ -29,15 +25,14 @@ templates/
 │       ├── Chart.yaml
 │       ├── values.yaml
 │       └── templates/
-├── kubernetes-deployment/
-│   ├── massdriver.yaml
-│   └── src/
 └── my-custom-template/
     ├── massdriver.yaml
     └── ...
 ```
 
-Each template directory must contain a `massdriver.yaml` file at its root. This file will be rendered with user-provided values when creating a new bundle.
+A subdirectory named `alpha` is ignored.
+
+`mass bundle new` renders the files at the template's root, such as `massdriver.yaml` and `operator.md`, with [Liquid](https://shopify.github.io/liquid/). Files in subdirectories are copied as they are, so Helm templates and other files that use `{{ }}` are not changed.
 
 ## Creating a Template
 
@@ -48,21 +43,19 @@ mkdir -p my-templates/my-opentofu-bundle
 cd my-templates/my-opentofu-bundle
 ```
 
-### 2. Create the massdriver.yaml Template
-
-The `massdriver.yaml` file uses Liquid templating to interpolate user-provided values. Here's a complete example:
+### 2. Write the massdriver.yaml Template
 
 ```yaml
 name: "{{ name }}"
 description: "{{ description }}"
 source_url: github.com/YOUR_ORG/{{ name }}
-access: private
+version: 0.1.0
 
 steps:
   - path: src
     provisioner: opentofu
 
-# Parameters - use paramsSchema if importing from existing IaC
+# Params imported from existing IaC, or a default
 {%- if paramsSchema.size > 0 %}
 {{ paramsSchema }}
 {% else %}
@@ -82,52 +75,37 @@ params:
       default: t3.small
 {% endif %}
 
-# Connections - populated from user selections
-connections:
+# Dependencies chosen when the bundle is created
 {%- if connections.size > 0 %}
-  required:
+dependencies:
   {%- for conn in connections %}
-    - {{ conn.name -}}
-  {% endfor %}
-  properties:
-  {%- for conn in connections %}
-    {{ conn.name }}:
-      $ref: {{ conn.artifact_definition -}}
-  {% endfor %}
+  {{ conn.name }}:
+    resource_type: {{ conn.resourceType }}
+    required: true
+  {%- endfor %}
 {% else %}
-  properties: {}
+dependencies: {}
 {% endif %}
 
-# Resources - declare what your bundle produces for other bundles to consume.
-# `connections:` and `artifacts:` are the legacy keys, still accepted with a
-# deprecation warning. New templates should emit `dependencies:` and
-# `resources:`, which carry a resource type version.
-artifacts:
-  properties: {}
+resources: {}
 
-# UI customization
 ui:
   ui:order:
     - "*"
 ```
 
-### Available Template Variables
+### Template Variables
 
 | Variable | Description |
 |----------|-------------|
-| `{{ name }}` | Bundle name provided by user |
-| `{{ description }}` | Bundle description provided by user |
-| `{{ connections }}` | Array of connection objects with `name` and `artifact_definition` |
-| `{{ paramsSchema }}` | YAML string of params imported from existing IaC |
-| `{{ envs }}` | Map of environment variable templates from resource types |
+| `name` | Bundle name |
+| `description` | Bundle description |
+| `connections` | The chosen dependencies. Each has `name` and `resourceType`. |
+| `paramsSchema` | YAML `params` block imported from an existing OpenTofu module or Helm `values.yaml`, when `--params-directory` is given or a path is entered at the prompt |
+| `templateName` | Name of the template |
+| `outputDir` | Directory the bundle is written to |
 
 ### 3. Add IaC Files
-
-Create the infrastructure code in a `src/` directory (or appropriate location for your provisioner):
-
-```bash
-mkdir src
-```
 
 **src/main.tf**
 ```hcl
@@ -153,9 +131,10 @@ terraform {
 }
 
 provider "aws" {
-  region = var.aws_authentication.data.arn
+  region = var.region
   assume_role {
-    role_arn = var.aws_authentication.data.arn
+    role_arn    = var.aws_authentication.arn
+    external_id = var.aws_authentication.external_id
   }
   default_tags {
     tags = var.md_metadata.default_tags
@@ -163,9 +142,11 @@ provider "aws" {
 }
 ```
 
+The fields of `var.aws_authentication` follow the schema of the resource type it depends on.
+
 ### 4. Add an Operator Guide (Optional)
 
-Create an `operator.md` file to provide documentation for bundle users:
+`operator.md` is documentation for the bundle's users. At the template's root, it is rendered with the same variables:
 
 ```markdown
 ## {{ name }}
@@ -183,76 +164,72 @@ Check CloudWatch logs for any deployment issues.
 
 ## Configuring the CLI
 
-To use your templates directory, configure the Massdriver CLI with the path to your templates.
-
-### Option 1: Environment Variable
+Point the CLI at your templates directory with an environment variable:
 
 ```bash
-export MD_TEMPLATES_PATH=/path/to/my-templates
+export MASSDRIVER_TEMPLATES_PATH=/path/to/my-templates
 ```
 
-### Option 2: Config File
-
-Create or edit `~/.config/massdriver/config.yaml`:
+Or with `templates_path` in a profile in `~/.config/massdriver/config.yaml`:
 
 ```yaml
-templates_path: /path/to/my-templates
+profiles:
+  default:
+    templates_path: /path/to/my-templates
 ```
 
-:::tip
-The environment variable takes precedence over the config file, making it easy to switch between template repositories for different projects.
-:::
+The environment variable takes precedence over the config file.
 
 ## Using Templates
 
-Once configured, you can use your templates with the CLI:
-
-### List Available Templates
+List the templates:
 
 ```bash
 mass bundle template list
 ```
 
-Output:
 ```
 Available templates:
   helm-chart
-  kubernetes-deployment
   my-custom-template
   opentofu-module
 ```
 
-### Create a New Bundle
+Create a bundle interactively:
 
 ```bash
 mass bundle new
 ```
 
-Or non-interactively:
+Or with flags:
 
 ```bash
 mass bundle new \
   --name my-new-bundle \
   --template-name opentofu-module \
   --output-directory ./my-new-bundle \
-  --connections aws_authentication=aws-iam-role
+  --connections aws_authentication=aws-iam-role@~1
 ```
 
-## Template Best Practices
+`--connections` takes `<name>=<resource type>` and can be repeated. `--params-directory` imports params from an existing OpenTofu module directory or Helm `values.yaml`.
 
-### 1. Include Cloud Credentials
+## Template Practices
 
-Always include the appropriate cloud credential connection for your target cloud:
+### Include Cloud Credentials
+
+Include the cloud credential dependency for the template's cloud:
 
 | Cloud | Resource Type | Suggested Name |
-|-------|---------------------|----------------|
+|-------|---------------|----------------|
 | AWS | `aws-iam-role` | `aws_authentication` |
 | GCP | `gcp-service-account` | `gcp_authentication` |
-| Azure | `azure-service-principal` | `azure_service_principal` |
+| Azure | `azure-service-principal` | `azure_authentication` |
 
-### 2. Use Configuration Presets
+The [Bicep provisioner](/bundle-development/provisioners/bicep#authentication) reads Azure credentials from a dependency named `azure_authentication`.
 
-Include `examples` in your params to provide configuration presets:
+### Provide Presets
+
+Add `examples` to `params` so the form offers presets:
 
 ```yaml
 params:
@@ -265,9 +242,7 @@ params:
       storage_size: 100
 ```
 
-### 3. Organize by Use Case
-
-Structure your templates directory by common use cases in your organization:
+### Organize by Use Case
 
 ```
 templates/
@@ -275,31 +250,27 @@ templates/
 ├── aws-ecs-service/      # ECS Fargate service
 ├── gcp-cloud-run/        # Cloud Run service
 ├── k8s-deployment/       # Generic Kubernetes deployment
-└── internal-api/         # Your org's internal API pattern
+└── internal-api/         # Your organization's internal API pattern
 ```
 
-### 4. Version Your Templates
+### Version Templates
 
-Keep your templates in version control and tag releases:
+Keep templates in version control and tag releases:
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-## Example: Complete OpenTofu Template
+## Example: OpenTofu Template for an S3 Bucket
 
-Here's a complete example of an OpenTofu template for an AWS S3 bucket:
-
-**Directory structure:**
 ```
 s3-bucket/
 ├── massdriver.yaml
 ├── operator.md
 └── src/
     ├── _providers.tf
-    ├── main.tf
-    └── _variables.tf
+    └── main.tf
 ```
 
 **massdriver.yaml:**
@@ -307,7 +278,7 @@ s3-bucket/
 name: "{{ name }}"
 description: "{{ description }}"
 source_url: github.com/YOUR_ORG/{{ name }}
-access: private
+version: 0.1.0
 
 steps:
   - path: src
@@ -327,26 +298,20 @@ params:
     bucket_name:
       type: string
       title: Bucket Name
-      description: Name of the S3 bucket
     versioning_enabled:
       type: boolean
       title: Enable Versioning
-      description: Enable versioning on the bucket
       default: false
 
-connections:
-  required:
-    - aws_authentication
-  properties:
-    aws_authentication:
-      $ref: aws-iam-role
+dependencies:
+  aws_authentication:
+    resource_type: aws-iam-role@~1
+    required: true
 
-artifacts:
-  required:
-    - bucket
-  properties:
-    bucket:
-      $ref: aws-s3-bucket
+resources:
+  bucket:
+    resource_type: aws-s3-bucket@~1
+    required: true
 
 ui:
   ui:order:
@@ -354,6 +319,8 @@ ui:
     - versioning_enabled
 ```
 
+`mass bundle build` writes the variable declarations for `src/`.
+
 ## Reference Templates
 
-For more examples, see the [Massdriver Application Templates](https://github.com/massdriver-cloud/application-templates) repository, which contains templates for common deployment patterns across AWS, GCP, Azure, and Kubernetes.
+The [application-templates](https://github.com/massdriver-cloud/application-templates) repository has templates for AWS, GCP, Azure, and Kubernetes.
