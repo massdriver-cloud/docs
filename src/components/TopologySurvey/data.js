@@ -173,7 +173,7 @@ export const SHORT_LIVED = {
 export const SPECIAL = {
   migration: {
     label: "Replacing an older architecture",
-    detail: "Old and new run side by side while traffic moves",
+    detail: "The old and new architectures run at the same time while traffic moves",
     name: "Migration Pair",
     to: `${T}/projects#migration-pair`,
     body: "The old and new architectures are two projects. Shared state, such as the database, stays in the old project, and the new project references it until it moves.",
@@ -202,7 +202,7 @@ export const SPECIAL = {
   },
   tier: {
     label: "A customer tier needs extra components",
-    detail: "Enterprise gets something the pool does not",
+    detail: "A higher tier gets components that the pool does not have",
     warn: true,
     name: "A tier with more components is another blueprint",
     to: `${T}/environments#pool-and-dedicated`,

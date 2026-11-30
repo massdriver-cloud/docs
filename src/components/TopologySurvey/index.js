@@ -23,7 +23,7 @@ const QUESTIONS = [
       { value: "stages-regions", label: "A stage, and a region in production", detail: "`dev`, `staging`, `produseast`, `prodeuwest`" },
       { value: "regions", label: "A region", detail: "Every environment is production" },
       { value: "cells", label: "A cell", detail: "A fixed share of tenants per identical copy" },
-      { value: "sites", label: "A physical site", detail: "A store, factory or clinic, maybe hundreds" },
+      { value: "sites", label: "A physical site", detail: "A store, factory or clinic. There can be hundreds." },
     ],
   },
   {

@@ -52,7 +52,7 @@ Most organizations have several projects, each with its own topology.
 
 No project has a copy of the components below it. Billing never puts a network or a cluster on its blueprint, so adding a region means adding an environment to the network, compute, and billing projects, with no change to any blueprint.
 
-Start with [Canvas Design](/continuous-delivery/topologies/canvas-design), which covers how to decide which bundles share a project. The topology of each project follows from that decision. [Choose a Topology](/continuous-delivery/topologies/choose) walks through both for each of your projects.
+Start with [Canvas Design](/continuous-delivery/topologies/canvas-design), which covers how to decide which bundles share a project. The topology of each project follows from that decision. To find the canvas type and topology of each project, use [Choose a Topology](/continuous-delivery/topologies/choose).
 
 ## Reading the diagrams
 
@@ -62,7 +62,7 @@ Start with [Canvas Design](/continuous-delivery/topologies/canvas-design), which
 
 | Page | Question | Topologies |
 |---|---|---|
-| [Choose a Topology](/continuous-delivery/topologies/choose) | Which topology fits each of my projects? | |
+| [Choose a Topology](/continuous-delivery/topologies/choose) | Which topology does each project use? | |
 | [Canvas Design](/continuous-delivery/topologies/canvas-design) | Which bundles go in which project? | |
 | [Environments in a Project](/continuous-delivery/topologies/environments) | What does each environment of one project stand for? | Stages, Regions, Standby, Blue/Green, Customers, Pool and Dedicated, Cells, Sites |
 | [Short-Lived Environments](/continuous-delivery/topologies/short-lived) | Which environments are forked for a while and then removed? | Pull Request Preview, Workspace, Purpose Fork |
