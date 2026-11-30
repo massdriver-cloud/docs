@@ -29,6 +29,7 @@ const QUESTIONS = [
       { value: "network", label: "Network", detail: "Import the VPC or VNet. Developers deploy VMs, databases and caches in its subnets." },
       { value: "k8s", label: "Kubernetes", detail: "Import namespace credentials. Developers put Helm charts in their namespace." },
       { value: "landing", label: "Landing zone", detail: "Import everything an environment needs. Developers add an app and a few data bundles." },
+      { value: "data", label: "Data stores", detail: "Import databases, buckets and queues. Developers connect new services to them." },
     ],
   },
   {
@@ -134,6 +135,22 @@ function infraSteps({ cloud, start, runtime, jump, origCloud }) {
       to: "/onboarding/brownfield-kubernetes",
       body: "Set the namespace resource as the environment default, or as a remote reference on one instance. Nothing reaches outside the namespace.",
     });
+  } else if (jump === "data") {
+    steps.push({
+      title: "Import each data store as the catalog's type",
+      to: "/onboarding/brownfield#data-stores",
+      body:
+        realCloud === "aws"
+          ? "aws-postgres, aws-s3-bucket, aws-sqs-queue, " + importNote + ". Add the client security groups and IAM policies a runtime attaches."
+          : realCloud === "azure"
+          ? "postgres-database, mssql-database, document-database or object-storage, " + importNote + "."
+          : "The pets catalog's data types, " + importNote + ".",
+    });
+    steps.push({
+      title: "Connect new services to them",
+      to: "/onboarding/brownfield#data-stores",
+      body: "An environment default for one store of a type, or a remote reference per instance for several.",
+    });
   } else if (jump === "landing") {
     steps.push({
       title: "Import the whole landing zone",
@@ -177,7 +194,7 @@ function infraSteps({ cloud, start, runtime, jump, origCloud }) {
   steps.push({
     title: "Move pieces out of the monolith when they change",
     to: "/onboarding/brownfield#move-a-piece-out-later",
-    body: "`tofu import` into one instance's state, plan in Massdriver until clean, then `tofu state rm` from the monolith. `/massdriver:import` runs the loop.",
+    body: "`tofu import` into one instance's state, plan in Massdriver until nothing is replaced or destroyed, then `tofu state rm` from the monolith. `/massdriver:import` runs the loop.",
   });
   return steps;
 }

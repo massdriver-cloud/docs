@@ -3,7 +3,7 @@ id: onboarding-brownfield
 slug: /onboarding/brownfield
 title: "Brownfield: Choose a Jumping-Off Point"
 sidebar_label: Brownfield
-description: Import a network, a Kubernetes cluster, or a whole landing zone from the Terraform that already owns it, and let developers deploy on top of it in Massdriver.
+description: Import a network, a Kubernetes cluster, a whole landing zone, or data stores from the Terraform that already owns them, and let developers deploy on top of them in Massdriver.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -24,6 +24,7 @@ Pick how much of the existing estate developers start from. Each one is imported
 | [Network](#network) | The VPC or VNet and its subnets | VMs, databases, caches, queues and clusters, in the existing subnets |
 | [Kubernetes](#kubernetes) | Credentials for one namespace of each cluster, as the official `massdriver-kubernetes-cluster` type | Helm charts and the Kubernetes automation bundles, in that namespace |
 | [Landing zone](#landing-zone) | Everything one environment needs together: the cloud credential, network, DNS zone, cluster, key vault or log workspace | Their app on a runtime, and the few data bundles it uses |
+| [Data stores](#data-stores) | Databases, buckets, queues and caches, with the client security groups and IAM policies a runtime attaches | New services that connect to the existing data |
 
 | Cloud | Network type | Kubernetes type | Landing zone types | Catalog |
 |---|---|---|---|---|
@@ -480,6 +481,96 @@ done
 ```
 
 Each stage the monolith builds (dev, staging, prod) imports its own landing zone and grants it to that stage's environments, such as `md-environment=dev`.
+
+## Data stores
+
+The monolith keeps its databases, buckets and queues, and imports each one as the type the catalog's data bundles produce. Developers connect new services to them. No data moves.
+
+Runtimes connect to a data store through what its resource carries, so the monolith adds those parts:
+
+| Monolith has | Type | The monolith adds |
+|---|---|---|
+| RDS PostgreSQL | `aws-postgres` | A client security group that the database's security group admits, and a `read-secret` policy for the secret that holds the username and password |
+| RDS MariaDB or MySQL | `aws-mariadb` | The same as PostgreSQL |
+| S3 bucket | `aws-s3-bucket` | `read-write` and `read` policies |
+| SQS queue | `aws-sqs-queue` | `send` and `consume` policies |
+| ElastiCache Valkey or Redis | `aws-valkey` | A client security group that the cache's security group admits |
+
+The policy names matter. `ecs-service` attaches the `read-write` policy of a bucket, the `send` and `consume` policies of a queue, and every policy of a database to its execution role, so ECS can read the secret before the container starts. It joins the client security group of a database or cache.
+
+```hcl
+resource "aws_security_group" "orders_db_client" {
+  name   = "orders-db-client"
+  vpc_id = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "orders_db_from_clients" {
+  security_group_id            = aws_security_group.orders_db.id
+  referenced_security_group_id = aws_security_group.orders_db_client.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+
+resource "aws_vpc_security_group_egress_rule" "orders_db_clients_out" {
+  security_group_id            = aws_security_group.orders_db_client.id
+  referenced_security_group_id = aws_security_group.orders_db.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+
+resource "aws_iam_policy" "orders_db_read_secret" {
+  name = "orders-db-read-secret"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
+      Resource = aws_db_instance.orders.master_user_secret[0].secret_arn
+    }]
+  })
+}
+
+resource "massdriver_imported_resource" "orders_db" {
+  name          = "orders database (monolith)"
+  resource_type = "aws-postgres"
+  resource = jsonencode({
+    id                       = aws_db_instance.orders.identifier
+    region                   = data.aws_region.current.region
+    hostname                 = aws_db_instance.orders.address
+    port                     = aws_db_instance.orders.port
+    database                 = aws_db_instance.orders.db_name
+    username                 = aws_db_instance.orders.username
+    password                 = jsondecode(data.aws_secretsmanager_secret_version.orders_db.secret_string).password
+    secret_arn               = aws_db_instance.orders.master_user_secret[0].secret_arn
+    client_security_group_id = aws_security_group.orders_db_client.id
+    policies                 = [{ name = "read-secret", arn = aws_iam_policy.orders_db_read_secret.arn }]
+  })
+  lifecycle { ignore_changes = [resource_type] }
+}
+
+data "aws_secretsmanager_secret_version" "orders_db" {
+  secret_id = aws_db_instance.orders.master_user_secret[0].secret_arn
+}
+
+resource "massdriver_resource_grant" "orders_db" {
+  resource_id          = massdriver_imported_resource.orders_db.id
+  recipient_conditions = jsonencode({ "md-environment" = ["prod"] })
+}
+```
+
+This database uses `manage_master_user_password`, so RDS keeps the password in a Secrets Manager secret with `username` and `password` keys. RDS rotates that secret, and the resource's `password` is current as of the monolith's last apply. `ecs-service` reads the password from `secret_arn` at start, so its tasks get the rotated one. A database whose password is a Terraform variable needs its own secret with those keys. Rename `aws_db_instance.orders` and `aws_security_group.orders_db` to the monolith's addresses.
+
+A bucket or a queue needs only its policies. Copy the actions from the catalog's [`s3-bucket`](https://github.com/massdriver-catalogs/aws/blob/main/bundles/s3-bucket/src/main.tf) and [`sqs-queue`](https://github.com/massdriver-catalogs/aws/blob/main/bundles/sqs-queue/src/main.tf) bundles, so an imported one grants what a deployed one grants.
+
+Connect the resource to the instances that use it. An environment with one database can set it as an environment default. With more than one of a type, set a remote reference on each instance. The field is the dependency's name in the instance's bundle:
+
+```bash
+mass instance remote-reference set billing-prod-api database <orders-db-resource-id>
+```
+
+On Azure, the catalog's types for the same job are `postgres-database`, `mssql-database`, `document-database` and `object-storage`. Each type's schema is in [`resource-types/`](https://github.com/massdriver-catalogs/azure/tree/main/resource-types).
 
 ## Move a piece out later
 
