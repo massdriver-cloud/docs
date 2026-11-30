@@ -41,11 +41,14 @@ Without the catalog, or for Kubernetes, publish the bundle from the automations 
 
 ```bash
 git clone https://github.com/massdriver-cloud/massdriver-automations.git
-cd massdriver-automations/bundles/massdriver-pr-sync   # massdriver-pr-sync-ecs for ECS
+cd massdriver-automations/bundles/massdriver-pr-sync-ecs   # massdriver-pr-sync for Kubernetes
 
-mass repository create massdriver-pr-sync -t bundle
+mass repository create massdriver-pr-sync-ecs -t bundle
 mass bundle publish
+mass repository grant create massdriver-pr-sync-ecs --condition md-project=automations
 ```
+
+The repository name matches the bundle's directory. A project can add a bundle as a component only after its repository is granted to the project. With **Settings → General → Grant new bundle repositories to all projects** on, skip the grant.
 
 The `-ecs` bundles take the catalog's `aws-iam-role` and `aws-ecs-cluster` types. The automations repository has an [example `aws-ecs-cluster`](https://github.com/massdriver-cloud/massdriver-automations/tree/main/examples/resource-types/aws-ecs-cluster) with the same schema for organizations that do not use the catalog.
 
