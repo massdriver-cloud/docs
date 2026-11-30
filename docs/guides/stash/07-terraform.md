@@ -11,7 +11,7 @@ sidebar_label: Terraform
 This feature is alpha. Names, fields, and behavior can change or be removed at any time without notice.
 :::
 
-The [Massdriver Terraform provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs) can write and read stash entries. You need provider version 2.8.0 or later. Version 2.8.0 is not released yet.
+The [Massdriver Terraform provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs) can write and read stash entries. You need provider version 2.8.0 or later.
 
 | Type | Name | What it does |
 |---|---|---|
