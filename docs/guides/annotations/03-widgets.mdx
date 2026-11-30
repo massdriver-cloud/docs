@@ -47,7 +47,6 @@ To hide automatic widgets, click the **Widgets** button in the canvas toolbar, a
 | `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending` | Instance | JSON | [Scorecard facts](#instance-scorecards) | no |
 | `md/v1/parity` | Environment | JSON | [Parity](#environment-scorecards-and-parity) | no |
 | `md/v1/ownership` | Project or environment | JSON | [Ownership](#project-scorecards-and-ownership) | no |
-| `md/v1/eggs/<egg>` | Project | TEXT | [Seasonal decorations](#seasonal-decorations) | no |
 
 [Deployment results](/guides/stash/well-known-keys#deployment-results) show in deployment details, on the instance **Signals** tab, and as a warning badge on the canvas. [Notices](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) show under the bell in the app header.
 
@@ -387,32 +386,6 @@ The number of days in **Delivery** and **Reliability** is `window_days`. The car
 - **Ownership** shows the names of the groups, or `No owning groups`, and the number of members, such as `6 members`.
 
 The web app does not show `md/v1/ownership` on an environment. Read it with [`alphaWidgetsForScopes`](/guides/stash/api#alphawidgetsforscopes) or `mass alpha stash get`.
-
-## Seasonal decorations
-
-Decorations on the canvas of every environment in a project. More than one can be on at once.
-
-### Automatic: `md/v1/eggs/<egg>`
-
-Set on the project. Format: TEXT. The value is `on` or `off`.
-
-The value must match the [`md/v1/eggs/<egg>` schema](/guides/stash/well-known-keys#mdv1eggsegg).
-
-```bash
-mass alpha stash set billing.md/v1/eggs/xmas on
-```
-
-### What it looks like
-
-| Egg | On each instance node | On the canvas | Badge in the top-right corner |
-|---|---|---|---|
-| `xmas` | A string of colored lights | Falling snow | A wreath |
-| `spooky` | A cobweb and a hanging bat | Bats that fly across | A pumpkin |
-| `lanterns` | A string of lanterns | Rising lanterns | A lantern |
-| `fireworks` | Confetti | Bursts of fireworks | A firework |
-| `spring` | A vine with a flower | Falling petals | A flower |
-
-When your system asks for reduced motion, nothing on the canvas moves: the canvas layer does not show, and the decorations on the nodes stay still.
 
 ## Inputs of a widget that you add
 

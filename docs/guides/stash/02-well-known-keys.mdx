@@ -21,7 +21,7 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 Keys that start with `md/` are reserved. Each key has a fixed place, format, and schema, so the UI can show it with no setup. There are four groups:
 
-- **Widget keys** on projects, environments, and instances. The UI shows each one as a [widget](/guides/annotations/widgets) to everyone with `stash:view` on the stash.
+- **Widget keys** on instances and environments. The UI shows each one as a [widget](/guides/annotations/widgets) to everyone with `stash:view` on the stash.
 - **[Scorecard keys](#scorecards)**: scorecard results and the facts that scorecards check.
 - **[Deployment results](#deployment-results)** that a provisioner writes while a deployment runs.
 - **[UI keys](#ui-keys)** for the notices that Massdriver sets on projects and environments.
@@ -38,7 +38,6 @@ These are the widget keys:
 | `md/v1/links` | Environment | JSON | `environment.header_link` | Links in the environment header |
 | `md/v1/oncall` | Environment | JSON | `environment.oncall` | On-call card on the environment canvas |
 | `md/v1/leaderboard` | Environment | JSON | `environment.leaderboard` | Leaderboard card on the environment canvas |
-| `md/v1/eggs/<egg>` | Project | TEXT | `project.egg` | Seasonal decorations on the environment canvas |
 
 These are the scorecard keys:
 
@@ -315,24 +314,6 @@ The schema has the same fields as [`md/v1/oncall`](#mdv1oncall). Its `$id` is `h
 
 ```bash
 mass alpha stash set billing-dev.md/v1/leaderboard '{"title": "Top reviewers", "entries": [{"name": "Lee Chen"}, {"name": "Jo Park"}]}' --format json
-```
-
-## `md/v1/eggs/<egg>`
-
-Set on a project. Format: TEXT. Widget name: `project.egg`. Turns on [seasonal decorations](/guides/annotations/widgets#seasonal-decorations) on the canvas of every environment in the project.
-
-```json
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.massdriver.cloud/stash/md/v1/eggs.json",
-  "enum": ["on", "off"]
-}
-```
-
-`<egg>` is one of `xmas`, `spooky`, `lanterns`, `fireworks`, or `spring`. A key with any other egg is rejected. The value is `on` or `off`. `off` is the same as no key.
-
-```bash
-mass alpha stash set billing.md/v1/eggs/xmas on
 ```
 
 ## Scorecards
