@@ -1,0 +1,435 @@
+import React, { useEffect, useState } from "react";
+import Link from "@docusaurus/Link";
+import { Topology, Canvas } from "@site/src/components/Topology";
+import { CANVASES, ENVIRONMENT_PATTERNS, SHORT_LIVED, SPECIAL } from "./data";
+import s from "./styles.module.css";
+
+const T = "/continuous-delivery/topologies";
+const RUNS_ON_PLATFORM = ["application", "tenant", "data"];
+const FORKABLE = ["application", "tenant", "data"];
+
+const QUESTIONS = [
+  {
+    key: "canvas",
+    title: "What does this project deploy?",
+    options: Object.entries(CANVASES).map(([value, c]) => ({ value, label: c.label, detail: c.detail })),
+  },
+  {
+    key: "envs",
+    title: "What does one production environment stand for?",
+    when: (a) => a.canvas === "application",
+    options: [
+      { value: "stages", label: "A stage", detail: "`dev`, `staging`, `prod`, with one production region" },
+      { value: "stages-regions", label: "A stage, and a region in production", detail: "`dev`, `staging`, `produseast`, `prodeuwest`" },
+      { value: "regions", label: "A region", detail: "Every environment is production" },
+      { value: "cells", label: "A cell", detail: "A fixed share of tenants per identical copy" },
+      { value: "sites", label: "A physical site", detail: "A store, factory or clinic, maybe hundreds" },
+    ],
+  },
+  {
+    key: "envs",
+    title: "How are customers placed?",
+    when: (a) => a.canvas === "tenant",
+    options: [
+      { value: "customers", label: "Every customer alone", detail: "One environment per customer" },
+      { value: "pool-and-dedicated", label: "Pool, and dedicated for a tier", detail: "Most share one environment, enterprise gets its own" },
+      { value: "cells", label: "Cells", detail: "A fixed share of customers per identical copy" },
+    ],
+  },
+  {
+    key: "prod",
+    title: "How does production survive a failure or a release?",
+    when: (a) => a.canvas === "application" && a.envs !== "cells" && a.envs !== "sites",
+    options: [
+      { value: "inplace", label: "Deploys in place", detail: "No second copy of production" },
+      { value: "standby", label: "A standby in another region", detail: "Takes traffic only during a failover" },
+      { value: "blue-green", label: "Blue/green", detail: "An idle copy takes the next release or the rollback" },
+    ],
+  },
+  {
+    key: "infra",
+    title: "Where do the network and cluster come from?",
+    when: (a) => RUNS_ON_PLATFORM.includes(a.canvas),
+    options: [
+      { value: "platform", label: "Another Massdriver project", detail: "A network or compute platform project" },
+      { value: "blueprint", label: "This blueprint", detail: "The network or cluster is on this canvas" },
+      { value: "imported", label: "Terraform outside Massdriver", detail: "A monolith or another team's pipeline runs them" },
+    ],
+  },
+  {
+    key: "forks",
+    multi: true,
+    title: "Which short-lived environments does it need?",
+    when: (a) => FORKABLE.includes(a.canvas),
+    options: Object.entries(SHORT_LIVED).map(([value, f]) => ({ value, label: f.label, detail: f.detail })),
+  },
+  {
+    key: "state",
+    title: "Does the blueprint hold data a preview cannot copy?",
+    when: (a) => FORKABLE.includes(a.canvas) && (a.forks || []).includes("previews"),
+    options: [
+      { value: "no", label: "No", detail: "A preview can start with an empty or seeded database" },
+      { value: "yes", label: "Yes", detail: "Data that has to survive, or is too large to copy" },
+    ],
+  },
+  {
+    key: "special",
+    multi: true,
+    title: "Does any of this apply?",
+    options: Object.entries(SPECIAL).map(([value, x]) => ({ value, label: x.label, detail: x.detail })),
+  },
+];
+
+const DEFAULT_ANSWERS = { canvas: "application", envs: "stages", prod: "inplace", infra: "platform", forks: [], state: "no", special: [] };
+
+function freshProject(i) {
+  return { name: i === 0 ? "billing" : `project${i + 1}`, answers: { ...DEFAULT_ANSWERS } };
+}
+
+function visible(answers) {
+  return QUESTIONS.filter((q) => !q.when || q.when(answers));
+}
+
+function envAnswer(answers) {
+  if (answers.canvas === "tenant") {
+    return ["customers", "pool-and-dedicated", "cells"].includes(answers.envs) ? answers.envs : "customers";
+  }
+  return ["stages", "stages-regions", "regions", "cells", "sites"].includes(answers.envs) ? answers.envs : "stages";
+}
+
+function environmentPatterns(a) {
+  switch (a.canvas) {
+    case "organization":
+      return ["singleton"];
+    case "network":
+    case "compute":
+      return ["regions"];
+    case "edge":
+    case "data":
+      return ["stages"];
+    case "shared":
+      return [];
+    case "tenant":
+      return [envAnswer(a)];
+    default: {
+      const env = envAnswer(a);
+      const out = env === "stages-regions" ? ["stages", "regions"] : [env];
+      if (!["cells", "sites"].includes(env) && a.prod !== "inplace" && ENVIRONMENT_PATTERNS[a.prod]) out.push(a.prod);
+      return out;
+    }
+  }
+}
+
+function recommend(a) {
+  const canvas = CANVASES[a.canvas];
+  const patterns = environmentPatterns(a).map((k) => ({ key: k, ...ENVIRONMENT_PATTERNS[k] }));
+  const forks = FORKABLE.includes(a.canvas) ? (a.forks || []).map((k) => SHORT_LIVED[k]) : [];
+  const together = [];
+  const fixes = [];
+
+  if (["network", "compute"].includes(a.canvas)) {
+    together.push({
+      name: "Platform Layer",
+      to: `${T}/projects#platform-layer`,
+      body: "Its resources are environment defaults for the environments of application projects. Several application environments can share one platform environment, such as `nonprod`.",
+    });
+  }
+  if (a.canvas === "organization") {
+    together.push({
+      name: "Singleton",
+      to: `${T}/projects#singleton`,
+      body: "Application environments set its container registry as an environment default. Delegated zones and account bundles reference it by remote reference.",
+    });
+  }
+  if (RUNS_ON_PLATFORM.includes(a.canvas)) {
+    if (a.infra === "platform") {
+      together.push({
+        name: "Platform Layer",
+        to: `${T}/projects#platform-layer`,
+        body: "Each environment sets the platform's network and cluster as environment defaults. They never appear on this blueprint.",
+      });
+    } else if (a.infra === "imported") {
+      together.push({
+        name: "Imported platform",
+        to: "/onboarding/brownfield",
+        body: "Import the network and cluster as resources from the Terraform that runs them, grant them to this project's environments, and set them as environment defaults.",
+      });
+    } else {
+      fixes.push({
+        name: "Move the network and cluster to their own projects",
+        to: `${T}/canvas-design#one-copy-per-what`,
+        body: "A network is needed once per region and account tier, and this project once per stage. Put them in network and compute platform projects and set them here as environment defaults. Then a new region is a new environment, not a new blueprint.",
+      });
+    }
+  }
+  if (a.canvas === "application" || a.canvas === "tenant") {
+    together.push({
+      name: "Singleton",
+      to: `${T}/projects#singleton`,
+      body: "The container registry and other company-wide resources come from the organization project as environment defaults.",
+    });
+  }
+  if (a.canvas === "tenant") {
+    together.push({
+      name: "Control plane",
+      to: `${T}/canvas-design#application`,
+      body: "The shared control plane is an application project with one environment per stage. Each tenant environment holds a remote reference to it.",
+    });
+  }
+  if (patterns.some((p) => p.key === "blue-green")) {
+    together.push({
+      name: "Database project",
+      to: `${T}/environments#blue-green`,
+      body: "The database leaves this blueprint for a project with one environment per stage. Both colors fill their database slot with a remote reference to it.",
+    });
+  }
+  if (patterns.some((p) => p.key === "standby" || p.key === "blue-green") || a.canvas === "edge") {
+    together.push({
+      name: "Edge",
+      to: `${T}/canvas-design#edge`,
+      body: "The traffic switch for failover and blue/green lives in the edge project, with a remote reference to each production environment.",
+    });
+  }
+  if (forks.length && a.state === "yes" && (a.forks || []).includes("previews")) {
+    fixes.push({
+      name: "Move data that cannot be forked off this blueprint",
+      to: `${T}/canvas-design#one-copy-per-what`,
+      body: "A canvas forked for previews should not carry state a fork cannot copy. Put that data store in its own project and fill its slots by remote reference.",
+    });
+  }
+  (a.special || []).forEach((k) => {
+    const x = SPECIAL[k];
+    (x.warn ? fixes : together).push(x);
+  });
+
+  return { canvas, patterns, forks, together, fixes };
+}
+
+function encode(projects) {
+  try {
+    return window.btoa(unescape(encodeURIComponent(JSON.stringify(projects))));
+  } catch (e) {
+    return "";
+  }
+}
+
+function decode(str) {
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(window.atob(str))));
+    if (!Array.isArray(parsed) || !parsed.length) return null;
+    return parsed.map((p, i) => ({
+      name: typeof p.name === "string" ? p.name.slice(0, 40) : freshProject(i).name,
+      answers: { ...DEFAULT_ANSWERS, ...(p.answers || {}) },
+    }));
+  } catch (e) {
+    return null;
+  }
+}
+
+function Inline({ text }) {
+  const parts = text.split(/(`[^`]+`)/g);
+  return parts.map((p, i) => (p.startsWith("`") && p.endsWith("`") ? <code key={i}>{p.slice(1, -1)}</code> : p));
+}
+
+function Card({ item, tone }) {
+  return (
+    <li className={`${s.card} ${tone ? s[tone] : ""}`}>
+      <Link className={s.cardTitle} to={item.to}>
+        {item.name}
+      </Link>
+      <p className={s.cardText}>
+        <Inline text={item.body} />
+      </p>
+    </li>
+  );
+}
+
+function Section({ title, items, tone }) {
+  if (!items.length) return null;
+  return (
+    <section className={s.section}>
+      <h4 className={s.sectionTitle}>{title}</h4>
+      <ul className={s.cards}>
+        {items.map((item) => (
+          <Card key={item.name} item={item} tone={tone} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function envSummary(a) {
+  const names = environmentPatterns(a).map((k) => ENVIRONMENT_PATTERNS[k].name);
+  return names.length ? names.join(" + ") : CANVASES[a.canvas].perCopy;
+}
+
+export default function TopologySurvey() {
+  const [projects, setProjects] = useState([freshProject(0)]);
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("projects");
+    const restored = q && decode(q);
+    if (restored) setProjects(restored);
+  }, []);
+
+  const save = (next) => {
+    setProjects(next);
+    const q = new URLSearchParams(window.location.search);
+    q.set("projects", encode(next));
+    window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}${window.location.hash}`);
+  };
+
+  const idx = Math.min(current, projects.length - 1);
+  const project = projects[idx];
+  const a = project.answers;
+
+  const update = (patch) => save(projects.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
+  const answer = (q, value) => {
+    if (!q.multi) return update({ answers: { ...a, [q.key]: value } });
+    const set = new Set(a[q.key] || []);
+    set.has(value) ? set.delete(value) : set.add(value);
+    return update({ answers: { ...a, [q.key]: [...set] } });
+  };
+  const add = () => {
+    save([...projects, freshProject(projects.length)]);
+    setCurrent(projects.length);
+  };
+  const remove = () => {
+    if (projects.length === 1) return;
+    save(projects.filter((_, i) => i !== idx));
+    setCurrent(Math.max(0, idx - 1));
+  };
+
+  const r = recommend(a);
+  const primary = r.patterns.find((p) => p.diagram);
+
+  return (
+    <div className={s.survey}>
+      <div className={s.tabs} role="tablist">
+        {projects.map((p, i) => (
+          <button
+            key={i}
+            type="button"
+            role="tab"
+            aria-selected={i === idx}
+            className={`${s.tab} ${i === idx ? s.tabActive : ""}`}
+            onClick={() => setCurrent(i)}
+          >
+            {p.name || `project${i + 1}`}
+          </button>
+        ))}
+        <button type="button" className={s.tabAdd} onClick={add}>
+          + Project
+        </button>
+      </div>
+
+      <div className={s.nameRow}>
+        <label className={s.legend} htmlFor="topology-survey-name">
+          Project
+        </label>
+        <input
+          id="topology-survey-name"
+          className={s.nameInput}
+          value={project.name}
+          maxLength={40}
+          onChange={(e) => update({ name: e.target.value.replace(/[^a-z0-9]/gi, "").toLowerCase() })}
+        />
+        {projects.length > 1 && (
+          <button type="button" className={s.remove} onClick={remove}>
+            Remove
+          </button>
+        )}
+      </div>
+
+      <div className={s.questions}>
+        {visible(a).map((q) => (
+          <fieldset key={`${q.key}-${q.title}`} className={s.question}>
+            <legend className={s.legend}>
+              {q.title}
+              {q.multi && <span className={s.multiTag}>any</span>}
+            </legend>
+            <div className={s.options}>
+              {q.options.map((o) => {
+                const active = q.multi ? (a[q.key] || []).includes(o.value) : a[q.key] === o.value || (q.key === "envs" && envAnswer(a) === o.value);
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    aria-pressed={active}
+                    className={`${s.option} ${active ? s.active : ""}`}
+                    onClick={() => answer(q, o.value)}
+                  >
+                    <span className={s.optionLabel}>{o.label}</span>
+                    <span className={s.optionDetail}>
+                      <Inline text={o.detail} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+
+      <div className={s.result}>
+        <div className={s.resultHead}>
+          <span className={s.resultName}>{project.name}</span>
+          <Link to={r.canvas.to} className={s.resultCanvas}>
+            {r.canvas.name} canvas
+          </Link>
+        </div>
+        <dl className={s.facts}>
+          <dt>One copy per</dt>
+          <dd>{r.canvas.perCopy}</dd>
+          <dt>Environments</dt>
+          <dd>
+            <Inline text={r.canvas.environments} />
+          </dd>
+          <dt>Connects</dt>
+          <dd>
+            <Inline text={r.canvas.connects} />
+          </dd>
+        </dl>
+
+        {primary ? <Topology id={primary.diagram} /> : <Canvas id={r.canvas.diagram} />}
+
+        <Section title="Fix first" items={r.fixes} tone="warn" />
+        <Section title="Environments" items={r.patterns} />
+        <Section title="Short-lived environments" items={r.forks} />
+        <Section title="Works with" items={r.together} />
+      </div>
+
+      {projects.length > 1 && (
+        <table className={s.summary}>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Canvas</th>
+              <th>Environments</th>
+              <th>Short-lived</th>
+            </tr>
+          </thead>
+          <tbody>
+            {projects.map((p, i) => (
+              <tr key={i}>
+                <td>
+                  <button type="button" className={s.linkButton} onClick={() => setCurrent(i)}>
+                    {p.name}
+                  </button>
+                </td>
+                <td>{CANVASES[p.answers.canvas].name}</td>
+                <td>{envSummary(p.answers)}</td>
+                <td>
+                  {FORKABLE.includes(p.answers.canvas) && (p.answers.forks || []).length
+                    ? p.answers.forks.map((f) => SHORT_LIVED[f].name).join(", ")
+                    : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
