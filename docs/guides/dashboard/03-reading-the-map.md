@@ -102,6 +102,8 @@ mass dashboard --flashes words
 | `✎` | A note |
 | Banner across the top line | The selected environment's banner, or else the most urgent banner in view: error, then warning, then info |
 
+![The ? legend beside the map](/img/screenshots/constellation-legend.png)
+
 ## Blast radius
 
 With blast radius on (`b`), everything downstream of the selected environment lights up by how many hops away it is:
@@ -117,6 +119,12 @@ The links between them take the same colors. When the selected environment has a
 ## Themes
 
 `--theme` sets how the map is drawn, and `v` switches themes while Massdriver Constellation runs, in this order:
+
+![The metro theme](/img/screenshots/constellation-theme-metro.png)
+
+![The radar theme](/img/screenshots/constellation-theme-radar.png)
+
+![The plain theme](/img/screenshots/constellation-theme-plain.png)
 
 | Theme | Layout | How links are drawn |
 |---|---|---|
@@ -147,6 +155,10 @@ The arrow keys move the selection from line to line, and the blast radius colors
 ## Palettes
 
 `--palette` sets the colors and the backdrop, and `p` switches palettes while Massdriver Constellation runs. Red, orange, and yellow mean alarms, warnings, and the blast radius in every palette.
+
+![The blueprint palette](/img/screenshots/constellation-palette-2.png)
+
+![The rain palette](/img/screenshots/constellation-palette-3.png)
 
 | Palette | Backdrop |
 |---|---|

@@ -15,7 +15,7 @@ Massdriver Constellation draws the same [widgets](/guides/annotations/widgets) a
 
 ## The stash feed
 
-Massdriver Constellation reads the stash of every project, environment, component, and instance in view once, then streams each key as it is set or deleted. It opens one stream for each environment in view, and moves them when the view moves. Every refresh, 30 seconds by default, it reads the whole stash again to catch anything a dropped stream missed.
+Massdriver Constellation reads the stash of every project, environment, component, and instance in view once, then streams each key as it is set or deleted. It opens one stream for each environment in view, and moves them when the view moves. Each time it reads the map or the status of what is in view, and whenever a dropped stream comes back, it reads the whole stash again to catch anything a stream missed.
 
 ### Streaming or polling
 
@@ -104,7 +104,7 @@ A note that does not render shows the template's error in its place. A note that
 
 ### Annotations need a personal access token
 
-Only you can see your annotations, and service accounts cannot have them. When you run Massdriver Constellation with a profile that signs in as a service account, notes and pinned widgets do not show, and `?` says why. Automatic widgets from well-known keys still show. Use a profile with your personal access token to see your annotations.
+Only you can see your annotations, and service accounts cannot have them. When you run Massdriver Constellation with a profile that signs in as a service account, notes and pinned widgets do not show. Automatic widgets from well-known keys still show. Use a profile with your personal access token to see your annotations.
 
 ## Text from the stash
 

@@ -21,6 +21,8 @@ Use a terminal at least 120 columns wide, so the side panel shows next to the ma
 mass dashboard --tutorial
 ```
 
+![The tutorial explaining the constellation](/img/screenshots/constellation-tutorial-1.png)
+
 The tutorial walks through what everything on the map means, one thing at a time, on a made-up organization that shows every state at once: rings, instances, alarms, deployments, the selection, sparks, forks, the blast radius, upgrades, banners, notes and links, 🔭, no access, flashes, the ticker, the side panel, and the keys. It needs no profile and reads nothing from Massdriver.
 
 | Key | What it does |
@@ -60,6 +62,8 @@ Rest on an environment for a moment. It becomes the new focus. The map reads wha
 ## 4. Find an environment
 
 Press `/` and type part of a name, an id, a project, or an instance id. The selection jumps to the first match in view, and the other environments dim.
+
+![Searching for an environment by name](/img/screenshots/constellation-search.png)
 
 Press `enter`. When nothing in view matches, Massdriver Constellation searches every environment in your organization and moves the focus to the best match: an exact id first, then an id that starts with your text, then any name, id, or project that contains it.
 
@@ -163,6 +167,8 @@ See [Stash and annotations](/guides/dashboard/stash-and-annotations) for every w
 
 Select `billing-dev` and press `f`. The side panel widens to just over half the screen and follows the logs of the deployment running in the environment, or else its most recent one. On a terminal narrower than 90 columns, the logs take the whole screen.
 
+![A deployment's logs in the side panel](/img/screenshots/constellation-logs.png)
+
 The panel's heading names the instance, the action, and the status. Lines stream in as the deployment writes them. A long line wraps, and the rest of it is indented under the first part. When the deployment ends, the panel keeps its final status: `✓ completed`, `✕ failed`, `✕ aborted`, or `✕ rejected`.
 
 Streaming logs needs a personal access token. With a service account, the logs are read every 2 seconds instead.
@@ -202,6 +208,10 @@ mass dashboard --read-only
 
 Press `5`. The tab lists the deployments of the instances in view, in three sections:
 
+![The Deployments tab with one deployment awaiting approval](/img/screenshots/constellation-deployments.png)
+
+![A proposed deployment's configuration compared with the last provision](/img/screenshots/constellation-deployment-config.png)
+
 | Section | Each row |
 |---|---|
 | **Awaiting approval** | `⏸`, the instance, its environment, the action, who proposed it, how long ago, and the first line of its message |
@@ -230,17 +240,25 @@ The other keys on this tab:
 
 Press `2`. Each runtime has a bar that shows how its instances split across runtime versions: green on the latest version, yellow a patch behind, orange a minor behind, and red a major behind.
 
+![The Runtimes tab](/img/screenshots/constellation-runtimes.png)
+
 Use `↑` and `↓` to pick a runtime. Press `p`, `m`, or `M` to see what a patch, minor, or major release would leave behind. Press `0` to go back.
 
 ## 12. Find what is firing and what can upgrade
 
 Press `3` for every firing alarm in view, with how long it has fired and how much depends on its instance. Press `4` for every instance that can move to a newer bundle version.
 
+![The Upgrades tab](/img/screenshots/constellation-upgrades.png)
+
 On either tab, press `enter` to show the selected row on the map with its blast radius, or `o` to open its instance in the Massdriver web app.
 
 ## 13. Replay the last hour
 
 Press `1` to go back to the map, then press `t`. Pick how far back to go with `←` and `→`, from 5 minutes to 24 hours, and press `enter`.
+
+![Choosing how far back to replay](/img/screenshots/constellation-replay-picker.png)
+
+![A replay running on the map](/img/screenshots/constellation-replay.png)
 
 The audit log plays back onto the map in order. Each event ripples its environment and raises its flash, such as 🚀 for a deployment starting. The ticker shows the time being replayed and a progress bar. Press `]` to speed up, `[` to slow down, and `space` to pause. Press `t` to stop.
 
@@ -266,6 +284,10 @@ Alarms that were already firing when Massdriver Constellation started do not cou
 ## 15. Write up an incident and play it back
 
 Press `w` on the map or on the Alarms tab. The write-up of the incident behind the selected alarm or environment, or else the most recent incident, opens between the header and the key line, rendered from markdown. Nothing is written to disk until you save.
+
+![An incident write-up rendered in the terminal](/img/screenshots/constellation-writeup.png)
+
+![Editing the write-up as markdown](/img/screenshots/constellation-writeup-edit.png)
 
 The write-up has when the incident started and resolved and how long it lasted, the alarm and its message, its blast radius, a timeline of the deployments, alarms, and stash changes in that blast radius from shortly before it fired until it cleared, and sections for the root cause and follow-ups. It ends with the command that plays it back.
 
@@ -298,6 +320,8 @@ mass dashboard --playback incident-billing-dev-app-cpu-high-20261126-1402.json
 
 Massdriver Constellation opens on the recording and replays it on the map. `space` pauses, and `[` and `]` change the speed. Nothing is read from or sent to Massdriver, so approving, rejecting, deploying, and opening the web app are off.
 
+![An incident recording played back offline](/img/screenshots/constellation-playback.png)
+
 ## 16. Export the map
 
 Press `e` on the map. The map as it stands is saved as an SVG in the current directory, named for the organization and the minute, such as `constellation-acme-20261126-0905.svg`.
@@ -311,3 +335,22 @@ When the output is not a terminal, `mass dashboard` prints the environments, fir
 ```bash
 mass dashboard --env billing-dev | less
 ```
+
+## 18. Make the keys yours
+
+Put the keys you want in `~/.config/massdriver/dashboard.yaml`:
+
+```yaml
+keys:
+  follow_logs: [f, L]
+  approve: y
+  deploy: []
+```
+
+`f` and `L` both follow logs, `y` approves, and `d` no longer deploys. The key line, the `?` legend, every box's footer, and the tutorial show the keys you chose. To keep the file somewhere else, pass it with `--keys`:
+
+```bash
+mass dashboard --keys ~/dotfiles/dashboard-keys.yaml
+```
+
+[Key bindings](/guides/dashboard/reference#key-bindings) lists every action.

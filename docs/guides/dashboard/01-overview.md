@@ -51,6 +51,8 @@ Press `?` on any tab to see what the marks and keys mean. Quit with `q` or `ctrl
 
 ## The screen
 
+![Massdriver Constellation centered on an environment, with its instances in the side panel](/img/screenshots/constellation-constellation.png)
+
 From top to bottom:
 
 | Part | What it shows |
