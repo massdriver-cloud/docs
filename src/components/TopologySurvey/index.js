@@ -3,6 +3,7 @@ import Link from "@docusaurus/Link";
 import CodeBlock from "@theme/CodeBlock";
 import { Topology, Canvas } from "@site/src/components/Topology";
 import { BLUEPRINTS, CANVASES, ENVIRONMENT_PATTERNS, SHORT_LIVED, SPECIAL } from "./data";
+import ProjectMap from "./ProjectMap";
 import s from "./styles.module.css";
 
 const T = "/continuous-delivery/topologies";
@@ -210,13 +211,21 @@ function yamlValue(v) {
   return /[,:#{}\[\]]/.test(v) ? JSON.stringify(v) : v;
 }
 
+function blueGreen(a) {
+  return environmentPatterns(a).includes("blue-green");
+}
+
+function projectComponents(a) {
+  const { components } = BLUEPRINTS[a.canvas];
+  return blueGreen(a) ? components.filter((x) => x.id !== "db") : components;
+}
+
 function blueprintYaml(name, a) {
   const bp = BLUEPRINTS[a.canvas];
-  let components = bp.components;
+  const components = projectComponents(a);
   let links = bp.links;
   const comments = [...(bp.comments || [])];
-  if (environmentPatterns(a).includes("blue-green")) {
-    components = components.filter((x) => x.id !== "db");
+  if (blueGreen(a)) {
     links = links.filter((l) => !l.startsWith("db."));
     comments.push("No database component: both colors fill their database slots with a remote reference to the database project.");
   }
@@ -259,6 +268,16 @@ function decode(str) {
   }
 }
 
+function decodeConnections(str) {
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(window.atob(str))));
+    const end = (e) => Array.isArray(e) && Number.isInteger(e[0]) && typeof e[1] === "string";
+    return Array.isArray(parsed) ? parsed.filter((c) => c && end(c.from) && end(c.to)) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
 function Inline({ text }) {
   const parts = text.split(/(`[^`]+`)/g);
   return parts.map((p, i) => (p.startsWith("`") && p.endsWith("`") ? <code key={i}>{p.slice(1, -1)}</code> : p));
@@ -298,19 +317,31 @@ function envSummary(a) {
 
 export default function TopologySurvey() {
   const [projects, setProjects] = useState([freshProject(0)]);
+  const [connections, setConnections] = useState([]);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("projects");
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("projects");
     const restored = q && decode(q);
     if (restored) setProjects(restored);
+    const c = params.get("connections");
+    if (c) setConnections(decodeConnections(c));
   }, []);
 
+  const writeUrl = (key, value) => {
+    const q = new URLSearchParams(window.location.search);
+    if (value) q.set(key, value);
+    else q.delete(key);
+    window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}${window.location.hash}`);
+  };
   const save = (next) => {
     setProjects(next);
-    const q = new URLSearchParams(window.location.search);
-    q.set("projects", encode(next));
-    window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}${window.location.hash}`);
+    writeUrl("projects", encode(next));
+  };
+  const saveConnections = (next) => {
+    setConnections(next);
+    writeUrl("connections", next.length ? encode(next) : "");
   };
 
   const idx = Math.min(current, projects.length - 1);
@@ -331,6 +362,10 @@ export default function TopologySurvey() {
   const remove = () => {
     if (projects.length === 1) return;
     save(projects.filter((_, i) => i !== idx));
+    const shift = (e) => [e[0] > idx ? e[0] - 1 : e[0], e[1]];
+    saveConnections(
+      connections.filter((c) => c.from[0] !== idx && c.to[0] !== idx).map((c) => ({ from: shift(c.from), to: shift(c.to) })),
+    );
     setCurrent(Math.max(0, idx - 1));
   };
 
@@ -339,6 +374,18 @@ export default function TopologySurvey() {
 
   return (
     <div className={s.survey}>
+      {projects.length > 1 && (
+        <ProjectMap
+          projects={projects.map((p, i) => ({
+            name: p.name || `project${i + 1}`,
+            canvas: CANVASES[p.answers.canvas].name,
+            components: projectComponents(p.answers),
+          }))}
+          connections={connections}
+          onChange={saveConnections}
+        />
+      )}
+
       <div className={s.tabs} role="tablist">
         {projects.map((p, i) => (
           <button
