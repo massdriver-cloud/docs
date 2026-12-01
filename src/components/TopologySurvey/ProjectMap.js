@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Link from "@docusaurus/Link";
+import CodeBlock from "@theme/CodeBlock";
 import { layout } from "./layout";
 import s from "./styles.module.css";
 
@@ -50,7 +51,8 @@ function Picker({ projects, value, onChange, exclude, label }) {
   );
 }
 
-export default function ProjectMap({ projects, connections, onChange }) {
+export default function ProjectMap({ projects, connections, onChange, terraform }) {
+  const [showTerraform, setShowTerraform] = useState(false);
   const [from, setFrom] = useState([0, projects[0].components[0]?.id]);
   const [to, setTo] = useState([1, projects[1].components[0]?.id]);
 
@@ -100,69 +102,85 @@ export default function ProjectMap({ projects, connections, onChange }) {
         <Link to="/continuous-delivery/topologies/projects">Projects That Work Together</Link>.
       </p>
 
-      <div className={s.mapScroll}>
-        <svg
-          className={s.mapSvg}
-          viewBox={`-2 -2 ${width + 4} ${height + 4}`}
-          style={{ minWidth: columns * 170, maxWidth: columns * (BOX_W + GAP) }}
-          role="img"
-          aria-label={
-            shown.length
-              ? shown
-                  .map((c) => `${projects[c.from[0]].name}.${c.from[1]} to ${projects[c.to[0]].name}.${c.to[1]}`)
-                  .join(", ")
-              : projects.map((p) => p.name).join(", ")
-          }
+      <div className={s.mapFrame}>
+        <button
+          type="button"
+          className={s.mapButton}
+          aria-expanded={showTerraform}
+          onClick={() => setShowTerraform(!showTerraform)}
         >
-          <defs>
-            <marker
-              id="project-map-arrow"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 0 L 10 5 L 0 10 z" className={s.mapArrow} />
-            </marker>
-          </defs>
-          {boxes.map(({ project: i, x: left, y: top }) => {
-            const p = projects[i];
-            return (
-              <g key={i} transform={`translate(${left} ${top})`}>
-                <clipPath id={`project-map-clip-${i}`}>
-                  <rect x="1" y="0" width={BOX_W - 2} height={boxH(p)} />
-                </clipPath>
-                <rect className={s.mapBox} width={BOX_W} height={boxH(p)} rx="6" />
-                <g clipPath={`url(#project-map-clip-${i})`}>
-                  <text className={s.mapTitle} x="12" y="22">
-                    {p.name.length > 14 ? `${p.name.slice(0, 13)}…` : p.name}
-                  </text>
-                  <text className={s.mapCanvas} x={BOX_W - 12} y="22" textAnchor="end">
-                    {p.canvas}
-                  </text>
-                  <line className={s.mapRule} x1="0" x2={BOX_W} y1={HEAD_H - 4} y2={HEAD_H - 4} />
-                  {p.components.map((x, r) => (
-                    <text
-                      key={x.id}
-                      className={used.has(`${i}.${x.id}`) ? s.mapRowUsed : s.mapRow}
-                      x="12"
-                      y={HEAD_H + r * ROW_H + ROW_H / 2 + 5}
-                    >
-                      {x.id}
-                      <tspan className={s.mapRowName}> {x.name}</tspan>
+          {showTerraform ? "Hide Terraform" : "Terraform for all projects"}
+        </button>
+        <div className={s.mapScroll}>
+          <svg
+            className={s.mapSvg}
+            viewBox={`-2 -2 ${width + 4} ${height + 4}`}
+            style={{ minWidth: columns * 170, maxWidth: columns * (BOX_W + GAP) }}
+            role="img"
+            aria-label={
+              shown.length
+                ? shown
+                    .map((c) => `${projects[c.from[0]].name}.${c.from[1]} to ${projects[c.to[0]].name}.${c.to[1]}`)
+                    .join(", ")
+                : projects.map((p) => p.name).join(", ")
+            }
+          >
+            <defs>
+              <marker
+                id="project-map-arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 10 5 L 0 10 z" className={s.mapArrow} />
+              </marker>
+            </defs>
+            {boxes.map(({ project: i, x: left, y: top }) => {
+              const p = projects[i];
+              return (
+                <g key={i} transform={`translate(${left} ${top})`}>
+                  <clipPath id={`project-map-clip-${i}`}>
+                    <rect x="1" y="0" width={BOX_W - 2} height={boxH(p)} />
+                  </clipPath>
+                  <rect className={s.mapBox} width={BOX_W} height={boxH(p)} rx="6" />
+                  <g clipPath={`url(#project-map-clip-${i})`}>
+                    <text className={s.mapTitle} x="12" y="22">
+                      {p.name.length > 14 ? `${p.name.slice(0, 13)}…` : p.name}
                     </text>
-                  ))}
+                    <text className={s.mapCanvas} x={BOX_W - 12} y="22" textAnchor="end">
+                      {p.canvas}
+                    </text>
+                    <line className={s.mapRule} x1="0" x2={BOX_W} y1={HEAD_H - 4} y2={HEAD_H - 4} />
+                    {p.components.map((x, r) => (
+                      <text
+                        key={x.id}
+                        className={used.has(`${i}.${x.id}`) ? s.mapRowUsed : s.mapRow}
+                        x="12"
+                        y={HEAD_H + r * ROW_H + ROW_H / 2 + 5}
+                      >
+                        {x.id}
+                        <tspan className={s.mapRowName}> {x.name}</tspan>
+                      </text>
+                    ))}
+                  </g>
                 </g>
-              </g>
-            );
-          })}
-          {shown.map((c) => (
-            <path key={key(c)} d={route(c, rowY)} className={s.mapLine} markerEnd="url(#project-map-arrow)" />
-          ))}
-        </svg>
+              );
+            })}
+            {shown.map((c) => (
+              <path key={key(c)} d={route(c, rowY)} className={s.mapLine} markerEnd="url(#project-map-arrow)" />
+            ))}
+          </svg>
+        </div>
       </div>
+
+      {showTerraform && (
+        <CodeBlock language="hcl" title="main.tf">
+          {terraform}
+        </CodeBlock>
+      )}
 
       <div className={s.connectRow}>
         <Picker projects={projects} value={f} onChange={chooseFrom} label="From" />

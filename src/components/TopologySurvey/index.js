@@ -3,6 +3,7 @@ import Link from "@docusaurus/Link";
 import CodeBlock from "@theme/CodeBlock";
 import { Topology, Canvas } from "@site/src/components/Topology";
 import { BLUEPRINTS, CANVASES, ENVIRONMENT_PATTERNS, SHORT_LIVED, SPECIAL } from "./data";
+import { terraformFile } from "./terraform";
 import ProjectMap from "./ProjectMap";
 import s from "./styles.module.css";
 
@@ -84,6 +85,74 @@ const QUESTIONS = [
 ];
 
 const DEFAULT_ANSWERS = { canvas: "application", envs: "stages", prod: "inplace", infra: "platform", forks: [], state: "no", special: [] };
+
+const PRESETS = [
+  {
+    name: "Shared platform",
+    body: "A platform team runs the network and the cluster. Each product team owns a service project, deploys it through dev, staging and prod, and opens a preview for each pull request.",
+    projects: [
+      ["org", { canvas: "organization" }],
+      ["network", { canvas: "network" }],
+      ["compute", { canvas: "compute" }],
+      ["catalog", { forks: ["previews"] }],
+      ["checkout", { forks: ["previews"] }],
+    ],
+    connections: [
+      ["network.vpc", "compute.cluster"],
+      ["compute.cluster", "catalog.api"],
+      ["compute.cluster", "checkout.api"],
+      ["org.registry", "checkout.api"],
+      ["catalog.api", "checkout.api"],
+    ],
+  },
+  {
+    name: "Enterprise boundaries",
+    body: "Network, compute and application teams are separate, with their own access and release timing. Search runs in two production regions with a standby, documents release blue/green, and billing deploys by stage.",
+    projects: [
+      ["network", { canvas: "network" }],
+      ["compute", { canvas: "compute" }],
+      ["search", { envs: "stages-regions", prod: "standby", forks: ["previews"] }],
+      ["documents", { prod: "blue-green", forks: ["previews"], state: "yes" }],
+      ["billing", { forks: ["previews"] }],
+    ],
+    connections: [
+      ["network.vpc", "compute.cluster"],
+      ["compute.cluster", "search.api"],
+      ["compute.cluster", "documents.api"],
+      ["compute.cluster", "billing.api"],
+      ["network.vpc", "billing.db"],
+      ["documents.api", "search.worker"],
+      ["search.api", "billing.api"],
+    ],
+  },
+  {
+    name: "Dedicated tenants",
+    body: "A SaaS vendor serves most customers from a shared pool and gives each enterprise customer an environment of its own. A control plane manages the tenants, and the edge sends each customer to its environment.",
+    projects: [
+      ["network", { canvas: "network" }],
+      ["compute", { canvas: "compute" }],
+      ["controlplane", { forks: ["previews"] }],
+      ["tenants", { canvas: "tenant", envs: "pool-and-dedicated" }],
+      ["edge", { canvas: "edge" }],
+    ],
+    connections: [
+      ["network.vpc", "compute.cluster"],
+      ["compute.cluster", "controlplane.api"],
+      ["compute.cluster", "tenants.runtime"],
+      ["controlplane.api", "tenants.runtime"],
+      ["tenants.runtime", "edge.lb"],
+    ],
+  },
+];
+
+function loadPreset(preset) {
+  const projects = preset.projects.map(([name, answers]) => ({ name, answers: { ...DEFAULT_ANSWERS, ...answers } }));
+  const at = (end) => {
+    const [project, component] = end.split(".");
+    return [projects.findIndex((p) => p.name === project), component];
+  };
+  return { projects, connections: preset.connections.map(([from, to]) => ({ from: at(from), to: at(to) })) };
+}
 
 function freshProject(i) {
   return { name: i === 0 ? "billing" : `project${i + 1}`, answers: { ...DEFAULT_ANSWERS } };
@@ -230,10 +299,6 @@ function recommend(a) {
   return { canvas, patterns, forks, together, fixes };
 }
 
-function yamlValue(v) {
-  return /[,:#{}\[\]]/.test(v) ? JSON.stringify(v) : v;
-}
-
 function blueGreen(a) {
   return environmentPatterns(a).includes("blue-green");
 }
@@ -243,31 +308,45 @@ function projectComponents(a) {
   return blueGreen(a) ? components.filter((x) => x.id !== "db") : components;
 }
 
-function blueprintYaml(name, a) {
+function environmentIds(a) {
+  switch (a.canvas) {
+    case "organization":
+      return ["global"];
+    case "network":
+    case "compute":
+      return ["nonuseast", "produseast", "prodeuwest"];
+    case "shared":
+      return ["nonprod", "prod"];
+    case "data":
+      return ["dev", "prod"];
+    case "edge":
+      return ["dev", "staging", "prod"];
+    case "tenant":
+      return { customers: ["acme", "globex", "initech"], "pool-and-dedicated": ["pool", "acme"], cells: ["cell1", "cell2", "cell3"] }[
+        envAnswer(a)
+      ];
+    default: {
+      const env = envAnswer(a);
+      if (env === "cells") return ["cell1", "cell2", "cell3"];
+      if (env === "sites") return ["store1", "store2", "store3"];
+      const prod = { stages: ["prod"], "stages-regions": ["produseast", "prodeuwest"], regions: ["useast", "euwest"] }[env];
+      const nonprod = env === "regions" ? [] : ["dev", "staging"];
+      if (a.prod === "blue-green") return [...nonprod, "blue", "green"];
+      if (a.prod === "standby") return [...nonprod, ...(env === "stages" ? ["primary"] : prod), "standby"];
+      return [...nonprod, ...prod];
+    }
+  }
+}
+
+function terraformProject(name, a, incoming) {
   const bp = BLUEPRINTS[a.canvas];
-  const components = projectComponents(a);
-  let links = bp.links;
   const comments = [...(bp.comments || [])];
+  let links = bp.links;
   if (blueGreen(a)) {
     links = links.filter((l) => !l.startsWith("db."));
     comments.push("No database component: both colors fill their database slots with a remote reference to the database project.");
   }
-  const idWidth = Math.max(...components.map((x) => x.id.length)) + 1;
-  const fromWidth = Math.max(0, ...links.map((l) => l.split(" -> ")[0].length));
-  return [
-    "# Pre-alpha: this file format is a proposal in an RFC. Massdriver does not read it yet.",
-    "# Bundle names are examples. Use the bundles in your organization.",
-    "version: 1",
-    `project: ${name || "project"}`,
-    ...comments.map((x) => `# ${x}`),
-    "components:",
-    ...components.map((x) => `  ${`${x.id}:`.padEnd(idWidth)} { bundle: ${x.bundle}, name: ${yamlValue(x.name)} }`),
-    "links:",
-    ...links.map((l) => {
-      const [from, to] = l.split(" -> ");
-      return `  - ${from.padEnd(fromWidth)} -> ${to}`;
-    }),
-  ].join("\n");
+  return { name, environments: environmentIds(a), components: projectComponents(a), links, comments, incoming };
 }
 
 function encode(projects) {
@@ -424,11 +503,49 @@ export default function TopologySurvey() {
     setCurrent(projects.length);
   };
 
+  const names = projects.map((p, i) => p.name || `project${i + 1}`);
+  const tfProjects = projects.map((p, i) =>
+    terraformProject(
+      names[i],
+      p.answers,
+      connections
+        .filter((c) => c.to[0] === i && c.from[0] !== i && projects[c.from[0]])
+        .map((c) => ({ from: `${names[c.from[0]]}.${c.from[1]}`, to: c.to[1] })),
+    ),
+  );
+
   const r = recommend(a);
   const primary = r.patterns.find((p) => p.diagram);
 
   return (
     <div className={s.survey}>
+      <section className={s.presets}>
+        <h4 className={s.sectionTitle}>Start from an example</h4>
+        <ul className={s.cards}>
+          {PRESETS.map((preset) => (
+            <li key={preset.name} className={s.card}>
+              <span className={s.cardTitle}>{preset.name}</span>
+              <p className={s.cardText}>{preset.body}</p>
+              <p className={s.need}>
+                {preset.projects.map(([name]) => name).join(", ")}{" "}
+                <button
+                  type="button"
+                  className={s.needAdd}
+                  onClick={() => {
+                    const loaded = loadPreset(preset);
+                    save(loaded.projects);
+                    saveConnections(loaded.connections);
+                    setCurrent(0);
+                  }}
+                >
+                  Load
+                </button>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {projects.length > 1 && (
         <ProjectMap
           projects={projects.map((p, i) => ({
@@ -439,6 +556,7 @@ export default function TopologySurvey() {
           }))}
           connections={connections}
           onChange={saveConnections}
+          terraform={terraformFile(tfProjects)}
         />
       )}
 
@@ -536,14 +654,9 @@ export default function TopologySurvey() {
         <Section title="Works with" items={r.together} onAdd={addFor} />
 
         <section className={s.section}>
-          <h4 className={s.sectionTitle}>
-            Blueprint file <span className={s.multiTag}>pre-alpha</span>
-          </h4>
-          <p className={s.cardText}>
-            The file format is a proposal in an RFC. Massdriver does not read it yet.
-          </p>
-          <CodeBlock language="yaml" title="blueprint.yaml">
-            {blueprintYaml(project.name, a)}
+          <h4 className={s.sectionTitle}>Terraform</h4>
+          <CodeBlock language="hcl" title={`${names[idx]}.tf`}>
+            {terraformFile([tfProjects[idx]])}
           </CodeBlock>
         </section>
       </div>
