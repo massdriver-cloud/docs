@@ -72,7 +72,7 @@ Liquid template that names every provisioned cloud resource, e.g. `{{attrs.team}
 
 
 #### [<code style={{ fontWeight: 'normal' }}>OrganizationSettings.<b>defaultTags</b></code>](#default-tags)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> \{#default-tags\} 
-Attribute keys whose values are sent to deployments as default tags. `managed-by` and `md-instance` are always sent.
+Attribute keys whose values are sent to deployments as default tags. `managed-by` and `md-instance` are always sent. Add `md-organization` to send the organization's identifier, which tells apart resources from organizations that deploy to the same cloud account.
 
 
 
