@@ -15,7 +15,7 @@ Massdriver Constellation draws the same [widgets](/guides/annotations/widgets) a
 
 ## The stash feed
 
-Massdriver Constellation reads the stash of every project, environment, component, and instance in view once, then streams each key as it is set or deleted. It opens one stream for each environment in view, and moves them when the view moves. Each time it reads the map or the status of what is in view, and whenever a dropped stream comes back, it reads the whole stash again to catch anything a stream missed.
+Massdriver Constellation reads the stash of every project, environment, and instance in view once, then streams each key as it is set or deleted. It opens one stream for each environment in view, and moves them when the view moves. Each time it reads the map or the status of what is in view, and whenever a dropped stream comes back, it reads the whole stash again to catch anything a stream missed.
 
 ### Streaming or polling
 
@@ -91,7 +91,7 @@ If the reason cannot be saved, the deployment is still rejected, and the footer 
 Massdriver Constellation also shows the annotations you pin in the web app:
 
 - **Widgets you pin** read any stash key, not only the well-known ones, including a field of a JSON entry and a number written as text. A widget you pin replaces the automatic widget in the same spot. If yours has no value, the automatic one shows.
-- **Notes** render their Liquid template with the same namespaces as the canvas: `project`, `environment`, `component`, `instance`, `source`, and `destination`. Markdown becomes plain text, links keep their text, and images are dropped.
+- **Notes** render their Liquid template with the same namespaces as the canvas: `project`, `environment`, `instance`, `source`, and `destination`. Markdown becomes plain text, links keep their text, and images are dropped.
 
 | A note pinned to | Shows in the side panel |
 |---|---|

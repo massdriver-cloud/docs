@@ -11,9 +11,9 @@ sidebar_label: Overview
 This feature is alpha. Names, fields, and behavior can change or be removed at any time without notice.
 :::
 
-The stash keeps small values about your infrastructure next to the project, environment, component, instance, or deployment they describe. People, the Massdriver UI, the CLI, automations, and later deployment steps can all read them.
+The stash keeps small values about your infrastructure next to the project, environment, instance, or deployment they describe. People, the Massdriver UI, the CLI, automations, and later deployment steps can all read them.
 
-Each project, environment, component, instance, and deployment has its own stash. A stash holds key and value entries, such as `db/hostname` = `billing-dev.cluster-abc.us-east-1.rds.amazonaws.com` or `md/v1/health` = `{"state": "healthy"}`. Massdriver keeps an entry until you delete it or until it expires.
+Each project, environment, instance, and deployment has its own stash. A stash holds key and value entries, such as `db/hostname` = `billing-dev.cluster-abc.us-east-1.rds.amazonaws.com` or `md/v1/health` = `{"state": "healthy"}`. Massdriver keeps an entry until you delete it or until it expires.
 
 ## Who writes to the stash
 
@@ -154,9 +154,9 @@ The stash has its own [access control](/platform-operations/security/access-cont
 | `stash:write` | Set and delete entries |
 | `stash:export` | Read sensitive values |
 
-Each action is checked against the entity that holds the entries: the project, environment, component, or instance. A deployment's entries belong to its instance. Conditions on that entity's attributes apply. `stash:view` does not come with `project:view`. Grant it on its own.
+Each action is checked against the entity that holds the entries: the project, environment, or instance. A deployment's entries belong to its instance. Conditions on that entity's attributes apply. `stash:view` does not come with `project:view`. Grant it on its own.
 
-A deployment's own credentials do not use these actions. A deployment can read and write the stash of that deployment and of its instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies, without their sensitive values.
+A deployment's own credentials do not use these actions. A deployment can read and write the stash of that deployment and of its instance, environment, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies, without their sensitive values.
 
 ## Events
 
@@ -170,7 +170,6 @@ Each set and delete sends an event. An entry that expires sends no event. A key 
 |---|---|
 | Project | `projectEvents` |
 | Environment | `projectEvents`, `environmentEvents` |
-| Component | `projectEvents` |
 | Instance | `environmentEvents`, `instanceEvents` |
 | Deployment | `environmentEvents`, `instanceEvents`, `deploymentEvents` |
 

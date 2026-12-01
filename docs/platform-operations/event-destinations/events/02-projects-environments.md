@@ -233,7 +233,7 @@ Secret events have no attributes. To select one instance, use `instance_id`.
 
 ## Stash entry
 
-A [stash](/guides/stash) entry is a key and a value on a project, environment, component, instance, or deployment.
+A [stash](/guides/stash) entry is a key and a value on a project, environment, instance, or deployment.
 
 | Event type | Occurs when |
 |---|---|
@@ -251,7 +251,7 @@ A [stash](/guides/stash) entry is a key and a value on a project, environment, c
 | `immutable` | boolean | `true` when the key cannot be set again until the entry expires or is deleted. |
 | `sensitive` | boolean | `true` when the value is encrypted. |
 | `expires_at` | time or null | When the entry expires. `null` when it has no TTL. |
-| `scope` | object | The entity that holds the entry. `kind` is `project`, `environment`, `component`, `instance`, or `deployment`. `id` is its identifier, or its ID for a deployment. |
+| `scope` | object | The entity that holds the entry. `kind` is `project`, `environment`, `instance`, or `deployment`. `id` is its identifier, or its ID for a deployment. |
 | `value` | string or null | The value. `null` when the entry is sensitive. |
 | `data` | object or null | The value parsed as JSON, for a `json` entry. `null` when the entry is sensitive. |
 | `updated_at` | time | |

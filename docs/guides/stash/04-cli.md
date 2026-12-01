@@ -31,11 +31,11 @@ The scope is an identifier. Its shape tells the kind of entity:
 | Scope | Kind |
 |---|---|
 | `billing` | Project |
-| `billing-dev` | Environment or component |
+| `billing-dev` | Environment |
 | `billing-dev-app` | Instance |
 | A UUID | Deployment |
 
-An environment and a component have the same shape. The CLI looks up both. When both exist, add a prefix to choose one: `env:billing-app` or `component:billing-app`. The prefixes `project:`, `env:`, `environment:`, `component:`, `instance:`, and `deployment:` are always accepted.
+You can also add a prefix to name the kind: `project:`, `env:`, `environment:`, `instance:`, or `deployment:`.
 
 ## get
 

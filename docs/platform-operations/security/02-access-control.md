@@ -269,7 +269,7 @@ Prefer system attributes such as `md-environment: [prod]` over `md-id` wildcards
 | resource        | `md-id`, `md-project`, `md-environment`, `md-component`, `md-repo`, `md-instance`, `md-bundle`, `md-resource-type` | `:project`, `:environment`, `:component` |
 | repo            | `md-id`, `md-repo`                                               | `:repo`                                        |
 | resource_type   | `md-id`                                                          | (none today)                                   |
-| stash           | The row of the entity that holds the entries: project, environment, component, or instance | The row of that entity |
+| stash           | The row of the entity that holds the entries: project, environment, or instance | The row of that entity |
 
 **Cascade**: a custom attribute registered at scope `:project` is reachable on every descendant — environment, component, instance, resource — because the project's value flows down. Setting `team: payments` at the project level means every instance in that project carries `team=payments` for policy matching, even though the value isn't physically stored on each instance row.
 
@@ -362,7 +362,7 @@ Resource-type repos are not shared through grants — grants are a bundle→proj
 
 ### Stash
 
-A [stash](/guides/stash) holds key and value entries on a project, environment, component, or instance. The entries of a deployment belong to its instance. Massdriver checks each stash action against the entity that holds the entries. So a condition such as `md-environment: [prod]`, or a custom attribute, applies to the stashes of the entities that match.
+A [stash](/guides/stash) holds key and value entries on a project, environment, or instance. The entries of a deployment belong to its instance. Massdriver checks each stash action against the entity that holds the entries. So a condition such as `md-environment: [prod]`, or a custom attribute, applies to the stashes of the entities that match.
 
 `project:view` does not include `stash:view`. Grant it on its own.
 
@@ -372,7 +372,7 @@ A [stash](/guides/stash) holds key and value entries on a project, environment, 
 | `stash:write` | Set and delete stash entries |
 | `stash:export` | Read sensitive stash values |
 
-A deployment's own credentials do not use these permissions. A deployment can read and write the stashes of its deployment, instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies. It cannot read the sensitive values in those stashes.
+A deployment's own credentials do not use these permissions. A deployment can read and write the stashes of its deployment, instance, environment, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies. It cannot read the sensitive values in those stashes.
 
 ### Organization
 

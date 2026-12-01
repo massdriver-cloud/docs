@@ -13,7 +13,7 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 The stash operations are in the V2 GraphQL API. Their names start with `alpha`. For authentication, see [Authentication](/api/graphql/guides/authentication).
 
-Each operation names a stash with a scope. Set exactly one field of the scope: `project`, `environment`, `component`, `instance`, or `deployment`. A deployment is its UUID. The others are identifiers, such as `billing-dev-app`.
+Each operation names a stash with a scope. Set exactly one field of the scope: `project`, `environment`, `instance`, or `deployment`. A deployment is its UUID. The others are identifiers, such as `billing-dev-app`.
 
 ## alphaStashEntry
 
@@ -66,7 +66,7 @@ query {
 
 ## alphaSetStashEntry
 
-Sets a key. You need `stash:write`. The input replaces the whole entry. A deployment's own token can set keys on that deployment and on its instance, environment, component, and project. The mutation fails when the key has an immutable entry that has not expired, or when the stash has its maximum number of keys.
+Sets a key. You need `stash:write`. The input replaces the whole entry. A deployment's own token can set keys on that deployment and on its instance, environment, and project. The mutation fails when the key has an immutable entry that has not expired, or when the stash has its maximum number of keys.
 
 ```graphql
 mutation {
@@ -100,7 +100,7 @@ mutation {
 
 ## alphaStashEvents
 
-A subscription to entries that are set or deleted in a project. You need `stash:view` on the project, and on the environment when you pass `environmentId`. An event's `entry` is null when you do not have `stash:view` on the entity that holds it. Without `environmentId`, you get events for the project, its environments, and its components. With `environmentId`, you also get events for that environment's instances and their deployments.
+A subscription to entries that are set or deleted in a project. You need `stash:view` on the project, and on the environment when you pass `environmentId`. An event's `entry` is null when you do not have `stash:view` on the entity that holds it. Without `environmentId`, you get events for the project and its environments. With `environmentId`, you also get events for that environment's instances and their deployments.
 
 The `action` is `SET` or `DELETED`. A sensitive value is always null in an event. An entry that expires sends no event.
 

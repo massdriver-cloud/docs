@@ -251,7 +251,7 @@ There is no `updateGrant`. Grants are immutable: delete and re-create one to cha
 
 ## Stash
 
-Each stash action is checked on the entity that holds the entries: the project, environment, component, or instance. For a deployment's entries, it is checked on the deployment's instance. A deployment's own credentials do not use these actions.
+Each stash action is checked on the entity that holds the entries: the project, environment, or instance. For a deployment's entries, it is checked on the deployment's instance. A deployment's own credentials do not use these actions.
 
 | Operation | Type | Required permission(s) | Notes |
 |---|---|---|---|

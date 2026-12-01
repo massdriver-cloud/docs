@@ -42,7 +42,7 @@ The namespaces you can use depend on where the note is pinned.
 |---|---|
 | A project | `project` |
 | An environment | `project`, `environment` |
-| An instance | `project`, `environment`, `component`, `instance` |
+| An instance | `project`, `environment`, `instance` |
 | A line | `project`, `environment`, `source`, `destination` |
 
 On a line, `source` is the instance at the start of the line and `destination` is the instance at the end.
@@ -51,7 +51,7 @@ Each namespace also has an `id`, such as `{{ instance.id }}`.
 
 ### Insert a value from the editor
 
-The note editor lists the keys in each stash. Choose a stash in the **Stash** list, for example **Instance**, **Component**, **Environment**, or **Project**. Click a key to insert its value tag. A JSON entry also shows a button for each top-level field. Click a field to insert a tag for that field, such as `{{ instance.stash["md/v1/traffic"].rps }}`. A field whose name is not a plain identifier uses bracket access, such as `{{ instance.stash["stats"]["p95-ms"] }}`.
+The note editor lists the keys in each stash. Choose a stash in the **Stash** list, for example **Instance**, **Environment**, or **Project**. Click a key to insert its value tag. A JSON entry also shows a button for each top-level field. Click a field to insert a tag for that field, such as `{{ instance.stash["md/v1/traffic"].rps }}`. A field whose name is not a plain identifier uses bracket access, such as `{{ instance.stash["stats"]["p95-ms"] }}`.
 
 ### Text and JSON entries
 
