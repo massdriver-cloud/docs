@@ -129,9 +129,14 @@ function recommend(a) {
   const together = [];
   const fixes = [];
 
+  const self = "self";
   if (["network", "compute"].includes(a.canvas)) {
+    const network = a.canvas === "network";
     together.push({
       name: "Platform Layer",
+      add: network
+        ? { need: "build the cluster", projects: [{ canvas: "compute" }], links: [[self, "vpc", 0, "cluster"]] }
+        : { need: "build the network", projects: [{ canvas: "network" }], links: [[0, "vpc", self, "cluster"]] },
       to: `${T}/projects#platform-layer`,
       body: "Its resources are environment defaults for the environments of application projects. Several application environments can share one platform environment, such as `nonprod`.",
     });
@@ -147,6 +152,14 @@ function recommend(a) {
     if (a.infra === "platform") {
       together.push({
         name: "Platform Layer",
+        add: {
+          need: "build the network and cluster",
+          projects: [{ canvas: "network" }, { canvas: "compute" }],
+          links: [
+            [0, "vpc", 1, "cluster"],
+            [1, "cluster", self, null],
+          ],
+        },
         to: `${T}/projects#platform-layer`,
         body: "Each environment sets the platform's network and cluster as environment defaults. They never appear on this blueprint.",
       });
@@ -167,6 +180,11 @@ function recommend(a) {
   if (a.canvas === "application" || a.canvas === "tenant") {
     together.push({
       name: "Singleton",
+      add: {
+        need: "build the registry and other company-wide resources",
+        projects: [{ canvas: "organization" }],
+        links: [[0, "registry", self, null]],
+      },
       to: `${T}/projects#singleton`,
       body: "The container registry and other company-wide resources come from the organization project as environment defaults.",
     });
@@ -174,6 +192,7 @@ function recommend(a) {
   if (a.canvas === "tenant") {
     together.push({
       name: "Control plane",
+      add: { need: "build the control plane", projects: [{ canvas: "application" }], links: [[0, "api", self, "runtime"]] },
       to: `${T}/canvas-design#application`,
       body: "The shared control plane is an application project with one environment per stage. Each tenant environment holds a remote reference to it.",
     });
@@ -181,6 +200,7 @@ function recommend(a) {
   if (patterns.some((p) => p.key === "blue-green")) {
     together.push({
       name: "Database project",
+      add: { need: "build the database project", projects: [{ canvas: "shared" }], links: [[0, "sharedb", self, null]] },
       to: `${T}/environments#blue-green`,
       body: "The database leaves this blueprint for a project with one environment per stage. Both colors fill their database slot with a remote reference to it.",
     });
@@ -188,6 +208,7 @@ function recommend(a) {
   if (patterns.some((p) => p.key === "standby" || p.key === "blue-green") || a.canvas === "edge") {
     together.push({
       name: "Edge",
+      add: a.canvas === "edge" ? null : { need: "build the edge", projects: [{ canvas: "edge" }], links: [[self, null, 0, "lb"]] },
       to: `${T}/canvas-design#edge`,
       body: "The traffic switch for failover and blue/green lives in the edge project, with a remote reference to each production environment.",
     });
@@ -201,7 +222,8 @@ function recommend(a) {
   }
   (a.special || []).forEach((k) => {
     const x = SPECIAL[k];
-    (x.warn ? fixes : together).push(x);
+    const copy = { copy: true, special: (a.special || []).filter((s) => s !== k) };
+    (x.warn ? fixes : together).push(x.need ? { ...x, add: { need: x.need, projects: [copy], links: [] } } : x);
   });
 
   return { canvas, patterns, forks, together, fixes };
@@ -283,7 +305,7 @@ function Inline({ text }) {
   return parts.map((p, i) => (p.startsWith("`") && p.endsWith("`") ? <code key={i}>{p.slice(1, -1)}</code> : p));
 }
 
-function Card({ item, tone }) {
+function Card({ item, tone, onAdd }) {
   return (
     <li className={`${s.card} ${tone ? s[tone] : ""}`}>
       <Link className={s.cardTitle} to={item.to}>
@@ -292,18 +314,26 @@ function Card({ item, tone }) {
       <p className={s.cardText}>
         <Inline text={item.body} />
       </p>
+      {item.add && onAdd && (
+        <p className={s.need}>
+          Need to {item.add.need}?{" "}
+          <button type="button" className={s.needAdd} onClick={() => onAdd(item.add)}>
+            Add
+          </button>
+        </p>
+      )}
     </li>
   );
 }
 
-function Section({ title, items, tone }) {
+function Section({ title, items, tone, onAdd }) {
   if (!items.length) return null;
   return (
     <section className={s.section}>
       <h4 className={s.sectionTitle}>{title}</h4>
       <ul className={s.cards}>
         {items.map((item) => (
-          <Card key={item.name} item={item} tone={tone} />
+          <Card key={item.name} item={item} tone={tone} onAdd={onAdd} />
         ))}
       </ul>
     </section>
@@ -367,6 +397,30 @@ export default function TopologySurvey() {
       connections.filter((c) => c.from[0] !== idx && c.to[0] !== idx).map((c) => ({ from: shift(c.from), to: shift(c.to) })),
     );
     setCurrent(Math.max(0, idx - 1));
+  };
+
+  const addFor = (spec) => {
+    const taken = new Set(projects.map((p) => p.name));
+    let n = 1;
+    const nextName = () => {
+      while (taken.has(`newproject${n}`)) n += 1;
+      taken.add(`newproject${n}`);
+      return `newproject${n}`;
+    };
+    const added = spec.projects.map(({ copy, ...answers }) => ({
+      name: nextName(),
+      answers: copy ? { ...a, ...answers } : { ...DEFAULT_ANSWERS, ...answers },
+    }));
+    const next = [...projects, ...added];
+    const at = (end) => (end === "self" ? idx : projects.length + end);
+    const first = (i) => projectComponents(next[i].answers)[0].id;
+    const links = spec.links.map(([f, fc, t, tc]) => ({
+      from: [at(f), fc || first(at(f))],
+      to: [at(t), tc || first(at(t))],
+    }));
+    save(next);
+    if (links.length) saveConnections([...connections, ...links]);
+    setCurrent(projects.length);
   };
 
   const r = recommend(a);
@@ -477,7 +531,7 @@ export default function TopologySurvey() {
         <Section title="Fix first" items={r.fixes} tone="warn" />
         <Section title="Environments" items={r.patterns} />
         <Section title="Short-lived environments" items={r.forks} />
-        <Section title="Works with" items={r.together} />
+        <Section title="Works with" items={r.together} onAdd={addFor} />
 
         <section className={s.section}>
           <h4 className={s.sectionTitle}>
