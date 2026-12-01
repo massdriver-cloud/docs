@@ -9,6 +9,7 @@ import s from "./styles.module.css";
 const T = "/continuous-delivery/topologies";
 const RUNS_ON_PLATFORM = ["application", "tenant", "data"];
 const FORKABLE = ["application", "tenant", "data"];
+const MAP_TIERS = { organization: 0, network: 0, compute: 1, shared: 1, application: 2, tenant: 2, data: 2, edge: 3 };
 
 const QUESTIONS = [
   {
@@ -379,6 +380,7 @@ export default function TopologySurvey() {
           projects={projects.map((p, i) => ({
             name: p.name || `project${i + 1}`,
             canvas: CANVASES[p.answers.canvas].name,
+            tier: MAP_TIERS[p.answers.canvas],
             components: projectComponents(p.answers),
           }))}
           connections={connections}
