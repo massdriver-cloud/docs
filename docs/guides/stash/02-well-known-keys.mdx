@@ -78,6 +78,8 @@ The `alphaWidgetCatalog` query returns these keys, their versions, and their sch
 
 Set on an instance. Format: JSON. Shows the [status dot](/guides/annotations/widgets#status-dot).
 
+![The Signals tab of an instance whose health is Backfilling, with a purple dot](/img/screenshots/stash-health.png)
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -235,6 +237,8 @@ mass alpha stash set billing-dev.md/v1/links '{"links": [{"label": "Grafana", "u
 ## `md/v1/urls`
 
 Set on an instance. Format: JSON. Widget name: `instance.urls`. Shows [instance links](/guides/annotations/widgets#instance-links).
+
+![The Docs and App buttons in an instance panel](/img/screenshots/stash-urls.png)
 
 ```json
 {
@@ -783,7 +787,11 @@ Keys that start with `md/` do not show as metadata rows. The UI shows deployment
 | `md/v1/source` | **Source** with the repository and ref, a link to the commit, and the commit message |
 | `md/v1/state_lock` | **State lock** with the status and the holder |
 
+![The Results section of a deployment, with steps, changes, compliance, policy, vulnerabilities, tests, cost estimate, source, and state lock](/img/screenshots/stash-deployment-results.png)
+
 **Instance Signals tab.** A card shows the results of the instance's latest deployment that has results: the status of each step, the changes, the worst finding, and the cost change. **From** links to that deployment, such as **Deployment 4f6e2a3c**. The card also shows the instance's `md/v1/drift` status, with when it was checked, and its `md/v1/release` version and image, with when it was deployed.
+
+![The Signals tab of an instance, with the results of its latest deployment, its drift, and its release](/img/screenshots/stash-instance-results.png)
 
 **Canvas.** A warning badge shows on an instance node only when something is wrong in its latest deployment or its drift:
 
@@ -1281,6 +1289,8 @@ mass alpha stash set "$MASSDRIVER_INSTANCE_ID.md/v1/release" \
 ### `md/v1/ui-ephemeral-notice`
 
 A short notice that something happened to a project or an environment. Set on a project or an environment. Format: JSON. Widget names: `project.notice` and `environment.notice`.
+
+![Two notices in the notices menu: an environment was created, and an instance was deployed](/img/screenshots/stash-notices.png)
 
 Massdriver writes this key:
 
