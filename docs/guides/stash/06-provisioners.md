@@ -37,7 +37,7 @@ In a deployment, `mass alpha stash` and the [Terraform provider](/guides/stash/t
 | `MASSDRIVER_DEPLOYMENT_ACTION` | `plan`, `provision`, or `decommission`. |
 | `MASSDRIVER_TOKEN` | The deployment's token. The CLI reads it. |
 
-The token can read and write the stash of its deployment, and of the deployment's instance, environment, component, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies, without their sensitive values.
+The token can read and write the stash of its deployment, and of the deployment's instance, environment, and project. It can also read, but not change, the stash of each instance whose resources its instance uses as dependencies, without their sensitive values.
 
 ## Commands
 

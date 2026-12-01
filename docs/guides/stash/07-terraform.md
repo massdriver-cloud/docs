@@ -30,7 +30,7 @@ The provider reads its credentials from `MASSDRIVER_*` environment variables.
 
 | Argument | Rules |
 |---|---|
-| `project`, `environment`, `component`, `instance`, `deployment` | Set exactly one. It names the stash. A deployment is its UUID. The others are identifiers, such as `billing-dev-app`. |
+| `project`, `environment`, `instance`, `deployment` | Set exactly one. It names the stash. A deployment is its UUID. The others are identifiers, such as `billing-dev-app`. |
 | `key` | Required. Letters, digits, and `_ . / -`, up to 255 characters. Keys that start with `md/` must match their [schema](/guides/stash/well-known-keys). |
 | `value` | The value. It shows in plan output. |
 | `sensitive_value` | The value of a sensitive entry. Massdriver encrypts it, and Terraform hides it in plan output. A key that starts with `md/` cannot be sensitive. |
@@ -52,7 +52,7 @@ Know these rules before you use the resource:
 
 ### Import
 
-The import ID is `<kind>:<scope-id>/<key>`. The kind is `project`, `environment`, `component`, `instance`, or `deployment`.
+The import ID is `<kind>:<scope-id>/<key>`. The kind is `project`, `environment`, `instance`, or `deployment`.
 
 ```bash
 terraform import massdriver_stash_entry.links environment:billing-dev/md/v1/links

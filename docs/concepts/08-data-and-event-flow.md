@@ -55,7 +55,7 @@ A provisioned resource belongs to its instance. Its ID is `<instance ID>.<field>
 
 ### Stash
 
-The [stash](/guides/stash) holds key and value entries on a project, environment, component, instance, or deployment. People, CI jobs, automations, and deployment steps write to it with `mass alpha stash set`, the GraphQL API, or the Terraform provider's `massdriver_stash_entry`. Massdriver stores each value as written and does not act on it.
+The [stash](/guides/stash) holds key and value entries on a project, environment, instance, or deployment. People, CI jobs, automations, and deployment steps write to it with `mass alpha stash set`, the GraphQL API, or the Terraform provider's `massdriver_stash_entry`. Massdriver stores each value as written and does not act on it.
 
 Each set and delete records `stash_entry.set` or `stash_entry.deleted`. A sensitive value is never in an event. An entry that expires records no event.
 
@@ -168,4 +168,4 @@ A resource leaves Massdriver as the value of a dependency of another instance. T
 
 When a deployment is created, Massdriver snapshots the current payload of each resource that fills a dependency. The provisioner receives the snapshot with the params, the instance's secrets, the deployment's token as `MASSDRIVER_TOKEN`, and, when enabled, [deployment identity tokens](/platform-operations/security/deployment-identity-tokens). A changed resource does not redeploy its dependents. They get the new payload on their next deployment. To deploy them when an instance finishes, run [autodeploy-downstream](/continuous-delivery/automations/autodeploy-downstream).
 
-A deployment can also read the stash of its instance, environment, component, and project, and the stash of each instance whose resources fill its dependencies. Refer to [Stash for Provisioners](/guides/stash/provisioners).
+A deployment can also read the stash of its instance, environment, and project, and the stash of each instance whose resources fill its dependencies. Refer to [Stash for Provisioners](/guides/stash/provisioners).
