@@ -51,9 +51,10 @@ const JOBS = [
   {
     tag: "03",
     title: "Ship changes",
-    body: "Move bundle versions and configuration from one environment to the next with release channels, promotion, forks, and approvals.",
+    body: "Choose the canvas and environments of each project. Move bundle versions and configuration from one environment to the next with release channels, promotion, forks, and approvals.",
     links: [
       ["Continuous delivery", "/continuous-delivery"],
+      ["Continuous delivery environments", "/continuous-delivery/topologies/choose"],
       ["Promote", "/continuous-delivery/promote"],
       ["Automations", "/continuous-delivery/automations"],
     ],
