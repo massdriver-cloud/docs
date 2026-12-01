@@ -302,3 +302,126 @@
     grid-template-columns: 1fr;
   }
 }
+
+.map {
+  margin-bottom: 2rem;
+  padding: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+}
+
+.mapScroll {
+  overflow-x: auto;
+  margin: 0.75rem 0 1rem;
+}
+
+.mapSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.mapBox {
+  fill: var(--ifm-background-color);
+  stroke: var(--ifm-color-emphasis-400);
+  stroke-width: 1.5;
+}
+
+.mapRule {
+  stroke: var(--ifm-color-emphasis-300);
+}
+
+.mapTitle {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ifm-font-color-base);
+}
+
+.mapCanvas {
+  font-size: 10px;
+  fill: var(--ifm-color-emphasis-600);
+}
+
+.mapRow,
+.mapRowUsed {
+  font-size: 12px;
+  fill: var(--ifm-font-color-base);
+}
+
+.mapRowUsed {
+  font-weight: 700;
+  fill: var(--ifm-color-primary);
+}
+
+.mapRowName {
+  font-weight: 400;
+  fill: var(--ifm-color-emphasis-600);
+}
+
+.mapLine {
+  fill: none;
+  stroke: var(--ifm-color-primary);
+  stroke-width: 2;
+}
+
+.mapArrow {
+  fill: var(--ifm-color-primary);
+}
+
+.connectRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.pickerDot,
+.connectArrow {
+  font-family: var(--ifm-font-family-monospace);
+  color: var(--ifm-color-emphasis-600);
+}
+
+.select {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  padding: 0.3rem 0.4rem;
+  border: 1.5px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  max-width: 10rem;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--ifm-color-primary);
+}
+
+.connectRow .tabAdd:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.connections {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.connections li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
