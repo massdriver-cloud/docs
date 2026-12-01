@@ -448,3 +448,27 @@
 .needAdd:hover {
   background: var(--ifm-color-emphasis-100);
 }
+
+.mapFrame {
+  position: relative;
+  padding-top: 1.75rem;
+}
+
+.mapButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border: 1.5px solid var(--ifm-color-primary);
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-primary);
+  cursor: pointer;
+}
+
+.mapButton:hover {
+  background: var(--ifm-color-emphasis-100);
+}
