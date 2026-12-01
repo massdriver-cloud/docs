@@ -86,6 +86,74 @@ const QUESTIONS = [
 
 const DEFAULT_ANSWERS = { canvas: "application", envs: "stages", prod: "inplace", infra: "platform", forks: [], state: "no", special: [] };
 
+const PRESETS = [
+  {
+    name: "Shared platform",
+    body: "A platform team runs the network and the cluster. Each product team owns a service project, deploys it through dev, staging and prod, and opens a preview for each pull request.",
+    projects: [
+      ["org", { canvas: "organization" }],
+      ["network", { canvas: "network" }],
+      ["compute", { canvas: "compute" }],
+      ["catalog", { forks: ["previews"] }],
+      ["checkout", { forks: ["previews"] }],
+    ],
+    connections: [
+      ["network.vpc", "compute.cluster"],
+      ["compute.cluster", "catalog.api"],
+      ["compute.cluster", "checkout.api"],
+      ["org.registry", "checkout.api"],
+      ["catalog.api", "checkout.api"],
+    ],
+  },
+  {
+    name: "Enterprise boundaries",
+    body: "Network, compute and application teams are separate, with their own access and release timing. Search runs in two production regions with a standby, documents release blue/green, and billing deploys by stage.",
+    projects: [
+      ["network", { canvas: "network" }],
+      ["compute", { canvas: "compute" }],
+      ["search", { envs: "stages-regions", prod: "standby", forks: ["previews"] }],
+      ["documents", { prod: "blue-green", forks: ["previews"], state: "yes" }],
+      ["billing", { forks: ["previews"] }],
+    ],
+    connections: [
+      ["network.vpc", "compute.cluster"],
+      ["compute.cluster", "search.api"],
+      ["compute.cluster", "documents.api"],
+      ["compute.cluster", "billing.api"],
+      ["network.vpc", "billing.db"],
+      ["documents.api", "search.worker"],
+      ["search.api", "billing.api"],
+    ],
+  },
+  {
+    name: "Dedicated tenants",
+    body: "A SaaS vendor serves most customers from a shared pool and gives each enterprise customer an environment of its own. A control plane manages the tenants, and the edge sends each customer to its environment.",
+    projects: [
+      ["network", { canvas: "network" }],
+      ["compute", { canvas: "compute" }],
+      ["controlplane", { forks: ["previews"] }],
+      ["tenants", { canvas: "tenant", envs: "pool-and-dedicated" }],
+      ["edge", { canvas: "edge" }],
+    ],
+    connections: [
+      ["network.vpc", "compute.cluster"],
+      ["compute.cluster", "controlplane.api"],
+      ["compute.cluster", "tenants.runtime"],
+      ["controlplane.api", "tenants.runtime"],
+      ["tenants.runtime", "edge.lb"],
+    ],
+  },
+];
+
+function loadPreset(preset) {
+  const projects = preset.projects.map(([name, answers]) => ({ name, answers: { ...DEFAULT_ANSWERS, ...answers } }));
+  const at = (end) => {
+    const [project, component] = end.split(".");
+    return [projects.findIndex((p) => p.name === project), component];
+  };
+  return { projects, connections: preset.connections.map(([from, to]) => ({ from: at(from), to: at(to) })) };
+}
+
 function freshProject(i) {
   return { name: i === 0 ? "billing" : `project${i + 1}`, answers: { ...DEFAULT_ANSWERS } };
 }
@@ -451,6 +519,33 @@ export default function TopologySurvey() {
 
   return (
     <div className={s.survey}>
+      <section className={s.presets}>
+        <h4 className={s.sectionTitle}>Start from an example</h4>
+        <ul className={s.cards}>
+          {PRESETS.map((preset) => (
+            <li key={preset.name} className={s.card}>
+              <span className={s.cardTitle}>{preset.name}</span>
+              <p className={s.cardText}>{preset.body}</p>
+              <p className={s.need}>
+                {preset.projects.map(([name]) => name).join(", ")}{" "}
+                <button
+                  type="button"
+                  className={s.needAdd}
+                  onClick={() => {
+                    const loaded = loadPreset(preset);
+                    save(loaded.projects);
+                    saveConnections(loaded.connections);
+                    setCurrent(0);
+                  }}
+                >
+                  Load
+                </button>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {projects.length > 1 && (
         <ProjectMap
           projects={projects.map((p, i) => ({

@@ -472,3 +472,11 @@
 .mapButton:hover {
   background: var(--ifm-color-emphasis-100);
 }
+
+.presets {
+  margin-bottom: 1.5rem;
+}
+
+.presets .cards {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
