@@ -13,7 +13,7 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 The stash keeps small values about your infrastructure next to the project, environment, component, instance, or deployment they describe. People, the Massdriver UI, the CLI, automations, and later deployment steps can all read them.
 
-Each project, environment, component, instance, and deployment has its own stash. A stash holds key and value entries, such as `db/hostname` = `billing-dev.cluster-abc.us-east-1.rds.amazonaws.com` or `md/v1/health` = `healthy`. Massdriver keeps an entry until you delete it or until it expires.
+Each project, environment, component, instance, and deployment has its own stash. A stash holds key and value entries, such as `db/hostname` = `billing-dev.cluster-abc.us-east-1.rds.amazonaws.com` or `md/v1/health` = `{"state": "healthy"}`. Massdriver keeps an entry until you delete it or until it expires.
 
 ## Who writes to the stash
 
@@ -64,7 +64,7 @@ mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/cost_estimate" \
 Write `md/v1/health`, `md/v1/usage`, or `md/v1/traffic` on an instance. A status dot, a usage bar, or traffic on its lines shows on the canvas for everyone with `stash:view`. Set a TTL so that the widget goes away when the writer stops.
 
 ```bash
-mass alpha stash set billing-dev-app.md/v1/health degraded --ttl 600
+mass alpha stash set billing-dev-app.md/v1/health '{"state": "degraded"}' --format json --ttl 600
 mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2, "p95_ms": 180}' --format json --ttl 600
 ```
 

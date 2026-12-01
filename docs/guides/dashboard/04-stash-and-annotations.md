@@ -42,7 +42,7 @@ The ticker draws the new value the way its widget looks, without the key:
 
 | Key | Flash | On the ticker |
 |---|---|---|
-| `md/v1/health` | 🩺 | A dot in the health's color and the health, such as `● degraded` |
+| `md/v1/health` | 🩺 | A dot in the health's color and the state, such as `● degraded` |
 | `md/v1/usage` | 📊 | A small bar and the usage, colored like the side panel's bar |
 | `md/v1/traffic` | 📈 | The rate, errors, and p95 latency, such as `1.2k/s · ✕12 · 340ms` |
 | `md/v1/banner` | 📣 | `⚑` and the message, colored by level |
@@ -62,7 +62,7 @@ A [well-known key](/guides/stash/well-known-keys) draws its widget for everyone 
 
 | Key | Set on | In Massdriver Constellation |
 |---|---|---|
-| `md/v1/health` | Instance | The instance's dot, and its health in the side panel: green for `healthy`, `ok`, or `up`; amber for `degraded`, `warning`, or `recovering`; red for `down`, `failed`, or `error`; gray for anything else. A red instance blinks on the map. |
+| `md/v1/health` | Instance | The instance's dot, and its state in the side panel. The dot has the `color` of the value: `green`, `amber`, `red`, `blue`, `purple`, `gray`, or a hex color such as `#7C3AED`. Without a color, the state sets the color: green for `healthy`, `ok`, or `up`; amber for `degraded`, `warning`, or `recovering`; red for `down`, `failed`, or `error`; gray for anything else. A red instance blinks on the map. |
 | `md/v1/usage` | Instance | A bar under the instance in the side panel, such as `████████░░ 82/100 connections`. Amber from 80%, red from 95%. |
 | `md/v1/traffic` | Instance | The links that leave the environment carry the rate, p95 latency, and errors, and the sparks follow the rate. A rate of 0 shows no sparks. |
 | `md/v1/banner` | Environment | A banner across the top of the map, a ⚑ next to the environment, and the message in the side panel, colored by level |
@@ -71,7 +71,7 @@ A [well-known key](/guides/stash/well-known-keys) draws its widget for everyone 
 For example:
 
 ```bash
-mass alpha stash set billing-dev-app.md/v1/health degraded
+mass alpha stash set billing-dev-app.md/v1/health '{"state": "Rolling out", "color": "blue"}' --format json
 mass alpha stash set billing-dev-app.md/v1/usage '{"value": 37, "max": 100, "label": "connections"}' --format json
 mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2, "p95_ms": 85}' --format json
 mass alpha stash set billing-dev.md/v1/banner '{"message": "Deploy freeze until Friday", "level": "warning"}' --format json
