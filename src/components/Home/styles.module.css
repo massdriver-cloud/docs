@@ -245,3 +245,88 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.linkRow .cardLink {
+  flex: 1;
+}
+
+.badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 999px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ifm-color-primary);
+  background: var(--ifm-background-surface-color);
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.badge svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.badge:hover,
+.badge:focus-visible {
+  text-decoration: none;
+  color: var(--ifm-background-surface-color);
+  background: var(--ifm-color-primary);
+  transform: translateY(-1px);
+}
+
+.badge::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ifm-background-surface-color);
+  background: var(--ifm-font-color-base);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(3px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.badge:hover::after,
+.badge:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes badge-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 3px var(--ifm-color-primary-lightest);
+  }
+}
+
+.badge {
+  animation: badge-glow 2.4s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+    transition: none;
+  }
+}
