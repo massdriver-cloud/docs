@@ -53,8 +53,14 @@ const JOBS = [
     title: "Ship changes",
     body: "Choose the canvas and environments of each project. Move bundle versions and configuration from one environment to the next with release channels, promotion, forks, and approvals.",
     links: [
-      ["Continuous delivery", "/continuous-delivery"],
-      ["Continuous delivery environments", "/continuous-delivery/topologies/choose"],
+      [
+        "Continuous delivery",
+        "/continuous-delivery",
+        [
+          { kind: "demo", label: "demo", tip: "Watch the topology builder demo", href: "https://youtu.be/nsqf4TMQ2-E" },
+          { kind: "builder", label: "builder", tip: "Design your projects and environments", to: "/continuous-delivery/topologies/choose" },
+        ],
+      ],
       ["Promote", "/continuous-delivery/promote"],
       ["Automations", "/continuous-delivery/automations"],
     ],
@@ -81,6 +87,22 @@ const JOBS = [
   },
 ];
 
+const BADGE_ICONS = {
+  demo: (
+    <svg viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M3 2 L10 6 L3 10 Z" fill="currentColor" />
+    </svg>
+  ),
+  builder: (
+    <svg viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M3 3 L9 6 L3 9" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="3" cy="3" r="1.6" fill="currentColor" />
+      <circle cx="9" cy="6" r="1.6" fill="currentColor" />
+      <circle cx="3" cy="9" r="1.6" fill="currentColor" />
+    </svg>
+  ),
+};
+
 export function JobCards() {
   return (
     <div className={s.cards}>
@@ -90,14 +112,29 @@ export function JobCards() {
           <h3 className={s.cardTitle}>{job.title}</h3>
           <p className={s.cardBody}>{job.body}</p>
           <ul className={s.cardLinks}>
-            {job.links.map(([label, to]) => (
-              <li key={to}>
+            {job.links.map(([label, to, extras]) => (
+              <li key={to} className={extras ? s.linkRow : undefined}>
                 <Link to={to} className={s.cardLink}>
                   {label}
-                  <span className={s.arrow} aria-hidden="true">
-                    &rarr;
-                  </span>
+                  {!extras && (
+                    <span className={s.arrow} aria-hidden="true">
+                      &rarr;
+                    </span>
+                  )}
                 </Link>
+                {extras &&
+                  extras.map((x) => (
+                    <Link
+                      key={x.kind}
+                      className={s.badge}
+                      data-tip={x.tip}
+                      aria-label={x.tip}
+                      {...(x.href ? { href: x.href, target: "_blank", rel: "noopener noreferrer" } : { to: x.to })}
+                    >
+                      {BADGE_ICONS[x.kind]}
+                      {x.label}
+                    </Link>
+                  ))}
               </li>
             ))}
           </ul>
