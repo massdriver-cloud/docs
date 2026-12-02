@@ -44,7 +44,7 @@ To hide automatic widgets, click the **Widgets** button in the canvas toolbar, a
 | `md/v1/oncall` | Environment | JSON | [On call](#on-call-and-leaderboard) | no |
 | `md/v1/leaderboard` | Environment | JSON | [Leaderboard](#on-call-and-leaderboard) | no |
 | `md/v1/scorecard/<scorecard>` | Instance, environment, or project | JSON | [Scorecards](#scorecards) | no |
-| `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending` | Instance | JSON | [Scorecard facts](#instance-scorecards) | no |
+| `md/v1/delivery`, `md/v1/reliability`, `md/v1/freshness`, `md/v1/pending` | Instance | JSON | [Scorecard facts](#instance-scorecards) | no |
 | `md/v1/parity` | Environment | JSON | [Parity](#environment-scorecards-and-parity) | no |
 | `md/v1/ownership` | Project or environment | JSON | [Ownership](#project-scorecards-and-ownership) | no |
 
@@ -380,7 +380,7 @@ The same card shows these instance keys:
 | `md/v1/pending` | When `changed` is true, a warning: `Configuration changes from 2h ago are not deployed.`, with the time from `changed_at`. Without `changed_at`: `Configuration changes are not deployed.` |
 | `md/v1/delivery` | **Delivery, last 30 days**: `12 deployments · 8.3% failed · median 4m 12s · last completed`. Each optional part shows only when its field is set. |
 | `md/v1/reliability` | **Reliability, last 30 days**: `4 alarms · 0 firing · 1h 2m in alarm · median recovery 5m 0s` |
-| `md/v1/currency` | **Currency**: `1.2.0 → 1.4.0 · 2 versions behind · 14 days behind` |
+| `md/v1/freshness` | **Freshness**: `1.2.0 → 1.4.0 · 2 versions behind · 14 days behind` |
 
 The number of days in **Delivery** and **Reliability** is `window_days`. The card does not show `rolled_back`, `automated`, `last_completed_at`, `incidents`, `last_fired_at`, `latest_published_at`, or `deployed_at`.
 
