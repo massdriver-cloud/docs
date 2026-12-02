@@ -33,7 +33,11 @@ const JOBS = [
     title: "Stand up a platform",
     body: "Pick a catalog, install the official resource types, and build a platform from an empty account or import the one Terraform already runs.",
     links: [
-      ["Onboarding", "/onboarding"],
+      [
+        "Onboarding",
+        "/onboarding",
+        [{ kind: "interactive", label: "path", tip: "Answer a few questions to get your onboarding path", to: "/onboarding" }],
+      ],
       ["Catalogs", "/onboarding/catalogs"],
       ["Official resource types", "/onboarding/official-resource-types"],
     ],
@@ -44,7 +48,11 @@ const JOBS = [
     body: "Package OpenTofu, Terraform, Helm, or Bicep with a params schema, typed connections, and resource outputs, then publish versions to a repository.",
     links: [
       ["Bundle development", "/bundle-development/overview"],
-      ["Resource type specification", "/bundle-development/dependencies-resources/resource-type-spec"],
+      [
+        "Resource type specification",
+        "/bundle-development/dependencies-resources/resource-type-spec",
+        [{ kind: "demo", label: "demo", tip: "Watch: crafting a custom resource type", href: "https://youtu.be/Am2_CJAsuSQ" }],
+      ],
       ["Versions", "/bundle-development/publishing/versioning"],
     ],
   },
@@ -91,6 +99,11 @@ const BADGE_ICONS = {
   demo: (
     <svg viewBox="0 0 12 12" aria-hidden="true">
       <path d="M3 2 L10 6 L3 10 Z" fill="currentColor" />
+    </svg>
+  ),
+  interactive: (
+    <svg viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M2.5 1.5 L9.5 6 L6.3 6.8 L8 10.2 L6.6 10.9 L4.9 7.5 L2.5 9.6 Z" fill="currentColor" />
     </svg>
   ),
   builder: (
