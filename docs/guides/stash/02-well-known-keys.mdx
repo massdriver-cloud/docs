@@ -49,7 +49,7 @@ These are the scorecard keys:
 | `md/v1/scorecard/<scorecard>` | Project | JSON | `project.scorecard` |
 | `md/v1/delivery` | Instance | JSON | `instance.delivery` |
 | `md/v1/reliability` | Instance | JSON | `instance.reliability` |
-| `md/v1/currency` | Instance | JSON | `instance.currency` |
+| `md/v1/freshness` | Instance | JSON | `instance.freshness` |
 | `md/v1/pending` | Instance | JSON | `instance.pending` |
 | `md/v1/parity` | Environment | JSON | `environment.parity` |
 | `md/v1/ownership` | Environment | JSON | `environment.ownership` |
@@ -393,7 +393,7 @@ A scorecard scores each instance with a set of checks, and gives it a level, suc
 | `md/v1/scorecard/<scorecard>` | Environment or project | A roll-up over many instances: the number at each level, and the lowest level |
 | `md/v1/delivery` | Instance | How often the instance was deployed in a window of days, and how those deployments ended |
 | `md/v1/reliability` | Instance | How often the instance's alarms fired in a window of days, and how fast they recovered |
-| `md/v1/currency` | Instance | How far the instance's bundle version is behind the latest version |
+| `md/v1/freshness` | Instance | How far the instance's bundle version is behind the latest version |
 | `md/v1/pending` | Instance | Whether the instance has configuration changes that are not deployed |
 | `md/v1/parity` | Environment | How the environment's configuration differs from a reference environment |
 | `md/v1/ownership` | Environment or project | The groups that own it |
@@ -588,14 +588,14 @@ mass alpha stash set billing-prod-app.md/v1/reliability \
   --format json
 ```
 
-### `md/v1/currency`
+### `md/v1/freshness`
 
-How far the bundle version of an instance is behind the latest version of its bundle. Set on an instance. Format: JSON. Widget name: `instance.currency`.
+How far the bundle version of an instance is behind the latest version of its bundle. Set on an instance. Format: JSON. Widget name: `instance.freshness`.
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.massdriver.cloud/stash/md/v1/currency.json",
+  "$id": "https://schemas.massdriver.cloud/stash/md/v1/freshness.json",
   "type": "object",
   "required": ["version", "latest", "behind"],
   "additionalProperties": false,
@@ -620,7 +620,7 @@ How far the bundle version of an instance is behind the latest version of its bu
 | `days_behind` | no | The number of days since the first version newer than the instance's was published. |
 
 ```bash
-mass alpha stash set billing-prod-app.md/v1/currency \
+mass alpha stash set billing-prod-app.md/v1/freshness \
   '{"tool": "scorecards", "version": "1.2.0", "latest": "1.4.0", "behind": 2, "latest_published_at": "2026-11-20T15:00:00Z", "days_behind": 14}' \
   --format json
 ```
