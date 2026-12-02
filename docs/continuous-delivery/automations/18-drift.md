@@ -146,7 +146,10 @@ The bundle serves drift at **Ingress > Host**, such as `drift.automations.acme.c
 
 The bundle creates a destination for `deployment.completed`, `deployment.failed`, and `deployment.aborted`, with the condition `.data.metadata.deployment_action == "PLAN"` and the attributes of **Event attributes**.
 
-To create it yourself, with [mass](/reference/cli/overview) 2.6.0 or later:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -157,6 +160,22 @@ mass event destination create \
   --event-type deployment.aborted \
   --condition '.data.metadata.deployment_action == "PLAN"'
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "drift" {
+  name        = "drift"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://drift.example.com/hooks/massdriver" })
+  event_types = ["deployment.completed", "deployment.failed", "deployment.aborted"]
+  condition   = ".data.metadata.deployment_action == \"PLAN\""
+}
+```
+
+</TabItem>
+</Tabs>
 
 The condition drops `PROVISION` and `DECOMMISSION` deployments, so Massdriver marks them `SKIPPED` and does not send them. drift ignores plans that it did not start.
 

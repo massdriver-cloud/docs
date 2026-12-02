@@ -19,7 +19,10 @@ Grants match **recipient environments by attribute**. An environment's attribute
 In the environment's settings, set the attribute on the **General** tab, for example `stage` = `nonprod`. To cover every environment in a project, set the attribute on the project instead.
 
 <details>
-<summary>Prefer the CLI?</summary>
+<summary>Prefer the CLI or Terraform?</summary>
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```shell
 mass environment update ecomm-staging -a stage=nonprod
@@ -27,6 +30,31 @@ mass project update ecomm -a team=payments
 ```
 
 `-a` replaces all of the custom attributes on the environment or project. Include the ones you want to keep.
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_project" "ecomm" {
+  identifier = "ecomm"
+  attributes = {
+    team = "payments"
+  }
+}
+
+resource "massdriver_environment" "staging" {
+  project_id = massdriver_project.ecomm.id
+  identifier = "staging"
+  attributes = {
+    stage = "nonprod"
+  }
+}
+```
+
+`attributes` replaces all of the custom attributes on the environment or project. Include the ones you want to keep.
+
+</TabItem>
+</Tabs>
 
 </details>
 
@@ -39,15 +67,43 @@ Open the resource from the owning instance or from the organization's **Resource
 </video>
 
 <details>
-<summary>Prefer the CLI?</summary>
+<summary>Prefer the CLI or Terraform?</summary>
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```shell
 mass resource grant create si-staging-eks.kubernetes_cluster --condition stage=nonprod
 mass resource grant create si-staging-eks.kubernetes_cluster --all-environments
-mass resource grant list si-staging-eks.kubernetes_cluster
 ```
 
 Repeat `--condition` with the same key to accept several values, or pass `key=*` to accept any value.
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_resource_grant" "eks_nonprod" {
+  resource_id          = "si-staging-eks.kubernetes_cluster"
+  recipient_conditions = jsonencode({ stage = ["nonprod"] })
+}
+
+resource "massdriver_resource_grant" "eks_all_environments" {
+  resource_id          = "si-staging-eks.kubernetes_cluster"
+  recipient_conditions = "*"
+}
+```
+
+List several values in one key to accept any of them. An empty list accepts any value.
+
+</TabItem>
+</Tabs>
+
+List the grants on the resource:
+
+```shell
+mass resource grant list si-staging-eks.kubernetes_cluster
+```
 
 </details>
 

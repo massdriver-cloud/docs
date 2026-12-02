@@ -250,7 +250,10 @@ and applies a renamed group's exemption, within seconds.
 The bundle creates a destination for `group.created`, `group.updated`, and `group.deleted`. Group events have no
 attributes, so the destination has no attribute filter and no condition.
 
-To create it yourself, use [mass](/reference/cli/overview) 2.6.0 or later:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -260,6 +263,21 @@ mass event destination create \
   --event-type group.updated \
   --event-type group.deleted
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "freeze_guard" {
+  name        = "freeze-guard"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://freeze-guard.example.com/hooks/massdriver" })
+  event_types = ["group.created", "group.updated", "group.deleted"]
+}
+```
+
+</TabItem>
+</Tabs>
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 

@@ -48,9 +48,26 @@ This example shows the owner of an instance.
 
 1. Write the key:
 
+   <Tabs groupId="interface" defaultValue="cli">
+   <TabItem value="cli" label="CLI">
+
    ```bash
    mass alpha stash set billing-dev-app.owner payments-team
    ```
+
+   </TabItem>
+   <TabItem value="terraform" label="Terraform">
+
+   ```hcl
+   resource "massdriver_stash_entry" "owner" {
+     instance = "billing-dev-app"
+     key      = "owner"
+     value    = "payments-team"
+   }
+   ```
+
+   </TabItem>
+   </Tabs>
 
 2. Right-click the `billing-dev-app` instance node and choose **Pin note**.
 3. Under **Show on**, keep **Canvas node** selected.

@@ -143,7 +143,10 @@ On ECS, an empty host uses `autodeploy-downstream.<domain of the cluster's hoste
 The bundle creates a destination for `deployment.completed`, with the **Event attributes** filter and the condition
 `.data.metadata.deployment_action == "PROVISION"`. The automation checks each rule's `upstream` attributes itself.
 
-To create the destination yourself, with [mass](/reference/cli/overview) 2.6.0 or later:
+To create the destination yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -153,8 +156,24 @@ mass event destination create \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
 
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "autodeploy_downstream" {
+  name        = "autodeploy-downstream"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://autodeploy.example.com/hooks/massdriver" })
+  event_types = ["deployment.completed"]
+  condition   = ".data.metadata.deployment_action == \"PROVISION\""
+}
+```
+
+</TabItem>
+</Tabs>
+
 The condition drops `PLAN` and `DECOMMISSION` deployments, so Massdriver marks them `SKIPPED` and does not send
-them. To act on one environment only, add `--attribute md-environment=prod`.
+them. To act on one environment only, add the attribute `md-environment=prod`.
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 

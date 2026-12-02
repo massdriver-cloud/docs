@@ -72,11 +72,34 @@ mass alpha stash set billing-dev-app.md/v1/traffic '{"rps": 240, "errors_5m": 2,
 
 Write `md/v1/links` on the environment. Each link is a button in the environment header.
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.md/v1/links \
   '{"links": [{"label": "Runbook", "url": "https://wiki.example.com/billing"}, {"label": "Shop", "url": "https://shop.example.com"}]}' \
   --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "links" {
+  environment = "billing-dev"
+  key         = "md/v1/links"
+  format      = "JSON"
+  value = jsonencode({
+    links = [
+      { label = "Runbook", url = "https://wiki.example.com/billing" },
+      { label = "Shop", url = "https://shop.example.com" },
+    ]
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ### Show a banner for a maintenance window
 

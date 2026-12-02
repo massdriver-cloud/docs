@@ -248,15 +248,48 @@ The pets bundles that connect to it still deploy `random_pet`. Write the GCP bun
 
 ### Build on the network
 
-Create the project for the new work, make the imported network its default, and add bundles. On AWS:
+Create the project for the new work and add bundles. On AWS:
+
+<Tabs groupId="interface" defaultValue="terraform">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass project create orders --name "Orders"
 mass environment create orders-prod --name "Prod"
+mass component add orders postgres --id db --name "Orders DB"
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_project" "orders" {
+  identifier = "orders"
+  name       = "Orders"
+}
+
+resource "massdriver_environment" "prod" {
+  project_id = massdriver_project.orders.id
+  identifier = "prod"
+  name       = "Prod"
+}
+
+resource "massdriver_component" "db" {
+  project_id  = massdriver_project.orders.id
+  identifier  = "db"
+  name        = "Orders DB"
+  bundle_name = "postgres"
+}
+```
+
+</TabItem>
+</Tabs>
+
+Make the imported network and the AWS credential defaults of the environment, and deploy:
+
+```bash
 mass environment default orders-prod <network-resource-id>
 mass environment default orders-prod <aws-credential-id>
-
-mass component add orders postgres --id db --name "Orders DB"
 mass instance deploy orders-prod-db --params=postgres.yaml
 ```
 
@@ -264,11 +297,43 @@ mass instance deploy orders-prod-db --params=postgres.yaml
 
 To run containers and automations on the imported network without importing a cluster, add `dns-zone` and `ecs-cluster`:
 
+<Tabs groupId="interface" defaultValue="terraform">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass component add orders dns-zone --id dns --name "DNS"
 mass component add orders ecs-cluster --id cluster --name "Cluster"
 mass component link orders-dns.zone orders-cluster.dns
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_component" "dns" {
+  project_id  = massdriver_project.orders.id
+  identifier  = "dns"
+  name        = "DNS"
+  bundle_name = "dns-zone"
+}
+
+resource "massdriver_component" "cluster" {
+  project_id  = massdriver_project.orders.id
+  identifier  = "cluster"
+  name        = "Cluster"
+  bundle_name = "ecs-cluster"
+}
+
+resource "massdriver_component_link" "dns_to_cluster" {
+  from_component_id = massdriver_component.dns.id
+  from_field        = "zone"
+  to_component_id   = massdriver_component.cluster.id
+  to_field          = "dns"
+}
+```
+
+</TabItem>
+</Tabs>
 
 Set the `dns` instance's **Hosted zone** to `existing` with the ID of a Route 53 zone the monolith already has; it adds a certificate for the domain and every name directly under it, with its validation records, and leaves the rest of the zone alone. **DNSSEC** applies only to a zone it creates. The cluster's load balancer serves HTTPS only with a zone connected, and automations need a public `https://` host. `ecs-cluster` needs public subnets in at least two availability zones and at least one private subnet. Then continue at [Run Automations](./04-automations.md#deploy-pr-sync-on-ecs) with these three resources in place of the `platform-dev` ones.
 

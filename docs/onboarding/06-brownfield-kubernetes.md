@@ -80,13 +80,46 @@ In Claude Code or opencode with the [Massdriver plugin](./05-brownfield.md#claud
 
 ## Deploy pr-sync into the namespace
 
-Publish `massdriver-pr-sync` (not `-ecs`) as in [Publish the bundle](./04-automations.md#publish-the-bundle), and [import a service account](./02-resource-types.md#import-a-service-account). Then:
+Publish `massdriver-pr-sync` (not `-ecs`) as in [Publish the bundle](./04-automations.md#publish-the-bundle), and [import a service account](./02-resource-types.md#import-a-service-account). Then create the project, its environment and the pr-sync component:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass project create automations --name "Automations"
 mass environment create automations-main --name "Main"
 mass component add automations massdriver-pr-sync --id prsync --name "pr-sync"
+```
 
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_project" "automations" {
+  identifier = "automations"
+  name       = "Automations"
+}
+
+resource "massdriver_environment" "main" {
+  project_id = massdriver_project.automations.id
+  identifier = "main"
+  name       = "Main"
+}
+
+resource "massdriver_component" "prsync" {
+  project_id  = massdriver_project.automations.id
+  identifier  = "prsync"
+  name        = "pr-sync"
+  bundle_name = "massdriver-pr-sync"
+}
+```
+
+</TabItem>
+</Tabs>
+
+Set the namespace as the environment default, and connect the service account to the instance:
+
+```bash
 mass environment default automations-main <cluster-resource-id>
 mass instance remote-reference set automations-main-prsync service_account <service-account-resource-id>
 ```
