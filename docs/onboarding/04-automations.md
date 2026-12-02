@@ -12,7 +12,7 @@ This page deploys **pr-sync**, which reads the pull requests of a project's GitH
 
 ## Where automations run
 
-An automation needs a container runtime, a public HTTPS host for `/hooks/massdriver`, and a TLS certificate for that host.
+An automation needs a container runtime, a public HTTPS host for `/<automation>/hooks/massdriver`, and a TLS certificate for that host.
 
 | You have | Run them on | Bundle | Its dependencies |
 |---|---|---|---|
@@ -158,7 +158,7 @@ Then deploy with the projects and repositories to watch:
 ```yaml title="pr-sync.yaml"
 image:
   repository: ghcr.io/massdriver-cloud/massdriver-automations
-  tag: '0.3'
+  tag: '0.4'
 ingress:
   dns_records: true
 logs:
@@ -176,9 +176,9 @@ config:
 mass instance deploy automations-main-prsync --params=pr-sync.yaml
 ```
 
-Tag `0.3` moves to each new `0.3.x` release when the instance redeploys. Pin a full version, such as `0.3.0`, to run the same code on every deploy. pr-sync is not in the `0.2` images.
+Tag `0.4` moves to each new `0.4.x` release when the instance redeploys. Pin a full version, such as `0.4.0`, to run the same code on every deploy. pr-sync is not in the `0.2` images.
 
-The bundle serves pr-sync at `pr-sync.<cluster zone>`, such as `pr-sync.dev.example.com`, creates the CNAME to the load balancer, and creates an event destination with the signing secret. pr-sync reads GitHub on its interval and acts on no event, so its destination sends nothing.
+The bundle serves pr-sync under `/pr-sync/` of `pr-sync.<cluster zone>`, such as `pr-sync.dev.example.com`, creates the CNAME to the load balancer, and creates an event destination with the signing secret. pr-sync reads GitHub on its interval and acts on no event, so its destination sends nothing.
 
 | It creates | |
 |---|---|
@@ -219,7 +219,7 @@ Every automation follows the same steps: publish its bundle, connect the service
 | Automation | Does |
 |---|---|
 | [autodeploy-downstream](/continuous-delivery/automations/autodeploy-downstream) | Deploys opted-in dependents when an instance deploys |
-| [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure) | Rolls an instance back to its last completed deployment when one fails |
+| [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure) | Links, proposes, or approves a rollback to an instance's last completed deployment when a deployment fails |
 | [drift](/continuous-delivery/automations/drift) | Plans instances on a schedule and reports or fixes drift |
 | [freeze-guard](/continuous-delivery/automations/freeze-guard) | Denies deployments to groups during change freeze windows |
 | [proposal-chatops](/continuous-delivery/automations/proposal-chatops) | Approve or reject proposed deployments from Slack |

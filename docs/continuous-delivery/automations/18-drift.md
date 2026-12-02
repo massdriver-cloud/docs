@@ -56,7 +56,7 @@ Entries in a deployment's stash are immutable: when Massdriver sends an event ag
 
 ## Settings
 
-The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). An unknown key stops the automation at start. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/drift/config.example.yaml) has every key, with comments.
+The settings are the `drift` section of the [config file](/continuous-delivery/automations#config-file). An unknown key stops the automation at start. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/drift/config.example.yaml) has every key, with comments.
 
 | Key | Default | |
 |---|---|---|
@@ -78,30 +78,31 @@ The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/
 | `checks[].patterns.resource` | `(?m)^\s*# \S+.* (?:will be\|must be) .*$` | A Go regular expression for the changed resource lines in the alert. |
 
 ```yaml
-slack:
-  channel: "#infra-drift"
-checks:
-  - name: prod-nightly
-    schedule: "0 6 * * *"
-    timezone: America/Chicago
-    match:
-      md-environment: prod
-      team: [payments, billing]
-    mode: propose
-    resolve_with: deployed
-    slack:
-      channel: "#payments-oncall"
-    summary: true
-  - name: sandbox-weekly
-    schedule: "0 9 * * MON"
-    match:
-      md-project: sandbox
-    mode: resolve
-    resolve_with: saved
-    max_concurrent: 2
+drift:
+  slack:
+    channel: "#infra-drift"
+  checks:
+    - name: prod-nightly
+      schedule: "0 6 * * *"
+      timezone: America/Chicago
+      match:
+        md-environment: prod
+        team: [payments, billing]
+      mode: propose
+      resolve_with: deployed
+      slack:
+        channel: "#payments-oncall"
+      summary: true
+    - name: sandbox-weekly
+      schedule: "0 9 * * MON"
+      match:
+        md-project: sandbox
+      mode: resolve
+      resolve_with: saved
+      max_concurrent: 2
 ```
 
-The bundle's **Settings** params have the keys of the config file, with these differences:
+The bundle's **Settings** params have the keys of the `drift` section, with these differences:
 
 - A `match` value is one string. Separate values with commas, such as `api, web`, to match any of them. The bundle writes it as a list.
 - `checks[].name` must be lowercase letters, numbers, and hyphens.
@@ -110,7 +111,7 @@ The bundle's **Settings** params have the keys of the config file, with these di
 ### Run a check now
 
 ```bash
-curl -X POST -H "Authorization: Bearer $DRIFT_RUN_TOKEN" "https://drift.example.com/drift/run?check=prod-nightly"
+curl -X POST -H "Authorization: Bearer $DRIFT_RUN_TOKEN" "https://automations.example.com/drift/run?check=prod-nightly"
 ```
 
 The response is `202`. A request for a check that does not exist gets `404`.
@@ -138,7 +139,7 @@ Deployed with the bundle, the service account also needs `organization:manageEve
 
 ## Host
 
-The bundle serves drift at **Ingress > Host**, such as `drift.automations.acme.com`. On ECS, an empty host uses `drift.<domain of the cluster's hosted zone>`. `/hooks/massdriver` must be public, and `/drift/run` too to start checks from outside the cluster.
+The bundle serves drift at **Ingress > Host**, such as `drift.automations.acme.com`. On ECS, an empty host uses `drift.<domain of the cluster's hosted zone>`. `/drift/hooks/massdriver` must be public, and `/drift/run` too to start checks from outside the cluster.
 
 **State storage (GiB)** sizes the Kubernetes volume for `STATE_DIR`. On ECS, the state is on EFS. Refer to [Deploy](/continuous-delivery/automations/deploy).
 
@@ -154,7 +155,7 @@ To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or wi
 ```bash
 mass event destination create \
   --name drift \
-  --url https://drift.example.com/hooks/massdriver \
+  --url https://automations.example.com/drift/hooks/massdriver \
   --event-type deployment.completed \
   --event-type deployment.failed \
   --event-type deployment.aborted \
@@ -168,7 +169,7 @@ mass event destination create \
 resource "massdriver_event_destination" "drift" {
   name        = "drift"
   adapter     = "HTTP"
-  config      = jsonencode({ url = "https://drift.example.com/hooks/massdriver" })
+  config      = jsonencode({ url = "https://automations.example.com/drift/hooks/massdriver" })
   event_types = ["deployment.completed", "deployment.failed", "deployment.aborted"]
   condition   = ".data.metadata.deployment_action == \"PLAN\""
 }
@@ -179,7 +180,7 @@ resource "massdriver_event_destination" "drift" {
 
 The condition drops `PROVISION` and `DECOMMISSION` deployments, so Massdriver marks them `SKIPPED` and does not send them. drift ignores plans that it did not start.
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_DRIFT`.
 
 ## Run
 
@@ -189,11 +190,11 @@ docker run -p 8080:8080 \
   -v "$PWD/state:/state" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_DRIFT=whsec_... \
   -e SLACK_BOT_TOKEN=xoxb-... \
   -e DRIFT_RUN_TOKEN=... \
   -e STATE_DIR=/state \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run drift
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run drift
 ```
 
 The image runs as user `65532`. That user must be able to write to `STATE_DIR`.

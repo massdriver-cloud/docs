@@ -38,7 +38,7 @@ Service accounts that join a group are ignored.
 
 ## Settings
 
-The config file holds a list of rules under `sandboxes`. At least one rule is required. A group can have more than
+The settings are the `sandbox-on-join` section of the [config file](/continuous-delivery/automations#config-file). It holds a list of rules under `sandboxes`. At least one rule is required. A group can have more than
 one rule. An unknown key stops the automation at start.
 
 | Key | Default | |
@@ -53,18 +53,19 @@ one rule. An unknown key stops the automation at start.
 | `sandboxes[].copyRemoteReferences` | `false` | Copy the template's remote references. |
 
 ```yaml
-sandboxes:
-  - group: Developers
-    project: api
-    environment: staging
-    deploy: true
-    deleteAfterDecommission: true
-    copyEnvironmentDefaults: true
-    copySecrets: false
-    copyRemoteReferences: false
+sandbox-on-join:
+  sandboxes:
+    - group: Developers
+      project: api
+      environment: staging
+      deploy: true
+      deleteAfterDecommission: true
+      copyEnvironmentDefaults: true
+      copySecrets: false
+      copyRemoteReferences: false
 ```
 
-The bundle's **Settings** params have the same keys as the config file. **Rules** lists the groups and projects of
+The bundle's **Settings** params have the keys of the `sandbox-on-join` section. **Rules** lists the groups and projects of
 your organization to pick from. The full commented file is
 [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/sandbox-on-join/config.example.yaml).
 
@@ -94,7 +95,7 @@ The service account needs:
 
 ## Host
 
-Massdriver sends events to `https://<host>/hooks/massdriver`, set in **Ingress > Host**. That path must be public.
+Massdriver sends events to `https://<host>/sandbox-on-join/hooks/massdriver`, set in **Ingress > Host**. That path must be public.
 On ECS, an empty host uses `sandbox-on-join.<domain of the cluster's hosted zone>`. Refer to
 [Deploy](/continuous-delivery/automations/deploy) for the platform details.
 
@@ -113,7 +114,7 @@ To create the destination yourself:
 ```bash
 mass event destination create \
   --name sandbox-on-join \
-  --url https://sandbox.example.com/hooks/massdriver \
+  --url https://automations.example.com/sandbox-on-join/hooks/massdriver \
   --event-type group_membership.added \
   --event-type group_membership.removed \
   --event-type deployment.completed \
@@ -127,7 +128,7 @@ mass event destination create \
 resource "massdriver_event_destination" "sandbox_on_join" {
   name    = "sandbox-on-join"
   adapter = "HTTP"
-  config  = jsonencode({ url = "https://sandbox.example.com/hooks/massdriver" })
+  config  = jsonencode({ url = "https://automations.example.com/sandbox-on-join/hooks/massdriver" })
 
   event_types = [
     "group_membership.added",
@@ -146,7 +147,7 @@ List each configured group in the condition, for example
 `(.data.entity.group_name | IN("Developers", "Contractors"))`, or `.data.entity.group_id` for a group named by ID.
 Do not set attributes: group membership events have no attributes, so an attribute filter drops them.
 
-Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET_SANDBOX_ON_JOIN`.
 
 ## Run
 
@@ -155,8 +156,8 @@ docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run sandbox-on-join
+  -e MASSDRIVER_SIGNING_SECRET_SANDBOX_ON_JOIN=whsec_... \
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run sandbox-on-join
 ```
 
 ## Limits

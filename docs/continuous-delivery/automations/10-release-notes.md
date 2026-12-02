@@ -22,8 +22,7 @@ Development versions, such as `1.3.1-dev.20261124T055403Z`, are skipped unless `
 
 ## Settings
 
-The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). An unknown key stops
-the automation at start. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/release-notes/config.example.yaml)
+The settings are the `release-notes` section of the [config file](/continuous-delivery/automations#config-file). An unknown key stops the automation at start. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/release-notes/config.example.yaml)
 has every key, with comments.
 
 | Key | Default | |
@@ -37,17 +36,18 @@ Post to Slack (`SLACK_BOT_TOKEN` and `slack.channel`, or `SLACK_WEBHOOK_URL`), t
 the automation does not start.
 
 ```yaml
-include_development: false
+release-notes:
+  include_development: false
 
-slack:
-  channel: "#releases"
+  slack:
+    channel: "#releases"
 
-teams:
-  enabled: true
-  webhook_url_env: TEAMS_WEBHOOK_URL
+  teams:
+    enabled: true
+    webhook_url_env: TEAMS_WEBHOOK_URL
 ```
 
-The bundle's **Settings** params have the keys of the config file, except `teams.webhook_url_env`: the bundle always
+The bundle's **Settings** params have the keys of the `release-notes` section, except `teams.webhook_url_env`: the bundle always
 reads the webhook from the `TEAMS_WEBHOOK_URL` secret.
 
 ## Secrets
@@ -59,7 +59,7 @@ reads the webhook from the `TEAMS_WEBHOOK_URL` secret.
 | `TEAMS_WEBHOOK_URL` | A Microsoft Teams Workflows webhook URL, from the "Post to a channel when a webhook request is received" template. Required with `teams.enabled`. |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Headers for the OTLP endpoint of **Tracing**, such as `authorization=Bearer abc123`. |
 
-`MASSDRIVER_SIGNING_SECRET`, `MASSDRIVER_ORGANIZATION_ID`, `MASSDRIVER_API_KEY`, and `MASSDRIVER_URL` are
+`MASSDRIVER_SIGNING_SECRET_RELEASE_NOTES`, `MASSDRIVER_ORGANIZATION_ID`, `MASSDRIVER_API_KEY`, and `MASSDRIVER_URL` are
 [common settings](/continuous-delivery/automations#common-settings). All are required.
 
 ## Permissions
@@ -73,7 +73,7 @@ The service account needs:
 ## Host
 
 The bundle serves the automation at **Ingress > Host**, such as `release-notes.automations.acme.com`. Only
-`/hooks/massdriver` must be public. On ECS, an empty host uses `release-notes.<domain of the cluster's hosted zone>`.
+`/release-notes/hooks/massdriver` must be public. On ECS, an empty host uses `release-notes.<domain of the cluster's hosted zone>`.
 Refer to [Deploy](/continuous-delivery/automations/deploy).
 
 ## Event destination
@@ -88,7 +88,7 @@ To create it yourself:
 ```bash
 mass event destination create \
   --name release-notes \
-  --url https://release-notes.example.com/hooks/massdriver \
+  --url https://automations.example.com/release-notes/hooks/massdriver \
   --event-type repo.published \
   --attribute md-repo-artifact-type=bundle
 ```
@@ -100,7 +100,7 @@ mass event destination create \
 resource "massdriver_event_destination" "release_notes" {
   name        = "release-notes"
   adapter     = "HTTP"
-  config      = jsonencode({ url = "https://release-notes.example.com/hooks/massdriver" })
+  config      = jsonencode({ url = "https://automations.example.com/release-notes/hooks/massdriver" })
   event_types = ["repo.published"]
   attributes  = { "md-repo-artifact-type" = "bundle" }
 }
@@ -112,7 +112,7 @@ resource "massdriver_event_destination" "release_notes" {
 To post only some bundles, add a condition, such as
 `.data.entity.name | startswith("aws-")`.
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_RELEASE_NOTES`.
 
 ## Run
 
@@ -121,9 +121,9 @@ docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_RELEASE_NOTES=whsec_... \
   -e SLACK_BOT_TOKEN=xoxb-... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run release-notes
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run release-notes
 ```
 
 ## Limits

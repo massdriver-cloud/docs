@@ -11,27 +11,28 @@ router runs HTTP requests, commands, and Massdriver API calls when an event matc
 
 ## Settings
 
-The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). router reads it at start. It does not start when the file has no routes, an unknown key, a route without events or steps, a sync route with a timeout over `8s`, or an expression that does not compile. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/router/config.example.yaml) has every key, with comments.
+The settings are the `router` section of the [config file](/continuous-delivery/automations#config-file). router reads them at start. It does not start when the section has no routes, an unknown key, a route without events or steps, a sync route with a timeout over `8s`, or an expression that does not compile. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/router/config.example.yaml) has every key, with comments.
 
 ```yaml
-engine: jq                      # or go; one engine for the whole file
-routes:
-  - name: page-on-prod-failure
-    events: [deployment.failed]
-    match:
-      md-environment: prod
-    when: '.data.metadata.deployment_action == "PROVISION"'
-    timeout: 5s
-    do:
-      - http:
-          url: https://events.pagerduty.com/v2/enqueue
-          body: '{routing_key: env.PAGERDUTY_ROUTING_KEY, event_action: "trigger", dedup_key: .id,
-                  payload: {summary: "\(.data.attributes["md-instance"]) failed", source: "massdriver", severity: "error"}}'
+router:
+  engine: jq                      # or go; one engine for every route
+  routes:
+    - name: page-on-prod-failure
+      events: [deployment.failed]
+      match:
+        md-environment: prod
+      when: '.data.metadata.deployment_action == "PROVISION"'
+      timeout: 5s
+      do:
+        - http:
+            url: https://events.pagerduty.com/v2/enqueue
+            body: '{routing_key: env.PAGERDUTY_ROUTING_KEY, event_action: "trigger", dedup_key: .id,
+                    payload: {summary: "\(.data.attributes["md-instance"]) failed", source: "massdriver", severity: "error"}}'
 ```
 
 | Key | Default | |
 |---|---|---|
-| `engine` | `jq` | `jq` or `go`. Every expression in the file uses this engine. |
+| `engine` | `jq` | `jq` or `go`. Every expression in the section uses this engine. |
 | `routes[].name` | | Required. Unique. Shown in the logs. |
 | `routes[].events` | | Required. Event types, such as `deployment.failed`. `instance.*` selects every event type of one entity. |
 | `routes[].match` | | Attributes that the event's entity must have, each with exactly this value. |
@@ -42,7 +43,7 @@ routes:
 
 More than one route can match an event. Each matching route runs.
 
-In the bundle, **Routes (YAML)** is a text field that holds the whole config file. **Scripts** holds files for `exec` steps, by file name, mounted as executables in `/scripts`.
+In the bundle, **Routes (YAML)** is a text field that holds the `router` section, without the `router:` line. **Scripts** holds files for `exec` steps, by file name, mounted as executables in `/scripts`.
 
 ### Steps
 
@@ -80,7 +81,7 @@ The program and its arguments. Each argument is text with `\(expr)` interpolatio
 | `MD_ATTR_<KEY>` | Each attribute. The key is in upper case, with `_` in place of other characters: `md-instance` is `MD_ATTR_MD_INSTANCE`. |
 | `MD_METADATA_<KEY>` | Each metadata field, such as `MD_METADATA_DEPLOYMENT_ACTION`. |
 
-The command also gets the environment of router, without `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. The default image has no shell and no tools. Commands need the [`-scripts` image](#the--scripts-image).
+The command also gets the environment of the process, without `MASSDRIVER_API_KEY` and the signing secrets of every automation in it. The other variables of the process stay visible, such as the tokens of other automations in the same process. The default image has no shell and no tools. Commands need the [`-scripts` image](#the--scripts-image).
 
 #### `massdriver`
 
@@ -121,7 +122,7 @@ Every expression sees the event as Massdriver sends it:
 
 The [event destination docs](/platform-operations/event-destinations) list each event type and its entity.
 
-**jq** uses [gojq](https://github.com/itchyny/gojq). A `when`, `body`, or `variables` expression uses its first output. `env.NAME` and `$ENV.NAME` read the environment of router, without `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. Each evaluation stops after 2 seconds. In YAML, put jq in single quotes or a block (`|`): `\(` is not valid in a double-quoted YAML string.
+**jq** uses [gojq](https://github.com/itchyny/gojq). A `when`, `body`, or `variables` expression uses its first output. `env.NAME` and `$ENV.NAME` read the environment of the process, without the signing secrets and `MASSDRIVER_API_KEY`. Each evaluation stops after 2 seconds. In YAML, put jq in single quotes or a block (`|`): `\(` is not valid in a double-quoted YAML string.
 
 | Value | jq |
 |---|---|
@@ -141,7 +142,7 @@ The [event destination docs](/platform-operations/event-destinations) list each 
 |---|---|
 | `attr "md-instance"` | An attribute of the event's entity. Use it for keys with `-`. |
 | `json .data.entity` | The value as JSON. Use it to put values in a JSON body or variables. |
-| `env "DNS_TOKEN"` | An environment variable of router. Empty for `MASSDRIVER_SIGNING_SECRET` and `MASSDRIVER_API_KEY`. |
+| `env "DNS_TOKEN"` | An environment variable of router. Empty for the signing secrets and `MASSDRIVER_API_KEY`. |
 
 ### No branching
 
@@ -163,28 +164,29 @@ Massdriver delivers each event at least once, and a restart forgets which routes
 #### Clean up after a decommission (Go templates)
 
 ```yaml
-engine: go
-routes:
-  - name: release-dns
-    events: [deployment.completed, instance.deleted]
-    match:
-      md-environment: prod
-    when: '{{ or (eq .type "instance.deleted") (eq .data.metadata.deployment_action "DECOMMISSION") }}'
-    timeout: 5s
-    do:
-      - http:
-          method: DELETE
-          url: 'https://dns.example.com/records/{{ attr "md-instance" }}'
-          headers:
-            Authorization: 'Bearer {{ env "DNS_TOKEN" }}'
-          body: '{"instance": {{ json (attr "md-instance") }}, "event": {{ json .id }}}'
+router:
+  engine: go
+  routes:
+    - name: release-dns
+      events: [deployment.completed, instance.deleted]
+      match:
+        md-environment: prod
+      when: '{{ or (eq .type "instance.deleted") (eq .data.metadata.deployment_action "DECOMMISSION") }}'
+      timeout: 5s
+      do:
+        - http:
+            method: DELETE
+            url: 'https://dns.example.com/records/{{ attr "md-instance" }}'
+            headers:
+              Authorization: 'Bearer {{ env "DNS_TOKEN" }}'
+            body: '{"instance": {{ json (attr "md-instance") }}, "event": {{ json .id }}}'
 
-  - name: purge-environment-bucket
-    events: [environment.deleted]
-    async: true
-    timeout: 5m
-    do:
-      - exec: [/scripts/purge-bucket.py, '{{ .data.entity.identifier }}']
+    - name: purge-environment-bucket
+      events: [environment.deleted]
+      async: true
+      timeout: 5m
+      do:
+        - exec: [/scripts/purge-bucket.py, '{{ .data.entity.identifier }}']
 ```
 
 `or` stops at the first true value, so an `instance.deleted` event, which has no `deployment_action`, does not reach the second `eq`.
@@ -192,60 +194,62 @@ routes:
 #### Page PagerDuty when a production deployment fails
 
 ```yaml
-routes:
-  - name: page-on-prod-failure
-    events: [deployment.failed]
-    match:
-      md-environment: prod
-    when: '.data.metadata.deployment_action == "PROVISION"'
-    timeout: 5s
-    do:
-      - http:
-          url: https://events.pagerduty.com/v2/enqueue
-          body: |
-            {
-              routing_key: env.PAGERDUTY_ROUTING_KEY,
-              event_action: "trigger",
-              dedup_key: .id,
-              payload: {
-                summary: "Deployment of \(.data.attributes["md-instance"]) failed",
-                source: .data.attributes["md-instance"],
-                severity: "error",
-                custom_details: {
-                  bundle: .data.attributes["md-bundle"],
-                  deployed_by: .data.entity.deployed_by_name,
-                  message: .data.entity.message
+router:
+  routes:
+    - name: page-on-prod-failure
+      events: [deployment.failed]
+      match:
+        md-environment: prod
+      when: '.data.metadata.deployment_action == "PROVISION"'
+      timeout: 5s
+      do:
+        - http:
+            url: https://events.pagerduty.com/v2/enqueue
+            body: |
+              {
+                routing_key: env.PAGERDUTY_ROUTING_KEY,
+                event_action: "trigger",
+                dedup_key: .id,
+                payload: {
+                  summary: "Deployment of \(.data.attributes["md-instance"]) failed",
+                  source: .data.attributes["md-instance"],
+                  severity: "error",
+                  custom_details: {
+                    bundle: .data.attributes["md-bundle"],
+                    deployed_by: .data.entity.deployed_by_name,
+                    message: .data.entity.message
+                  }
                 }
               }
-            }
 ```
 
 #### Post proposed deployments to Microsoft Teams
 
 ```yaml
-routes:
-  - name: teams-on-proposal
-    events: [deployment.proposed]
-    timeout: 5s
-    do:
-      - http:
-          url: '\(env.TEAMS_WEBHOOK_URL)'
-          body: |
-            {
-              type: "message",
-              attachments: [{
-                contentType: "application/vnd.microsoft.card.adaptive",
-                content: {
-                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-                  type: "AdaptiveCard",
-                  version: "1.4",
-                  body: [
-                    {type: "TextBlock", weight: "Bolder", text: "\(.data.entity.deployed_by_name) proposed \(.data.entity.action) of \(.data.attributes["md-instance"])"},
-                    {type: "TextBlock", wrap: true, text: (.data.entity.message // "No message")}
-                  ]
-                }
-              }]
-            }
+router:
+  routes:
+    - name: teams-on-proposal
+      events: [deployment.proposed]
+      timeout: 5s
+      do:
+        - http:
+            url: '\(env.TEAMS_WEBHOOK_URL)'
+            body: |
+              {
+                type: "message",
+                attachments: [{
+                  contentType: "application/vnd.microsoft.card.adaptive",
+                  content: {
+                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                    type: "AdaptiveCard",
+                    version: "1.4",
+                    body: [
+                      {type: "TextBlock", weight: "Bolder", text: "\(.data.entity.deployed_by_name) proposed \(.data.entity.action) of \(.data.attributes["md-instance"])"},
+                      {type: "TextBlock", wrap: true, text: (.data.entity.message // "No message")}
+                    ]
+                  }
+                }]
+              }
 ```
 
 #### Plan each proposed production deployment
@@ -253,24 +257,25 @@ routes:
 When a deployment to a production instance is proposed, this route plans it with `planDeployment`, so the reviewer sees the changes before approving it. The plan uses the params of the proposed deployment and changes nothing. The service account needs `instance:plan` on the instance.
 
 ```yaml
-routes:
-  - name: plan-proposed-deployments
-    events: [deployment.proposed]
-    match:
-      md-environment: prod
-    when: '.data.metadata.deployment_action == "PROVISION"'
-    timeout: 5s
-    do:
-      - massdriver:
-          query: |
-            mutation PlanProposal($org: ID!, $id: UUID!) {
-              planDeployment(organizationId: $org, id: $id) {
-                successful
-                messages { field message }
-                result { id status }
+router:
+  routes:
+    - name: plan-proposed-deployments
+      events: [deployment.proposed]
+      match:
+        md-environment: prod
+      when: '.data.metadata.deployment_action == "PROVISION"'
+      timeout: 5s
+      do:
+        - massdriver:
+            query: |
+              mutation PlanProposal($org: ID!, $id: UUID!) {
+                planDeployment(organizationId: $org, id: $id) {
+                  successful
+                  messages { field message }
+                  result { id status }
+                }
               }
-            }
-          variables: '{id: .data.entity.id}'
+            variables: '{id: .data.entity.id}'
 ```
 
 ## Secrets
@@ -287,7 +292,7 @@ The service account needs the permissions of the operations in the `massdriver` 
 
 ## Host
 
-The bundle serves router at **Ingress > Host**, such as `router.automations.acme.com`. On ECS, an empty host uses `router.<domain of the cluster's hosted zone>`. `/hooks/massdriver` must be public. Refer to [Deploy](/continuous-delivery/automations/deploy).
+The bundle serves router at **Ingress > Host**, such as `router.automations.acme.com`. On ECS, an empty host uses `router.<domain of the cluster's hosted zone>`. `/router/hooks/massdriver` must be public. Refer to [Deploy](/continuous-delivery/automations/deploy).
 
 ## Event destination
 
@@ -301,7 +306,7 @@ To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or wi
 ```bash
 mass event destination create \
   --name router \
-  --url https://router.example.com/hooks/massdriver \
+  --url https://automations.example.com/router/hooks/massdriver \
   --event-type deployment.failed \
   --attribute md-environment=prod \
   --condition '.data.metadata.deployment_action == "PROVISION"'
@@ -314,7 +319,7 @@ mass event destination create \
 resource "massdriver_event_destination" "router" {
   name        = "router"
   adapter     = "HTTP"
-  config      = jsonencode({ url = "https://router.example.com/hooks/massdriver" })
+  config      = jsonencode({ url = "https://automations.example.com/router/hooks/massdriver" })
   event_types = ["deployment.failed"]
   attributes  = { "md-environment" = "prod" }
   condition   = ".data.metadata.deployment_action == \"PROVISION\""
@@ -326,16 +331,16 @@ resource "massdriver_event_destination" "router" {
 
 An attribute or a condition on the destination applies to every route. Use them only when every route has the same filter, and keep the route's own `match` and `when` as well. Massdriver marks the events that the filter drops as `SKIPPED` and does not send them.
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_ROUTER`.
 
 ## Run
 
 ```bash
 docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_ROUTER=whsec_... \
   -e PAGERDUTY_ROUTING_KEY=... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run router
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run router
 ```
 
 ### The `-scripts` image
@@ -346,8 +351,8 @@ docker run -p 8080:8080 \
 docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -v "$PWD/scripts:/scripts:ro" \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3-scripts
+  -e MASSDRIVER_SIGNING_SECRET_ROUTER=whsec_... \
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4-scripts
 ```
 
 Each script must be executable and start with a `#!` line, such as `#!/usr/bin/env python3`. For other tools, build your own image `FROM ghcr.io/massdriver-cloud/massdriver-automations:<tag>-scripts`.
