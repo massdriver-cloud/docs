@@ -47,11 +47,10 @@ Alpha: this API can change or be removed at any time, without notice.
 Set the value of a key in a stash. Setting a key that has a value replaces the value and every other setting
 of the entry.
 
-You need `stash:write` on the stash's entity: the project, environment, component, or instance, or the
-deployment's instance for a deployment's stash.
+You need `stash:write` on the stash's entity: the project, environment, or instance, or the deployment's
+instance for a deployment's stash.
 
-A deployment's own credentials can set keys on that deployment and on its instance, environment, component,
-and project.
+A deployment's own credentials can set keys on that deployment and on its instance, environment, and project.
 
 The mutation fails when the key has an immutable entry that has not expired, or when the stash already has
 its maximum number of keys (1000 unless your installation sets another).

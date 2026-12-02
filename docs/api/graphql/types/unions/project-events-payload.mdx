@@ -45,8 +45,8 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 Events delivered by the `projectEvents` subscription.
 
 Covers the project itself plus its blueprint (components, links), the
-environments provisioned from it, and the stash entries of the project, its
-components, and its environments.
+environments provisioned from it, and the stash entries of the project and its
+environments.
 
 
 ```graphql
@@ -100,7 +100,6 @@ A stash entry was set or deleted, sent to `projectEvents`, `environmentEvents`, 
 |-------------|------------------------------------------------------------|
 | Project     | `projectEvents`                                            |
 | Environment | `projectEvents`, `environmentEvents`                       |
-| Component   | `projectEvents`                                            |
 | Instance    | `environmentEvents`, `instanceEvents`                      |
 | Deployment  | `environmentEvents`, `instanceEvents`, `deploymentEvents`  |
 
