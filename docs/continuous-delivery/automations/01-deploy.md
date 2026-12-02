@@ -65,10 +65,31 @@ A deployment cannot create event destinations, so each bundle depends on a [`mas
 
 Create one [service account](/platform-operations/security/service-accounts) per automation. Each needs `organization:manageEventDestinations`, plus the permissions on its automation's page. Automations that write results to the stash also need `stash:write`. Refer to [Access control](/platform-operations/security/access-control#permissions) for each action.
 
-Connect the service account to the one instance with a [remote reference](/guides/sharing-infrastructure#using-remote-references), so no other instance in the environment resolves it:
+Grant the service account resource to the environments of the `automations` project:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass resource grant create <service-account-resource-id> --condition md-project=automations
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_resource_grant" "drift_service_account" {
+  resource_id          = "<service-account-resource-id>"
+  recipient_conditions = jsonencode({ "md-project" = ["automations"] })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Connect the service account to the one instance with a [remote reference](/guides/sharing-infrastructure#using-remote-references), so no other instance in the environment resolves it:
+
+```bash
 mass instance remote-reference set automations-main-drift service_account <service-account-resource-id>
 ```
 

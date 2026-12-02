@@ -37,15 +37,41 @@ Follow [Import a service account](./02-resource-types.md#import-a-service-accoun
 
 The AWS catalog ships every automation as `massdriver-<automation>-ecs`, synced from [massdriver-automations](https://github.com/massdriver-cloud/massdriver-automations/tree/main/bundles) by `scripts/sync-automation-bundles.sh`. Publishing the catalog publishes `massdriver-pr-sync-ecs` with the rest.
 
-Without the catalog, or for Kubernetes, publish the bundle from the automations repository:
+Without the catalog, or for Kubernetes, create the bundle's repository and grant it to the `automations` project. For Kubernetes, use `massdriver-pr-sync`:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
+```bash
+mass repository create massdriver-pr-sync-ecs -t bundle
+mass repository grant create massdriver-pr-sync-ecs --condition md-project=automations
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_oci_repository" "pr_sync" {
+  name          = "massdriver-pr-sync-ecs"
+  artifact_type = "BUNDLE"
+}
+
+resource "massdriver_oci_repository_grant" "pr_sync" {
+  repository_id        = massdriver_oci_repository.pr_sync.id
+  recipient_conditions = jsonencode({ "md-project" = ["automations"] })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Then publish the bundle from the automations repository:
 
 ```bash
 git clone https://github.com/massdriver-cloud/massdriver-automations.git
 cd massdriver-automations/bundles/massdriver-pr-sync-ecs   # massdriver-pr-sync for Kubernetes
 
-mass repository create massdriver-pr-sync-ecs -t bundle
 mass bundle publish
-mass repository grant create massdriver-pr-sync-ecs --condition md-project=automations
 ```
 
 The repository name matches the bundle's directory. A project can add a bundle as a component only after its repository is granted to the project. With **Settings → General → Grant new bundle repositories to all projects** on, skip the grant.
@@ -58,6 +84,11 @@ The `-ecs` bundles take the catalog's `aws-iam-role` and `aws-ecs-cluster` types
 
 The automations get their own project, `automations`, with one environment, `main`, on the dev platform's VPC, zone and cluster. A freeze or a failed deploy in prod then cannot take down the automations that handle it.
 
+Create the project, its environment and the pr-sync component, and grant the platform's resources and the service account to the project:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass project create automations --name "Automations"
 mass environment create automations-main --name "Main"
@@ -65,11 +96,56 @@ mass component add automations massdriver-pr-sync-ecs --id prsync --name "pr-syn
 
 for field in network.network dns.zone cluster.cluster; do
   mass resource grant create "platform-dev-$field" --condition md-project=automations
+done
+
+mass resource grant create <service-account-resource-id> --condition md-project=automations
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_project" "automations" {
+  identifier = "automations"
+  name       = "Automations"
+}
+
+resource "massdriver_environment" "main" {
+  project_id = massdriver_project.automations.id
+  identifier = "main"
+  name       = "Main"
+}
+
+resource "massdriver_component" "prsync" {
+  project_id  = massdriver_project.automations.id
+  identifier  = "prsync"
+  name        = "pr-sync"
+  bundle_name = "massdriver-pr-sync-ecs"
+}
+
+resource "massdriver_resource_grant" "platform_dev" {
+  for_each             = toset(["network.network", "dns.zone", "cluster.cluster"])
+  resource_id          = "platform-dev-${each.value}"
+  recipient_conditions = jsonencode({ "md-project" = ["automations"] })
+}
+
+resource "massdriver_resource_grant" "service_account" {
+  resource_id          = "<service-account-resource-id>"
+  recipient_conditions = jsonencode({ "md-project" = ["automations"] })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Set the platform's resources and the AWS credential as defaults of `automations-main`, and connect the service account to the instance:
+
+```bash
+for field in network.network dns.zone cluster.cluster; do
   mass environment default automations-main "platform-dev-$field"
 done
 mass environment default automations-main <aws-credential-id>
 
-mass resource grant create <service-account-resource-id> --condition md-project=automations
 mass instance remote-reference set automations-main-prsync service_account <service-account-resource-id>
 ```
 

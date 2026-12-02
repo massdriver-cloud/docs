@@ -191,9 +191,30 @@ Set on an environment. Format: JSON. Shows a [banner](/guides/annotations/widget
 | `message` | The banner text. |
 | `level` | Optional. `info` (the default), `warning`, or `error`. |
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.md/v1/banner '{"message": "Deploy freeze until Friday", "level": "warning"}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "banner" {
+  environment = "billing-dev"
+  key         = "md/v1/banner"
+  format      = "JSON"
+  value = jsonencode({
+    message = "Deploy freeze until Friday"
+    level   = "warning"
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ## `md/v1/links`
 
@@ -230,9 +251,31 @@ Set on an environment. Format: JSON. Shows [header links](/guides/annotations/wi
 | `links[].label` | The button text. |
 | `links[].url` | An `http` or `https` URL with no spaces. |
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.md/v1/links '{"links": [{"label": "Grafana", "url": "https://grafana.example.com/d/billing"}]}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "links" {
+  environment = "billing-dev"
+  key         = "md/v1/links"
+  format      = "JSON"
+  value = jsonencode({
+    links = [
+      { label = "Grafana", url = "https://grafana.example.com/d/billing" },
+    ]
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ## `md/v1/urls`
 
@@ -263,9 +306,30 @@ Set on an instance. Format: JSON. Widget name: `instance.urls`. Shows [instance 
 
 The value needs at least one field.
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev-app.md/v1/urls '{"docs_url": "https://docs.example.com/billing", "app_url": "https://billing.example.com"}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "urls" {
+  instance = "billing-dev-app"
+  key      = "md/v1/urls"
+  format   = "JSON"
+  value = jsonencode({
+    docs_url = "https://docs.example.com/billing"
+    app_url  = "https://billing.example.com"
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ## `md/v1/inventory`
 

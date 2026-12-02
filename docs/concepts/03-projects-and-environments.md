@@ -46,13 +46,20 @@ Create a project in the UI with **Projects → Create Project**:
   <source src="/img/screenshots/create-project.webm" type="video/webm" />
 </video>
 
-With the CLI:
+Create the project, its components, and the links between them with the CLI or the [Terraform provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs):
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
-mass project create care --name "Care"
+mass project create care --name "Care" --attributes team=clinical
+mass component add care postgres --id charts --name "Charts"
+mass component add care tendwell-care --id care --name "Care"
+mass component link care-charts.database care-care.database
 ```
 
-With the [Terraform provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs), together with its components and links:
+</TabItem>
+<TabItem value="terraform" label="Terraform">
 
 ```hcl
 resource "massdriver_project" "care" {
@@ -82,6 +89,9 @@ resource "massdriver_component_link" "charts_to_care" {
   to_field          = "database"
 }
 ```
+
+</TabItem>
+</Tabs>
 
 Field names come from the bundles' `resources` and `dependencies`.
 
@@ -118,13 +128,30 @@ In the UI, use **Create Environment** on the project overview or the **Environme
   <source src="/img/screenshots/create-environment.webm" type="video/webm" />
 </video>
 
-With the CLI, the project is the first part of the ID:
+Create the environment. In the CLI, the project is the first part of the environment ID:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass environment create care-staging --name "Staging"
 ```
 
-With the Terraform provider:
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_environment" "staging" {
+  project_id = massdriver_project.care.id
+  identifier = "staging"
+  name       = "Staging"
+}
+```
+
+</TabItem>
+</Tabs>
+
+The Terraform resource also sets separation of duty and decommission protection:
 
 ```hcl
 resource "massdriver_environment" "prod" {

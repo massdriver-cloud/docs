@@ -76,7 +76,10 @@ paths must be public:
 The bundle creates a destination for `deployment.proposed`, `deployment.approved`, and `deployment.rejected`, with
 the **Event attributes** filter and no condition. The automation acts on every event of these types.
 
-To create the destination yourself, with [mass](/reference/cli/overview) 2.6.0 or later:
+To create the destination yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -87,7 +90,22 @@ mass event destination create \
   --event-type deployment.rejected
 ```
 
-To post proposals of one environment only, add `--attribute md-environment=prod`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "proposal_chatops" {
+  name        = "proposal-chatops"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://chatops.example.com/hooks/massdriver" })
+  event_types = ["deployment.proposed", "deployment.approved", "deployment.rejected"]
+}
+```
+
+</TabItem>
+</Tabs>
+
+To post proposals of one environment only, add the attribute `md-environment=prod`.
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 

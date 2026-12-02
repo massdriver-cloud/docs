@@ -54,6 +54,9 @@ Bundles create VPCs, databases and IAM roles, so the role needs administrator ac
 
 Add the role to Massdriver and share it:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 ROLE_ARN=$(aws iam get-role --role-name massdriver --query Role.Arn --output text)
 echo "{\"arn\": \"$ROLE_ARN\", \"token_level\": \"organization\"}" > aws-credential.json
@@ -62,9 +65,35 @@ mass resource create -n "AWS $ACCOUNT_ID" -t aws-iam-role -f aws-credential.json
 mass resource grant create <resource-id> --all-environments
 ```
 
-The AWS IAM Role form in the UI has the same steps for the AWS console. For a separate production account, repeat this in that account and grant its credential only to prod environments, such as `--condition md-environment=prod`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_imported_resource" "aws_credential" {
+  name          = "AWS 123456789012"
+  resource_type = "aws-iam-role"
+  resource = jsonencode({
+    arn         = "arn:aws:iam::123456789012:role/massdriver"
+    token_level = "organization"
+  })
+  lifecycle { ignore_changes = [resource_type] }
+}
+
+resource "massdriver_resource_grant" "aws_credential" {
+  resource_id          = massdriver_imported_resource.aws_credential.id
+  recipient_conditions = "*"
+}
+```
+
+</TabItem>
+</Tabs>
+
+The AWS IAM Role form in the UI has the same steps for the AWS console. For a separate production account, repeat this in that account and grant its credential only to prod environments, such as `--condition md-environment=prod` or `jsonencode({ "md-environment" = ["prod"] })`.
 
 ## Stand up the platform project
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass project create platform --name "Platform"
@@ -77,7 +106,71 @@ mass component add platform ecs-cluster --id cluster --name "Cluster"
 
 mass component link platform-network.network platform-cluster.network
 mass component link platform-dns.zone platform-cluster.dns
+```
 
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_project" "platform" {
+  identifier = "platform"
+  name       = "Platform"
+}
+
+resource "massdriver_environment" "dev" {
+  project_id = massdriver_project.platform.id
+  identifier = "dev"
+  name       = "Dev"
+}
+
+resource "massdriver_environment" "prod" {
+  project_id = massdriver_project.platform.id
+  identifier = "prod"
+  name       = "Prod"
+}
+
+resource "massdriver_component" "network" {
+  project_id  = massdriver_project.platform.id
+  identifier  = "network"
+  name        = "Network"
+  bundle_name = "vpc"
+}
+
+resource "massdriver_component" "dns" {
+  project_id  = massdriver_project.platform.id
+  identifier  = "dns"
+  name        = "DNS"
+  bundle_name = "dns-zone"
+}
+
+resource "massdriver_component" "cluster" {
+  project_id  = massdriver_project.platform.id
+  identifier  = "cluster"
+  name        = "Cluster"
+  bundle_name = "ecs-cluster"
+}
+
+resource "massdriver_component_link" "network_to_cluster" {
+  from_component_id = massdriver_component.network.id
+  from_field        = "network"
+  to_component_id   = massdriver_component.cluster.id
+  to_field          = "network"
+}
+
+resource "massdriver_component_link" "dns_to_cluster" {
+  from_component_id = massdriver_component.dns.id
+  from_field        = "zone"
+  to_component_id   = massdriver_component.cluster.id
+  to_field          = "dns"
+}
+```
+
+</TabItem>
+</Tabs>
+
+Set the AWS credential as the default of each environment:
+
+```bash
 mass environment default platform-dev <aws-credential-id>
 mass environment default platform-prod <aws-credential-id>
 ```
@@ -158,11 +251,35 @@ mass environment deploy platform-dev --follow
 
 ## Share the platform with app projects
 
-The platform's resources are produced by instances, so their IDs are `<instance>.<field>`: `platform-dev-network.network`, `platform-dev-dns.zone`, `platform-dev-cluster.cluster`. Grant them to the projects that run on them, and set them as defaults in each environment. For an app project `billing`:
+The platform's resources are produced by instances, so their IDs are `<instance>.<field>`: `platform-dev-network.network`, `platform-dev-dns.zone`, `platform-dev-cluster.cluster`. Grant them to the projects that run on them:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 for field in network.network dns.zone cluster.cluster; do
   mass resource grant create "platform-dev-$field" --condition md-environment=dev
+done
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_resource_grant" "platform_dev" {
+  for_each             = toset(["network.network", "dns.zone", "cluster.cluster"])
+  resource_id          = "platform-dev-${each.value}"
+  recipient_conditions = jsonencode({ "md-environment" = ["dev"] })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Then set them as defaults in each environment. For an app project `billing`:
+
+```bash
+for field in network.network dns.zone cluster.cluster; do
   mass environment default billing-dev "platform-dev-$field"
 done
 ```

@@ -112,13 +112,30 @@ attribute filter would drop the events that have no attributes, such as access t
 
 To create it yourself:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination create \
   --name audit-archiver \
   --url https://audit-archiver.example.com/hooks/massdriver
 ```
 
-Copy the signing secret that the command prints into `MASSDRIVER_SIGNING_SECRET`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "audit_archiver" {
+  name    = "audit-archiver"
+  adapter = "HTTP"
+  config  = jsonencode({ url = "https://audit-archiver.example.com/hooks/massdriver" })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 
 The destination receives events that occur after you create it. To archive older events, read them with the
 [`auditLogs`](/api/graphql/operations/queries/audit-logs) query.

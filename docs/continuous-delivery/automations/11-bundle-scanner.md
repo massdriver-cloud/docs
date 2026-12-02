@@ -97,7 +97,10 @@ The bundle creates a destination for `repo.published` events with the condition
 `.data.entity.artifact_type == "application/vnd.massdriver.bundle.v1+json"`, plus the attributes of **Event
 attributes**.
 
-To create it yourself, with [mass](/reference/cli/overview) 2.6.0 or later:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -107,9 +110,25 @@ mass event destination create \
   --condition '.data.entity.artifact_type == "application/vnd.massdriver.bundle.v1+json"'
 ```
 
-To scan one bundle only, add `--attribute md-repo=aws-aurora`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
 
-Copy the signing secret that the command prints into `MASSDRIVER_SIGNING_SECRET`.
+```hcl
+resource "massdriver_event_destination" "bundle_scanner" {
+  name        = "bundle-scanner"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://bundle-scanner.example.com/hooks/massdriver" })
+  event_types = ["repo.published"]
+  condition   = ".data.entity.artifact_type == \"application/vnd.massdriver.bundle.v1+json\""
+}
+```
+
+</TabItem>
+</Tabs>
+
+To scan one bundle only, add the attribute `md-repo=aws-aurora`.
+
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 
 ## Run
 

@@ -178,6 +178,9 @@ The bundle creates a destination for `alarm.*`, `alarm_state.created`, `deployme
 
 To create it yourself:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination create \
   --name statuspage \
@@ -197,7 +200,40 @@ mass event destination create \
       and ((.type | startswith("stash_entry.") | not) or (.data.entity.key | IN("md/v1/health", "md/v1/banner")))'
 ```
 
-List the environment identifiers of your config in `IN(...)`. When every environment is in one project, also add `--attribute md-project=<project>`. Leave out the two `stash_entry` types when `stash` is off. The last line drops the other stash keys, such as `md/v1/usage`, which stash-sync writes every interval.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "statuspage" {
+  name    = "statuspage"
+  adapter = "HTTP"
+  config  = jsonencode({ url = "https://status.example.com/hooks/massdriver" })
+
+  event_types = [
+    "alarm.*",
+    "alarm_state.created",
+    "deployment.started",
+    "deployment.completed",
+    "deployment.failed",
+    "deployment.aborted",
+    "instance.*",
+    "stash_entry.set",
+    "stash_entry.deleted",
+  ]
+
+  condition = <<-EOT
+    (.data.attributes["md-project"] + "-" + .data.attributes["md-environment"]) as $env
+    | ($env | IN("api-prod", "web-prod", "api-staging"))
+      and (.data.metadata.deployment_action // "PROVISION") != "PLAN"
+      and ((.type | startswith("stash_entry.") | not) or (.data.entity.key | IN("md/v1/health", "md/v1/banner")))
+  EOT
+}
+```
+
+</TabItem>
+</Tabs>
+
+List the environment identifiers of your config in `IN(...)`. When every environment is in one project, also add the attribute `md-project=<project>`. Leave out the two `stash_entry` types when `stash` is off. The last line drops the other stash keys, such as `md/v1/usage`, which stash-sync writes every interval.
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 

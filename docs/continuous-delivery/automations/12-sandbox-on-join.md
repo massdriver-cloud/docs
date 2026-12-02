@@ -107,6 +107,9 @@ account) in a group that a rule names, by name or by ID, and `DECOMMISSION` depl
 
 To create the destination yourself:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination create \
   --name sandbox-on-join \
@@ -117,9 +120,31 @@ mass event destination create \
   --condition '((.type | startswith("group_membership.")) and .data.entity.account_id != null and .data.entity.group_name == "Developers") or (.type == "deployment.completed" and .data.metadata.deployment_action == "DECOMMISSION" and .data.attributes.sandbox == "true")'
 ```
 
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "sandbox_on_join" {
+  name    = "sandbox-on-join"
+  adapter = "HTTP"
+  config  = jsonencode({ url = "https://sandbox.example.com/hooks/massdriver" })
+
+  event_types = [
+    "group_membership.added",
+    "group_membership.removed",
+    "deployment.completed",
+  ]
+
+  condition = "((.type | startswith(\"group_membership.\")) and .data.entity.account_id != null and .data.entity.group_name == \"Developers\") or (.type == \"deployment.completed\" and .data.metadata.deployment_action == \"DECOMMISSION\" and .data.attributes.sandbox == \"true\")"
+}
+```
+
+</TabItem>
+</Tabs>
+
 List each configured group in the condition, for example
 `(.data.entity.group_name | IN("Developers", "Contractors"))`, or `.data.entity.group_id` for a group named by ID.
-Do not set `--attribute`: group membership events have no attributes, so an attribute filter drops them.
+Do not set attributes: group membership events have no attributes, so an attribute filter drops them.
 
 Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET`.
 

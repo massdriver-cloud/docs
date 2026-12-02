@@ -293,7 +293,10 @@ The bundle serves router at **Ingress > Host**, such as `router.automations.acme
 
 The bundle creates a destination for the event types of every route, with no attributes and no condition. Each route filters with its own `match` and `when`.
 
-To create it yourself, with [mass](/reference/cli/overview) 2.6.0 or later, add one `--event-type` for each type in the `events` of your routes. For the PagerDuty example:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider, add each type in the `events` of your routes to the event types of the destination. For the PagerDuty example:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -304,7 +307,24 @@ mass event destination create \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
 
-An `--attribute` or `--condition` on the destination applies to every route. Use them only when every route has the same filter, and keep the route's own `match` and `when` as well. Massdriver marks the events that the filter drops as `SKIPPED` and does not send them.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "router" {
+  name        = "router"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://router.example.com/hooks/massdriver" })
+  event_types = ["deployment.failed"]
+  attributes  = { "md-environment" = "prod" }
+  condition   = ".data.metadata.deployment_action == \"PROVISION\""
+}
+```
+
+</TabItem>
+</Tabs>
+
+An attribute or a condition on the destination applies to every route. Use them only when every route has the same filter, and keep the route's own `match` and `when` as well. Massdriver marks the events that the filter drops as `SKIPPED` and does not send them.
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 

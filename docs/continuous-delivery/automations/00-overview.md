@@ -179,7 +179,10 @@ Massdriver refuses a destination URL whose host is a private address. Use a tunn
 
 ### 3. Create the event destination
 
-Use the command on the automation's page, with the tunnel URL and the `/hooks/massdriver` path:
+Use the destination settings on the automation's page, with the tunnel URL and the `/hooks/massdriver` path:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -189,13 +192,48 @@ mass event destination create \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
 
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "autodeploy_downstream_local" {
+  name        = "autodeploy-downstream-local"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://<tunnel-host>/hooks/massdriver" })
+  event_types = ["deployment.completed"]
+  condition   = ".data.metadata.deployment_action == \"PROVISION\""
+}
+```
+
+</TabItem>
+</Tabs>
+
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`, and restart the automation. Click **Send test event** on the destination. The automation answers `204` to the `event_destination.tested` event when the URL and the secret work.
 
 When the tunnel URL changes, update the destination:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination update <id> --url https://<new-tunnel-host>/hooks/massdriver
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "autodeploy_downstream_local" {
+  name        = "autodeploy-downstream-local"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://<new-tunnel-host>/hooks/massdriver" })
+  event_types = ["deployment.completed"]
+  condition   = ".data.metadata.deployment_action == \"PROVISION\""
+}
+```
+
+</TabItem>
+</Tabs>
 
 Events that arrived while the tunnel was down wait as failed deliveries. Send them again with `mass event destination redeliver <id>`.
 

@@ -21,9 +21,27 @@ This feature is alpha. Names, fields, and behavior can change or be removed at a
 
 Stash entries that have a label show as metadata in the Massdriver UI. Use metadata for values that everyone on the team needs to see, such as a schema version or the result of a deployment step. Everyone with `stash:view` on the entity sees its metadata. Metadata needs no setup. Add a label when you write the [stash](/guides/stash) entry:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev-app.schema.version "42" --label "Schema version"
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "schema_version" {
+  instance = "billing-dev-app"
+  key      = "schema.version"
+  value    = "42"
+  label    = "Schema version"
+}
+```
+
+</TabItem>
+</Tabs>
 
 ## Where metadata shows
 

@@ -96,6 +96,9 @@ attribute. The condition uses `github.repo_attribute`.
 
 To create it yourself:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination create \
   --name github-deployments \
@@ -106,6 +109,29 @@ mass event destination create \
   --event-type deployment.aborted \
   --condition '.data.metadata.deployment_action != "PLAN" and (.data.attributes.github_repo // "") != ""'
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "github_deployments" {
+  name    = "github-deployments"
+  adapter = "HTTP"
+  config  = jsonencode({ url = "https://github-deployments.example.com/hooks/massdriver" })
+
+  event_types = [
+    "deployment.started",
+    "deployment.completed",
+    "deployment.failed",
+    "deployment.aborted",
+  ]
+
+  condition = ".data.metadata.deployment_action != \"PLAN\" and (.data.attributes.github_repo // \"\") != \"\""
+}
+```
+
+</TabItem>
+</Tabs>
 
 If you change `github.repo_attribute`, change `github_repo` in the condition too.
 

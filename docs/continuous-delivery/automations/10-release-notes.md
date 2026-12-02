@@ -82,6 +82,9 @@ The bundle creates a destination for `repo.published` events with the attribute 
 
 To create it yourself:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination create \
   --name release-notes \
@@ -90,10 +93,26 @@ mass event destination create \
   --attribute md-repo-artifact-type=bundle
 ```
 
-To post only some bundles, add a condition, such as
-`--condition '.data.entity.name | startswith("aws-")'`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
 
-Copy the signing secret that the command prints into `MASSDRIVER_SIGNING_SECRET`.
+```hcl
+resource "massdriver_event_destination" "release_notes" {
+  name        = "release-notes"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://release-notes.example.com/hooks/massdriver" })
+  event_types = ["repo.published"]
+  attributes  = { "md-repo-artifact-type" = "bundle" }
+}
+```
+
+</TabItem>
+</Tabs>
+
+To post only some bundles, add a condition, such as
+`.data.entity.name | startswith("aws-")`.
+
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 
 ## Run
 

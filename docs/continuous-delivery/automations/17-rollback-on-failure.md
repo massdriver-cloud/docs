@@ -101,7 +101,10 @@ send them. A completed rollback becomes the reply in its notice's thread. **Even
 destination's attribute filter, such as `md-environment` = `prod` to act on one environment only. Empty sends
 events of any attributes.
 
-To create it yourself, use [mass](/reference/cli/overview) 2.6.0 or later:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -112,8 +115,24 @@ mass event destination create \
   --condition '.data.metadata.deployment_action == "PROVISION" and .data.attributes["autorollback"] == "true" and (.type == "deployment.failed" or ((.data.entity.message // "") | startswith("Rollback to deployment ")))'
 ```
 
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "rollback_on_failure" {
+  name        = "rollback-on-failure"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://rollback-on-failure.example.com/hooks/massdriver" })
+  event_types = ["deployment.failed", "deployment.completed"]
+  condition   = ".data.metadata.deployment_action == \"PROVISION\" and .data.attributes[\"autorollback\"] == \"true\" and (.type == \"deployment.failed\" or ((.data.entity.message // \"\") | startswith(\"Rollback to deployment \")))"
+}
+```
+
+</TabItem>
+</Tabs>
+
 If you change `attribute.key` or `attribute.value`, change the condition to match. To act on one environment
-only, add `--attribute md-environment=prod`.
+only, add the attribute `md-environment=prod`.
 
 Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
 
