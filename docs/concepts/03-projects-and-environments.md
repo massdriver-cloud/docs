@@ -24,7 +24,7 @@ Every environment of a project has the same components, connected the same way. 
 | | Environment attributes, and the access policies that match them |
 | | [Separation of duty](/concepts/deployments#separation-of-duty) and [decommission protection](#protect-an-environment) |
 
-If two environments need different components, they belong in different projects. [Choose a Topology](/continuous-delivery/topologies/choose) asks a few questions about each project and gives its canvas, its environments, and the projects it gets resources from.
+If two environments need different components, they belong in different projects. Projects share resources through environment defaults and remote references, so a network, a cluster, or a database lives in one project and the others use it. [Projects That Work Together](/continuous-delivery/topologies/projects) shows the common shapes, such as a platform layer under application projects. [Choose a Topology](/continuous-delivery/topologies/choose) asks a few questions about each project and gives its canvas, its environments, and the projects it gets resources from.
 
 ## Projects
 
@@ -110,6 +110,8 @@ Delete each environment of the project first: [decommission](#deploy-decommissio
 
 ## Environments
 
+Environments were previously called **targets**, and some API fields and `md_metadata` keys keep that name.
+
 An environment's ID is `<project>-<environment>`, such as `care-dev`. The local part is 1 to 20 lowercase letters and digits, and you cannot change it. Each instance's ID adds the component: `care-dev-charts`.
 
 Open an environment to see its canvas: every instance, its status and cost, and the connections between instances. The menu at the top switches environments, and the toolbar has **Fork**, **Copy to New Project**, and **Compare**.
@@ -184,7 +186,15 @@ Short-lived environments, such as [pull request previews](/continuous-delivery/p
 
 ### Environment defaults
 
-An environment default fills every dependency of one resource type in the environment, such as the network, the Kubernetes cluster, or the cloud credential. The resource can be in another project, such as a platform project that owns the network. A link or a remote reference on an instance takes priority over the default. Refer to [Dependencies & Links](/concepts/dependencies).
+An environment default fills every dependency of one resource type in the environment, such as the network, the Kubernetes cluster, or the cloud credential. The resource can be in another project, such as a platform project that owns the network.
+
+On every deploy, Massdriver fills each dependency of an instance from the first of these that matches:
+
+1. A **remote reference** on that instance, pointing at a resource in another environment.
+2. A **link** on the blueprint, to a component deployed in the same environment.
+3. An **environment default** for the dependency's resource type.
+
+Refer to [Dependencies & Links](/concepts/dependencies).
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/set-env-default-network.webm" type="video/webm" />
