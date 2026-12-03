@@ -29,13 +29,33 @@ To share one repository, or to share with some projects, follow the steps below.
 On each project that should receive the bundle, open the **Settings** tab and set the attribute, for example `team` = `payments`.
 
 <details>
-<summary>Prefer the CLI?</summary>
+<summary>Prefer the CLI or Terraform?</summary>
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```shell
 mass project update ecomm -a team=payments
 ```
 
 `-a` replaces all of the project's custom attributes. Include the ones you want to keep.
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_project" "ecomm" {
+  identifier = "ecomm"
+  attributes = {
+    team = "payments"
+  }
+}
+```
+
+`attributes` replaces all of the project's custom attributes. Include the ones you want to keep.
+
+</TabItem>
+</Tabs>
 
 </details>
 
@@ -48,15 +68,43 @@ Open the repository under **Repositories**, open the **Permissions** tab, and cl
 </video>
 
 <details>
-<summary>Prefer the CLI?</summary>
+<summary>Prefer the CLI or Terraform?</summary>
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```shell
 mass repository grant create aws-aurora-postgres --condition team=payments
 mass repository grant create aws-aurora-postgres --all-projects
-mass repository grant list aws-aurora-postgres
 ```
 
 Repeat `--condition` with the same key to accept several values, or pass `key=*` to accept any value.
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_oci_repository_grant" "aurora_payments" {
+  repository_id        = "aws-aurora-postgres"
+  recipient_conditions = jsonencode({ team = ["payments"] })
+}
+
+resource "massdriver_oci_repository_grant" "aurora_all_projects" {
+  repository_id        = "aws-aurora-postgres"
+  recipient_conditions = "*"
+}
+```
+
+List several values in one key to accept any of them. An empty list accepts any value.
+
+</TabItem>
+</Tabs>
+
+List the grants on the repository:
+
+```shell
+mass repository grant list aws-aurora-postgres
+```
 
 </details>
 

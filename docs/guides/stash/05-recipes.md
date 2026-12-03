@@ -38,8 +38,31 @@ mass alpha stash set "billing-dev-app.md/v1/traffic" \
 The [`stash-sync` automation](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/stash-sync) reads metrics on an interval and writes them to stash entries. It runs in your cloud, with your credentials.
 
 - **Sources:** AWS CloudWatch metrics and alarms, and Prometheus queries.
-- **Presets:** `aws-rds-connections`, `aws-alb-traffic`, `aws-alarm-health`, and `prometheus-traffic` each fill one `md/` key with no queries to write.
-- **Rules:** a rule writes one entry, or one field of a JSON entry, from a query or a fixed value.
+- **Metrics:** each entry of `metrics` names a resource type and a jq query for the resource's cloud ID, such as an ARN. stash-sync lists the resources of that type every 5 minutes and fills the entry for each one, so a new instance gets its widgets with no config change. `{{cloud_id}}` in a CloudWatch dimension, an alarm name, a PromQL query, or a fixed value is replaced with the cloud ID.
+- **Where it writes:** the instance that produced the resource. `stash` picks a project, an environment, an instance, or a deployment instead, each with a jq query.
 - **Simulate mode:** writes changing values from a scenario, with no cloud access. The scenarios are `steady`, `incident`, `postgres-cutover`, and `rollout`. Use it for demos and tests.
 
-Every write sets a TTL of three intervals. When the automation stops, its entries expire and their widgets go away. See the README for the configuration and the permissions that its service account needs.
+A health dot on each load balancer, from its unhealthy hosts:
+
+```yaml
+stash-sync:
+  metrics:
+    - resource_type: aws-alb@~1
+      cloud_id: .payload.arn | split(":loadbalancer/") | last
+      key: md/v1/health
+      field: state
+      cloudwatch:
+        namespace: AWS/ApplicationELB
+        metric: UnHealthyHostCount
+        dimensions: {LoadBalancer: "{{cloud_id}}"}
+        stat: Maximum
+      default: 0
+      text:
+        - {below: 1, text: healthy}
+        - {below: 2, text: degraded, color: amber}
+        - {text: down}
+```
+
+`md/v1/health` is JSON, so a health metric with `text` rules sets `field: state`. A text rule can also set `color`.
+
+Every write sets a TTL of three intervals. When the automation stops, or a resource goes away, its entries expire and their widgets go away. See the README for the configuration and the permissions that its service account needs.

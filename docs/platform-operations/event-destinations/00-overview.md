@@ -65,7 +65,7 @@ mutation CreateEventDestination($auth: Map) {
 
 To change a destination, use [`updateEventDestination`](/api/graphql/operations/mutations/update-event-destination). To delete it, use [`deleteEventDestination`](/api/graphql/operations/mutations/delete-event-destination). Deleting a destination deletes its deliveries. Events that wait to be sent are not sent.
 
-### With the CLI
+### With the CLI or Terraform
 
 The `mass event destination` commands need [mass](/reference/cli/overview) 2.6.0 or later. Check the events of a destination before you create it:
 
@@ -76,7 +76,10 @@ mass event destination preview \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
 
-Create the destination. Put credentials in `--auth`, because the API returns the headers of `--header`:
+Create the destination. Put credentials in `--auth` or `auth`, because the API returns the headers of the config:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -86,6 +89,33 @@ mass event destination create \
   --attribute md-environment=prod \
   --auth @auth.json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+variable "webhook_token" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+resource "massdriver_event_destination" "production_deployments" {
+  name        = "Production deployments"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://hooks.example.com/massdriver" })
+  event_types = ["deployment.*"]
+  attributes  = { "md-environment" = "prod" }
+
+  auth = jsonencode({
+    headers = { Authorization = "Bearer ${var.webhook_token}" }
+  })
+  auth_version = 1
+}
+```
+
+</TabItem>
+</Tabs>
 
 List the failed deliveries of a destination, and send them again:
 
@@ -101,7 +131,7 @@ mass event destination redeliver 4f9b2c1e-8d3a-4c6e-9f1b-2a7d5e8c0b13
 A destination has two objects of adapter settings:
 
 - `config`: the settings, such as the URL. The API returns `config`.
-- `auth`: the credentials, such as an `Authorization` header. The API never returns `auth`. You cannot remove the credentials. To send events without credentials, delete the destination and create it again.
+- `auth`: the credentials, such as an `Authorization` header. The API never returns `auth`. To remove the credentials, run `mass event destination update` with `--auth '{}'`.
 
 The [`eventDestinationAdapters`](/api/graphql/operations/queries/event-destination-adapters) query lists each adapter. For each adapter, `configSchema` and `authSchema` are the JSON schemas of `config` and `auth`, and `signs` tells you if Massdriver signs the events. The page of each adapter lists its settings.
 

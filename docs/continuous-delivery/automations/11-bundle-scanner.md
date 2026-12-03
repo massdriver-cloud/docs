@@ -25,7 +25,7 @@ version.
 
 ## Settings
 
-The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). Every key is
+The settings are the `bundle-scanner` section of the [config file](/continuous-delivery/automations#config-file). Every key is
 optional. An unknown key stops the automation at start.
 [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/bundle-scanner/config.example.yaml)
 has every key, with comments.
@@ -39,15 +39,16 @@ has every key, with comments.
 | `slack.channel` | | The channel for results, with `SLACK_BOT_TOKEN`. Ignored with only `SLACK_WEBHOOK_URL`. Without a channel or a webhook, results go to the logs only. |
 
 ```yaml
-scanners: [trivy, checkov]
-fail_severity: HIGH
-result_attribute: iac_scan
-timeout: 10m
-slack:
-  channel: "#bundles"
+bundle-scanner:
+  scanners: [trivy, checkov]
+  fail_severity: HIGH
+  result_attribute: iac_scan
+  timeout: 10m
+  slack:
+    channel: "#bundles"
 ```
 
-The bundle's **Settings** params have the keys of the config file. **Event attributes** adds an attribute filter to
+The bundle's **Settings** params have the keys of the `bundle-scanner` section. **Event attributes** adds an attribute filter to
 the destination, such as `md-repo` = `aws-aurora`.
 
 ### Result attribute
@@ -70,7 +71,7 @@ bundles, and the Slack message to act.
 | `SLACK_WEBHOOK_URL` | A Slack [incoming webhook](https://api.slack.com/messaging/webhooks), for a workspace without the app. Every post goes to its one channel. Ignored when the bot token is set. |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Headers for the OTLP endpoint of **Tracing**, such as `authorization=Bearer abc123`. |
 
-`MASSDRIVER_SIGNING_SECRET`, `MASSDRIVER_ORGANIZATION_ID`, `MASSDRIVER_API_KEY`, and `MASSDRIVER_URL` are
+`MASSDRIVER_SIGNING_SECRET_BUNDLE_SCANNER`, `MASSDRIVER_ORGANIZATION_ID`, `MASSDRIVER_API_KEY`, and `MASSDRIVER_URL` are
 [common settings](/continuous-delivery/automations#common-settings). All are required. The registry is at
 `MASSDRIVER_URL`.
 
@@ -85,7 +86,7 @@ The service account needs:
 ## Host
 
 The bundle serves the automation at **Ingress > Host**, such as `bundle-scanner.automations.acme.com`. Only
-`/hooks/massdriver` must be public. On ECS, an empty host uses `bundle-scanner.<domain of the cluster's hosted zone>`.
+`/bundle-scanner/hooks/massdriver` must be public. On ECS, an empty host uses `bundle-scanner.<domain of the cluster's hosted zone>`.
 Refer to [Deploy](/continuous-delivery/automations/deploy).
 
 The bundle runs the `<tag>-scanner` image, with more CPU and memory than the other automations: 250m CPU and 512Mi
@@ -97,19 +98,38 @@ The bundle creates a destination for `repo.published` events with the condition
 `.data.entity.artifact_type == "application/vnd.massdriver.bundle.v1+json"`, plus the attributes of **Event
 attributes**.
 
-To create it yourself, with [mass](/reference/cli/overview) 2.6.0 or later:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
   --name bundle-scanner \
-  --url https://bundle-scanner.example.com/hooks/massdriver \
+  --url https://automations.example.com/bundle-scanner/hooks/massdriver \
   --event-type repo.published \
   --condition '.data.entity.artifact_type == "application/vnd.massdriver.bundle.v1+json"'
 ```
 
-To scan one bundle only, add `--attribute md-repo=aws-aurora`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
 
-Copy the signing secret that the command prints into `MASSDRIVER_SIGNING_SECRET`.
+```hcl
+resource "massdriver_event_destination" "bundle_scanner" {
+  name        = "bundle-scanner"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://automations.example.com/bundle-scanner/hooks/massdriver" })
+  event_types = ["repo.published"]
+  condition   = ".data.entity.artifact_type == \"application/vnd.massdriver.bundle.v1+json\""
+}
+```
+
+</TabItem>
+</Tabs>
+
+To scan one bundle only, add the attribute `md-repo=aws-aurora`.
+
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_BUNDLE_SCANNER`.
 
 ## Run
 
@@ -121,9 +141,9 @@ docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_BUNDLE_SCANNER=whsec_... \
   -e SLACK_BOT_TOKEN=xoxb-... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3-scanner
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4-scanner
 ```
 
 The image pins Trivy 0.76.2 and Checkov 3.4.6. To change the versions, edit

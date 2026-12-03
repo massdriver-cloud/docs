@@ -68,7 +68,10 @@ And this payload:
 
 On the **Resources** page, click **Import Resource**, choose the resource type, and fill in the form. The form is generated from the type's schema. The instructions panel shows the type's `ui.instructions`.
 
-## CLI
+## CLI and Terraform
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass resource create -n my-vpc-prod -t my-vpc -f resource.json
@@ -80,6 +83,22 @@ Resource my-vpc-prod created! (Resource ID: 12345678-1234-1234-1234-123456789012
 ```
 
 `mass resource import` is an alias. `-t` takes a resource type name, which uses the latest published version, or `name@version`.
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_imported_resource" "my_vpc_prod" {
+  name          = "my-vpc-prod"
+  resource_type = "my-vpc"
+  resource      = file("${path.module}/resource.json")
+}
+```
+
+The [`massdriver_imported_resource`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/imported_resource) `id` is the resource's UUID.
+
+</TabItem>
+</Tabs>
 
 ## API
 
@@ -141,10 +160,6 @@ curl 'https://api.massdriver.cloud/api/v2' \
 }
 JSON
 ```
-
-## Terraform
-
-The provider's [`massdriver_imported_resource`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/imported_resource) manages an imported resource as code.
 
 ## Next steps
 

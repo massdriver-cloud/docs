@@ -142,10 +142,33 @@ The `--ttl 300` flag deletes the entry after 5 minutes. When the writer stops, t
 
 Pin to an environment.
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.oncall "Dana Smith"
 mass alpha stash set billing-dev.runbook "https://wiki.example.com/billing/runbook"
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "oncall" {
+  environment = "billing-dev"
+  key         = "oncall"
+  value       = "Dana Smith"
+}
+
+resource "massdriver_stash_entry" "runbook" {
+  environment = "billing-dev"
+  key         = "runbook"
+  value       = "https://wiki.example.com/billing/runbook"
+}
+```
+
+</TabItem>
+</Tabs>
 
 ```liquid
 ### billing dev
@@ -157,9 +180,31 @@ mass alpha stash set billing-dev.runbook "https://wiki.example.com/billing/runbo
 
 Pin to a project.
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing.release/train '{"name": "2026.48", "cutoff": "2026-11-28T17:00:00Z", "captain": "Lee"}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "release_train" {
+  project = "billing"
+  key     = "release/train"
+  format  = "JSON"
+  value = jsonencode({
+    name    = "2026.48"
+    cutoff  = "2026-11-28T17:00:00Z"
+    captain = "Lee"
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ```liquid
 {% assign train = project.stash["release/train"] %}

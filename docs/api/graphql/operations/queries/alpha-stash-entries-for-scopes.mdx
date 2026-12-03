@@ -44,9 +44,9 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 
 Alpha: this API can change or be removed at any time, without notice.
 
-List the entries in several stashes at once, ordered by key. Pass the project, environments, components,
-instances, and deployments that you show, up to 200. Every scope must be in the same project. Expired
-entries are not returned.
+List the entries in several stashes at once, ordered by key. Pass the project, environments, instances, and
+deployments that you show, up to 200. Every scope must be in the same project. Expired entries are not
+returned.
 
 Sensitive entries are never returned, even when you have `stash:export`. Read a sensitive value with
 `alphaStashEntry`. You need `stash:view` on every scope.

@@ -93,13 +93,13 @@ To stop one of these, abort it in Massdriver.
 
 ### Emergency lift
 
-When `FREEZE_ADMIN_TOKEN` is set, `POST /freeze/lift?window=<name>` lifts an active window. freeze-guard deletes
+When `FREEZE_ADMIN_TOKEN` is set, `POST /freeze-guard/lift?window=<name>` lifts an active window. freeze-guard deletes
 the window's policies and does not create them again until the window's next start. A fixed window stays lifted
 until it ends. The lift is saved in the state file.
 
 ```bash
 curl -X POST -H "Authorization: Bearer $FREEZE_ADMIN_TOKEN" \
-  "https://freeze-guard.example.com/freeze/lift?window=weekend"
+  "https://automations.example.com/freeze-guard/lift?window=weekend"
 ```
 
 ```json
@@ -137,8 +137,8 @@ Freeze window "weekend" lifted until 2026-12-04 17:00 EST. Removed its deny poli
 
 ## Settings
 
-The config file is YAML or JSON. An unknown key stops freeze-guard at start. The bundle's **Settings** params have
-the keys of the config file. The full commented file is
+The settings are the `freeze-guard` section of the [config file](/continuous-delivery/automations#config-file). An unknown key stops freeze-guard at start. The bundle's
+**Settings** params have the keys of that section. The full commented file is
 [config.example.yaml](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/freeze-guard/config.example.yaml).
 
 | Key | Default | |
@@ -158,28 +158,29 @@ Top-level `actions` and `exempt_groups` apply to every window. A window's `actio
 A window's `exempt_groups` add to the top-level exempt groups.
 
 ```yaml
-timezone: America/New_York
-exempt_groups: [SRE]
-windows:
-  - name: weekend
-    match:
-      md-environment: prod
-    exempt_groups: [Release Managers]
-    weekly:
-      - from: Fri 17:00
-        to: Mon 08:00
-  - name: thanksgiving
-    match:
-      md-environment: [prod, staging]
-    from: 2026-11-26
-    to: 2026-11-30 08:00
-  - name: payments-quarter-close
-    timezone: Europe/London
-    actions: [instance:deploy, environment:deploy]
-    match:
-      md-project: payments
-    from: 2026-12-31T00:00:00Z
-    to: 2027-01-02T00:00:00Z
+freeze-guard:
+  timezone: America/New_York
+  exempt_groups: [SRE]
+  windows:
+    - name: weekend
+      match:
+        md-environment: prod
+      exempt_groups: [Release Managers]
+      weekly:
+        - from: Fri 17:00
+          to: Mon 08:00
+    - name: thanksgiving
+      match:
+        md-environment: [prod, staging]
+      from: 2026-11-26
+      to: 2026-11-30 08:00
+    - name: payments-quarter-close
+      timezone: Europe/London
+      actions: [instance:deploy, environment:deploy]
+      match:
+        md-project: payments
+      from: 2026-12-31T00:00:00Z
+      to: 2027-01-02T00:00:00Z
 ```
 
 | Field | |
@@ -209,12 +210,12 @@ In the bundle:
 |---|---|
 | `SLACK_BOT_TOKEN` | The `xoxb-` token of the [Slack app](/continuous-delivery/automations#slack). Posts to the channels in the settings. |
 | `SLACK_WEBHOOK_URL` | An incoming webhook, when there is no Slack app. Posts every message to its one channel. Ignored when the bot token is set. |
-| `FREEZE_ADMIN_TOKEN` | Turns on `POST /freeze/lift`. Callers send it as `Authorization: Bearer <token>`. |
+| `FREEZE_ADMIN_TOKEN` | Turns on `POST /freeze-guard/lift`. Callers send it as `Authorization: Bearer <token>`. |
 
 `STATE_DIR` is a directory that survives restarts. Without it, freeze-guard finds its policies by exact match at
 each start, and a restart loses lifts. The bundle sets it to its state volume.
 
-`MASSDRIVER_SIGNING_SECRET`, `MASSDRIVER_ORGANIZATION_ID`, and `MASSDRIVER_API_KEY` are required. They and the
+`MASSDRIVER_SIGNING_SECRET_FREEZE_GUARD`, `MASSDRIVER_ORGANIZATION_ID`, and `MASSDRIVER_API_KEY` are required. They and the
 other shared variables are in the [common settings](/continuous-delivery/automations#common-settings).
 
 ## Permissions
@@ -235,8 +236,8 @@ creates a deleted policy again within a minute, but does not undo membership cha
 
 The bundle serves freeze-guard at **Ingress > Host**. These paths must be public:
 
-- `/hooks/massdriver`, for events
-- `/freeze/lift`, to lift a freeze from outside the cluster
+- `/freeze-guard/hooks/massdriver`, for events
+- `/freeze-guard/lift`, to lift a freeze from outside the cluster
 
 On Kubernetes, **State storage (GiB)** sizes the volume for `STATE_DIR`: 1 to 10 GiB, default 1, and fixed after
 the first deploy. On ECS, the state is on EFS. See [Deploy](/continuous-delivery/automations/deploy) for the
@@ -250,18 +251,36 @@ and applies a renamed group's exemption, within seconds.
 The bundle creates a destination for `group.created`, `group.updated`, and `group.deleted`. Group events have no
 attributes, so the destination has no attribute filter and no condition.
 
-To create it yourself, use [mass](/reference/cli/overview) 2.6.0 or later:
+To create it yourself with [mass](/reference/cli/overview) 2.6.0 or later, or with the Terraform provider:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
   --name freeze-guard \
-  --url https://freeze-guard.example.com/hooks/massdriver \
+  --url https://automations.example.com/freeze-guard/hooks/massdriver \
   --event-type group.created \
   --event-type group.updated \
   --event-type group.deleted
 ```
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_event_destination" "freeze_guard" {
+  name        = "freeze-guard"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://automations.example.com/freeze-guard/hooks/massdriver" })
+  event_types = ["group.created", "group.updated", "group.deleted"]
+}
+```
+
+</TabItem>
+</Tabs>
+
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_FREEZE_GUARD`.
 
 ## Run
 
@@ -272,10 +291,10 @@ docker run -p 8080:8080 \
   -e STATE_DIR=/var/lib/freeze-guard \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_FREEZE_GUARD=whsec_... \
   -e FREEZE_ADMIN_TOKEN=... \
   -e SLACK_BOT_TOKEN=xoxb-... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run freeze-guard
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run freeze-guard
 ```
 
 ## Limits

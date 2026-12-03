@@ -65,10 +65,31 @@ A deployment cannot create event destinations, so each bundle depends on a [`mas
 
 Create one [service account](/platform-operations/security/service-accounts) per automation. Each needs `organization:manageEventDestinations`, plus the permissions on its automation's page. Automations that write results to the stash also need `stash:write`. Refer to [Access control](/platform-operations/security/access-control#permissions) for each action.
 
-Connect the service account to the one instance with a [remote reference](/guides/sharing-infrastructure#using-remote-references), so no other instance in the environment resolves it:
+Grant the service account resource to the environments of the `automations` project:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass resource grant create <service-account-resource-id> --condition md-project=automations
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_resource_grant" "drift_service_account" {
+  resource_id          = "<service-account-resource-id>"
+  recipient_conditions = jsonencode({ "md-project" = ["automations"] })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Connect the service account to the one instance with a [remote reference](/guides/sharing-infrastructure#using-remote-references), so no other instance in the environment resolves it:
+
+```bash
 mass instance remote-reference set automations-main-drift service_account <service-account-resource-id>
 ```
 
@@ -94,19 +115,22 @@ Every bundle needs TLS on its host. Massdriver and Slack send requests to `https
 | Param | Default | |
 |---|---|---|
 | **Image > Repository** | `ghcr.io/massdriver-cloud/massdriver-automations` | bundle-scanner adds `-scanner` to the tag, and router adds `-scripts` when it runs commands. |
-| **Image > Tag** | `0.3` | A moving tag, such as `0.3` or `latest`, restarts the automation on the image the tag names at each deploy. Pin a version, such as `0.3.0`, to run the same code on every deploy. |
-| **Ingress > Host** | Kubernetes: required. ECS: `<automation>.<domain of the cluster's DNS zone>`. | Massdriver sends events to `https://<host>/hooks/massdriver`. |
+| **Image > Tag** | `0.4` | A moving tag, such as `0.4` or `latest`, restarts the automation on the image the tag names at each deploy. Pin a version, such as `0.4.0`, to run the same code on every deploy. |
+| **Ingress > Host** | Kubernetes: required. ECS: `<automation>.<domain of the cluster's DNS zone>`. | The automation is served under `/<automation>/` of the host. Massdriver sends events to `https://<host>/<automation>/hooks/massdriver`. |
 | **Ingress > Ingress class** | The cluster's default | Kubernetes only. |
 | **Ingress > cert-manager ClusterIssuer** | | Kubernetes only. Issues a certificate for the host. |
 | **Ingress > TLS secret** | | Kubernetes only. A Secret in the namespace with a certificate for the host. Ignored when a ClusterIssuer is set. |
 | **Ingress > Create a DNS record** | On | ECS only. Creates a CNAME to the load balancer when the host is in the cluster's DNS zone. |
 | **Logs > Retention (days)** | `90` | ECS only. The Development preset sets 7 and the Production preset 365. |
-| **Settings** | | The automation's config file. A setting left empty uses the automation's default. |
+| **Tasks** | `1` | ECS only. `0` pauses the automation: no task runs, so it acts on no event and writes nothing. Everything else stays in place. |
+| **Settings** | | The automation's section of the config file. A setting left empty uses the automation's default. |
 | **Event attributes** | | On automations whose events carry attributes. Adds an attribute filter to the event destination, such as `md-environment` = `prod`. |
 | **State storage (GiB)** | `1` | Kubernetes only, for cost-explorer, drift, freeze-guard, statuspage, and upgrade-train. Cannot change after the first deploy. |
 | **Tracing > OTLP endpoint** | | The OTLP/HTTP base URL of a collector. Empty turns tracing off. Set the `OTEL_EXPORTER_OTLP_HEADERS` secret when the collector needs credentials. |
 
 An attribute value with commas, such as `api, web`, matches any of its values wherever the config file accepts a list.
+
+Attribute keys in the settings, such as `autodeploy`, `autorollback`, `chaos`, `github_repo`, or `status_hidden`, are custom attributes you create in your organization. Massdriver does not define them; the automations read them.
 
 Set each automation's secrets on its instance. The secrets are on the automation's page.
 
@@ -114,20 +138,20 @@ Set each automation's secrets on its instance. The secrets are on the automation
 
 | | Kubernetes | Amazon ECS |
 |---|---|---|
-| Workload | A Deployment with one replica | An ECS service with one Fargate task (ARM64). An init container writes the config file, and router's **Scripts**, to task volumes. |
-| Settings | A ConfigMap with the config file, and a Secret with the environment variables | A Secrets Manager secret with the secret environment variables |
+| Workload | A Deployment with one replica | An ECS service with one Fargate task (ARM64), or none when **Tasks** is `0`. An init container writes the config file, and router's **Scripts**, to task volumes. |
+| Settings | A ConfigMap with the config file, with **Settings** under the automation's name, and a Secret with the environment variables | A Secrets Manager secret with the secret environment variables |
 | Routing | A Service, and an Ingress for the host that sends every path to the automation | A target group with a health check on `/healthz`, a rule for the host on the cluster's HTTPS listener, and, with **Create a DNS record**, a CNAME record |
 | State, for cost-explorer, drift, freeze-guard, statuspage, and upgrade-train | A PersistentVolumeClaim for `STATE_DIR` | An EFS file system and an access point for `STATE_DIR`, with a task role that can mount only that access point |
 | Logs | Container logs | A CloudWatch log group |
-| Event destination | Named for the instance, sending to `https://<host>/hooks/massdriver` | The same |
+| Event destination | Named for the instance, sending to `https://<host>/<automation>/hooks/massdriver` | The same |
 
-The destination's signing secret goes to the automation as `MASSDRIVER_SIGNING_SECRET`.
+The destination's signing secret goes to the automation as `MASSDRIVER_SIGNING_SECRET_<AUTOMATION>`, such as `MASSDRIVER_SIGNING_SECRET_DRIFT`.
 
 On Kubernetes, statuspage with an output directory gets a second claim, `<instance>-site`, mounted at that directory, and router gets a ConfigMap with its **Scripts**, mounted as executables in `/scripts`.
 
-On ECS, the instance also gets a KMS key for the secret and the logs. The task execution role can read only that secret and write only that log group. audit-archiver with an S3 bucket and no AWS key secrets gets a task role that can write to the bucket. stash-sync with CloudWatch rules or presets and no AWS key secrets gets a task role that can call `cloudwatch:GetMetricData` and `cloudwatch:DescribeAlarms`. On Kubernetes, both read AWS credentials from the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` secrets.
+On ECS, the instance also gets a KMS key for the secret and the logs. The task execution role can read only that secret and write only that log group. audit-archiver with an S3 bucket and no AWS key secrets gets a task role that can write to the bucket. stash-sync with CloudWatch metrics and no AWS key secrets gets a task role that can call `cloudwatch:GetMetricData` and `cloudwatch:DescribeAlarms`. On Kubernetes, both read AWS credentials from the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` secrets.
 
-statuspage and cost-explorer produce a `website` resource with the URL to open. The other bundles produce no resources.
+statuspage and cost-explorer produce a `website` resource with the URL to open: `https://<host>/statuspage/` and `https://<host>/cost-explorer/`. The other bundles produce no resources.
 
 ## Limits
 

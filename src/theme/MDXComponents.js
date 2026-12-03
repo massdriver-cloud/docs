@@ -1,6 +1,8 @@
 import React from "react";
 // Import the original mapper
 import MDXComponents from "@theme-original/MDXComponents";
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 import SchemaForm from "@site/src/components/SchemaForm";
 import VersionedConnections from "@site/src/components/Diagrams/VersionedConnections";
 import SlotResolution from "@site/src/components/Diagrams/SlotResolution";
@@ -12,6 +14,8 @@ import { Topology, TopologyLegend, OrganizationTopology, Canvas } from "@site/sr
 export default {
   // Re-use the default mapping
   ...MDXComponents,
+  Tabs,
+  TabItem,
   // Add custom components
   SchemaForm,
   VersionedConnections,

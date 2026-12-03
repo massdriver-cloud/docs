@@ -57,12 +57,29 @@ The credentials of a [service account](/platform-operations/security/service-acc
 
 Create a service account on the **Service Accounts** page of the organization settings, or with the `massdriver_service_account` resource of the [Massdriver Terraform provider](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/service_account). Massdriver shows the token one time. Then import it:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass resource create \
   --name "Platform automation" \
   --type massdriver-service-account \
   --file service-account.json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_imported_resource" "platform_automation" {
+  name          = "Platform automation"
+  resource_type = "massdriver-service-account"
+  resource      = file("service-account.json")
+}
+```
+
+</TabItem>
+</Tabs>
 
 In the bundle, pass the fields to the Terraform provider:
 

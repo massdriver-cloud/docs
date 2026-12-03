@@ -40,6 +40,9 @@ Automations and onboarding bundles call the Massdriver API. A deployment cannot 
 2. Add it to a group whose policies cover what the automations do. pr-sync needs `organization:manageEventDestinations` and `stash:write` on the projects it writes to. Each automation's page lists its permissions; refer to [Service accounts](/platform-operations/security/service-accounts) and [Access control](/platform-operations/security/access-control).
 3. Import it:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 cat > automations-sa.json <<EOF
 {
@@ -52,10 +55,50 @@ EOF
 mass resource create -n "Automations service account" -t massdriver-service-account -f automations-sa.json
 ```
 
-The command prints the resource ID. Grant it to the environments that use it, then connect it to each bundle's `service_account` slot as a remote reference. It could be an environment default instead, but a remote reference lets each automation run as a service account with only the permissions it needs:
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_imported_resource" "automations_sa" {
+  name          = "Automations service account"
+  resource_type = "massdriver-service-account"
+  resource = jsonencode({
+    url             = "https://api.massdriver.cloud"
+    organization_id = "<organization-id>"
+    api_key         = "md_..."
+  })
+  lifecycle { ignore_changes = [resource_type] }
+}
+```
+
+</TabItem>
+</Tabs>
+
+`mass resource create` prints the resource ID. In Terraform, it is the resource's `id`. Grant the resource to the environments that use it:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass resource grant create <resource-id> --condition md-project=automations
+```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_resource_grant" "automations_sa" {
+  resource_id          = massdriver_imported_resource.automations_sa.id
+  recipient_conditions = jsonencode({ "md-project" = ["automations"] })
+}
+```
+
+</TabItem>
+</Tabs>
+
+Then connect it to each bundle's `service_account` slot as a remote reference. It could be an environment default instead, but a remote reference lets each automation run as a service account with only the permissions it needs:
+
+```bash
 mass instance remote-reference set automations-main-prsync service_account <resource-id>
 ```
 

@@ -9,7 +9,7 @@ image: /img/og/automation-statuspage.png
 
 A public status site for your Massdriver environments. It needs no login.
 
-At start, statuspage reads its config file and loads each configured environment from the Massdriver API: its instances, their status, their alarms with the current state of each alarm, and the latest deployment of each instance. With [`stash`](#stash) on, it also reads the health of each instance and the banner of each environment from the stash. After that, events keep the site current. Each event renders the site again at once.
+At start, statuspage reads its settings and loads each configured environment from the Massdriver API: its instances, their status, their alarms with the current state of each alarm, and the latest deployment of each instance. With [`stash`](#stash) on, it also reads the health of each instance and the banner of each environment from the stash. After that, events keep the site current. Each event renders the site again at once.
 
 The site has:
 
@@ -45,6 +45,8 @@ The impact of an alarm and of a down stash health comes from, in order:
 
 The site shows only instances that are `PROVISIONED` or `FAILED`. It hides instances that are `INITIALIZED` or `DECOMMISSIONED`, and instances with the attribute `status_hidden=true`.
 
+`status_impact`, `status_hidden`, and `status_title` are custom attributes you create in your organization. Massdriver does not define them; statuspage reads them. Use any keys, and set `attributes.impact`, `attributes.hidden`, and `attributes.title` to match.
+
 An incident opens when a row becomes degraded or worse, and resolves when the row is operational or under maintenance again. Uptime counts partial and major outages as downtime. Degraded performance and maintenance are not downtime.
 
 ## Stash
@@ -62,33 +64,36 @@ Events bring each change at once. Every 30 seconds statuspage also reads the key
 
 ## Paths
 
+The site is under `/statuspage/` of the host. Set `site.base_url` to match, such as `https://status.example.com/statuspage`.
+
 | Path | |
 |---|---|
-| `/` | The first page. |
-| `/<slug>/` | Each page. |
-| `/<slug>/feed.atom`, `/feed.atom` | Atom feed of the incidents of a page. |
-| `/<slug>/badge.svg`, `/badge.svg` | Status badge of a page. |
-| `/api/status.json` | Status, components, uptime, incidents, and scheduled maintenance of every page. |
-| `POST /hooks/massdriver` | Events from Massdriver. |
+| `/statuspage/` | The first page. |
+| `/statuspage/<slug>/` | Each page. |
+| `/statuspage/<slug>/feed.atom`, `/statuspage/feed.atom` | Atom feed of the incidents of a page. |
+| `/statuspage/<slug>/badge.svg`, `/statuspage/badge.svg` | Status badge of a page. |
+| `/statuspage/api/status.json` | Status, components, uptime, incidents, and scheduled maintenance of every page. |
+| `POST /statuspage/hooks/massdriver` | Events from Massdriver. |
 
 `output_dir` gets the same files at the same paths, such as `index.html`, `acme/index.html`, and `api/status.json`. Links are relative, so you can sync the directory to S3 or GitHub Pages.
 
 ## Settings
 
-The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). An unknown key stops the automation at start. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/statuspage/config.example.yaml) has every key, with comments. The smallest config is:
+The settings are the `statuspage` section of the [config file](/continuous-delivery/automations#config-file). An unknown key stops the automation at start. [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/statuspage/config.example.yaml) has every key, with comments. The smallest config is:
 
 ```yaml
-pages:
-  - title: Acme
-    environments:
-      - id: api-prod
-        title: Production
+statuspage:
+  pages:
+    - title: Acme
+      environments:
+        - id: api-prod
+          title: Production
 ```
 
 | Key | Default | |
 |---|---|---|
 | `site.title` | `Status` | The name in the header, the feed, and the browser tab. |
-| `site.base_url` | | The public URL of the site. Absolute links in the feed and `status.json` start with it. |
+| `site.base_url` | | The public URL of the site, with the `/statuspage` path. Absolute links in the feed and `status.json` start with it. |
 | `site.logo` | | The URL of a logo image. |
 | `site.accent_color` | `#2563eb` | A hex color for links. |
 | `site.timezone` | `UTC` | An IANA zone, such as `Europe/Berlin`. Dates and day boundaries use it. |
@@ -108,7 +113,7 @@ pages:
 | `announcements` | | Banners: `message`, `level` (`info`, `warning`, `critical`), `url`, `pages` (slugs), `starts_at`, `ends_at`. |
 | `maintenance` | | Windows: `title`, `description`, `starts_at`, `ends_at`, `environments` (ids), `components` (titles). |
 | `pages[].title` | | Required. |
-| `pages[].slug` | from the title | The path of the page. The first page is also at `/`. |
+| `pages[].slug` | from the title | The path of the page. The first page is also at `/statuspage/`. |
 | `pages[].description` | | Text under the header. |
 | `pages[].environments[].id` | | Required. The environment identifier, such as `api-prod`. |
 | `pages[].environments[].title` | | Required. The title that the page shows. |
@@ -120,37 +125,38 @@ With `components`, an instance appears in the first component whose `match` attr
 Times in the config are RFC 3339, such as `2026-12-06T10:00:00Z`.
 
 ```yaml
-site:
-  title: Acme Status
-  base_url: https://status.acme.com
-stash:
-  health: true
-  banners: true
-  min_level: warning
-maintenance:
-  - title: Database upgrade
-    starts_at: 2026-12-06T10:00:00Z
-    ends_at: 2026-12-06T11:00:00Z
-    environments: [api-prod]
-    components: [Database]
-pages:
-  - title: Acme
-    slug: acme
-    environments:
-      - id: api-prod
-        title: Production
-        components:
-          - title: API
-            match: {md-component: api}
-          - title: Database
-            match: {md-component: database}
-            impact: partial_outage
-      - id: web-prod
-        title: Dashboard
-        deploys_as_maintenance: false
+statuspage:
+  site:
+    title: Acme Status
+    base_url: https://status.acme.com/statuspage
+  stash:
+    health: true
+    banners: true
+    min_level: warning
+  maintenance:
+    - title: Database upgrade
+      starts_at: 2026-12-06T10:00:00Z
+      ends_at: 2026-12-06T11:00:00Z
+      environments: [api-prod]
+      components: [Database]
+  pages:
+    - title: Acme
+      slug: acme
+      environments:
+        - id: api-prod
+          title: Production
+          components:
+            - title: API
+              match: {md-component: api}
+            - title: Database
+              match: {md-component: database}
+              impact: partial_outage
+        - id: web-prod
+          title: Dashboard
+          deploys_as_maintenance: false
 ```
 
-The bundle's **Settings** params have the keys of the config file, with these differences:
+The bundle's **Settings** params have the keys of the `statuspage` section, with these differences:
 
 - The form has no `site.template` and no `deploys_as_maintenance` for each environment.
 - A row's **Impact** defaults to `major_outage`, and **Minimum alarm duration** defaults to `2m`.
@@ -168,7 +174,7 @@ statuspage reads no secrets of its own. It also reads `STATE_DIR`, a directory f
 
 ## Host
 
-The bundle serves the site at **Ingress > Host**, such as `status.acme.com`. On ECS, an empty host uses `statuspage.<domain of the cluster's hosted zone>`. Every path must be public. The bundle produces a `website` resource with the URL of the site.
+The bundle serves the site at **Ingress > Host**, such as `status.acme.com`. On ECS, an empty host uses `statuspage.<domain of the cluster's hosted zone>`. The site is under `/statuspage/` of the host, and every path must be public. The bundle produces a `website` resource with the URL of the site, `https://<host>/statuspage/`.
 
 On Kubernetes, **History storage (GiB)** sizes the volume for `STATE_DIR`, and **Site storage (GiB)** sizes a second volume, mounted at `output_dir` when it is set. Other pods on the same node can mount its claim, `<instance>-site`, to serve or copy the files. On ECS, both are on EFS. Refer to [Deploy](/continuous-delivery/automations/deploy).
 
@@ -178,10 +184,13 @@ The bundle creates a destination for `alarm.*`, `alarm_state.created`, `deployme
 
 To create it yourself:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass event destination create \
   --name statuspage \
-  --url https://status.example.com/hooks/massdriver \
+  --url https://automations.example.com/statuspage/hooks/massdriver \
   --event-type 'alarm.*' \
   --event-type alarm_state.created \
   --event-type deployment.started \
@@ -197,9 +206,42 @@ mass event destination create \
       and ((.type | startswith("stash_entry.") | not) or (.data.entity.key | IN("md/v1/health", "md/v1/banner")))'
 ```
 
-List the environment identifiers of your config in `IN(...)`. When every environment is in one project, also add `--attribute md-project=<project>`. Leave out the two `stash_entry` types when `stash` is off. The last line drops the other stash keys, such as `md/v1/usage`, which stash-sync writes every interval.
+</TabItem>
+<TabItem value="terraform" label="Terraform">
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+```hcl
+resource "massdriver_event_destination" "statuspage" {
+  name    = "statuspage"
+  adapter = "HTTP"
+  config  = jsonencode({ url = "https://automations.example.com/statuspage/hooks/massdriver" })
+
+  event_types = [
+    "alarm.*",
+    "alarm_state.created",
+    "deployment.started",
+    "deployment.completed",
+    "deployment.failed",
+    "deployment.aborted",
+    "instance.*",
+    "stash_entry.set",
+    "stash_entry.deleted",
+  ]
+
+  condition = <<-EOT
+    (.data.attributes["md-project"] + "-" + .data.attributes["md-environment"]) as $env
+    | ($env | IN("api-prod", "web-prod", "api-staging"))
+      and (.data.metadata.deployment_action // "PROVISION") != "PLAN"
+      and ((.type | startswith("stash_entry.") | not) or (.data.entity.key | IN("md/v1/health", "md/v1/banner")))
+  EOT
+}
+```
+
+</TabItem>
+</Tabs>
+
+List the environment identifiers of your config in `IN(...)`. When every environment is in one project, also add the attribute `md-project=<project>`. Leave out the two `stash_entry` types when `stash` is off. The last line drops the other stash keys, such as `md/v1/usage`, which stash-sync writes every interval.
+
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_STATUSPAGE`.
 
 ## Run
 
@@ -209,9 +251,9 @@ docker run -p 8080:8080 \
   -v "$PWD/state:/state" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_STATUSPAGE=whsec_... \
   -e STATE_DIR=/state \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run statuspage
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run statuspage
 ```
 
 The image runs as user `65532`. That user must be able to write to `STATE_DIR` and `output_dir`.

@@ -214,9 +214,30 @@ The value must match the [`md/v1/banner` schema](/guides/stash/well-known-keys#m
 | `message` | The banner text. |
 | `level` | Optional. `info` (blue, the default), `warning` (amber), or `error` (red). |
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.md/v1/banner '{"message": "Deploy freeze until Friday", "level": "warning"}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "banner" {
+  environment = "billing-dev"
+  key         = "md/v1/banner"
+  format      = "JSON"
+  value = jsonencode({
+    message = "Deploy freeze until Friday"
+    level   = "warning"
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ### What it looks like
 
@@ -257,9 +278,32 @@ The value must match the [`md/v1/links` schema](/guides/stash/well-known-keys#md
 | `links[].label` | The button text. |
 | `links[].url` | An `http` or `https` URL. |
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.md/v1/links '{"links": [{"label": "Shop", "url": "https://shop.example.com"}, {"label": "Grafana", "url": "https://grafana.example.com/d/billing"}]}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "links" {
+  environment = "billing-dev"
+  key         = "md/v1/links"
+  format      = "JSON"
+  value = jsonencode({
+    links = [
+      { label = "Shop", url = "https://shop.example.com" },
+      { label = "Grafana", url = "https://grafana.example.com/d/billing" },
+    ]
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ### What it looks like
 
@@ -273,9 +317,32 @@ mass alpha stash set billing-dev.md/v1/links '{"links": [{"label": "Shop", "url"
 
 Right-click an empty part of the canvas and choose **Add widget** > **Header link**. The widget has one input, `links`. Point it at a JSON entry that holds a list of links in the same shape as `md/v1/links`:
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.links '{"links": [{"label": "Shop", "url": "https://shop.example.com"}]}' --format json --label "Links"
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "custom_links" {
+  environment = "billing-dev"
+  key         = "links"
+  format      = "JSON"
+  label       = "Links"
+  value = jsonencode({
+    links = [
+      { label = "Shop", url = "https://shop.example.com" },
+    ]
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 | Input | Type | Required | Example key | Path |
 |---|---|---|---|---|
@@ -299,9 +366,30 @@ The value must match the [`md/v1/urls` schema](/guides/stash/well-known-keys#mdv
 | `api_url` | **API** |
 | `app_url` | **App** |
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev-app.md/v1/urls '{"docs_url": "https://docs.example.com/billing", "app_url": "https://billing.example.com"}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "urls" {
+  instance = "billing-dev-app"
+  key      = "md/v1/urls"
+  format   = "JSON"
+  value = jsonencode({
+    docs_url = "https://docs.example.com/billing"
+    app_url  = "https://billing.example.com"
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ### What it looks like
 

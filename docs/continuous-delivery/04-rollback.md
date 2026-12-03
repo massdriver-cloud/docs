@@ -123,7 +123,7 @@ mutation {
 
 ## Roll back when a deployment fails
 
-The [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure) automation calls `rollbackDeployment` and `approveDeployment` when a `PROVISION` deployment of an opted-in instance fails. It returns the instance to its most recent `COMPLETED` `PROVISION` deployment. In an environment with separation of duty, the proposal waits for a person to approve it.
+The [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure) automation acts when a `PROVISION` deployment of an opted-in instance fails. Each instance's `autorollback` attribute picks what it does: `manual` posts a link to the most recent `COMPLETED` `PROVISION` deployment, `propose` calls `rollbackDeployment` and leaves the proposal for a person, and `auto` also plans the rollback and approves it when the plan deletes and replaces nothing. In an environment with separation of duty, the proposal waits for a person to approve it.
 
 ## Reference
 
