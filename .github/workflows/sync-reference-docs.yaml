@@ -82,6 +82,9 @@ jobs:
       - name: Generate the GraphQL reference
         run: make sync-gql-docs
 
+      - name: Generate the stash key reference
+        run: make sync-stash-keys
+
       - name: Build the site
         id: build
         continue-on-error: true
@@ -98,10 +101,12 @@ jobs:
             docs/api/graphql/operations
             docs/api/graphql/types
             docs/api/graphql/deprecated
-          commit-message: Regenerate the GraphQL API reference
-          title: Regenerate the GraphQL API reference
+            schema/widget-catalog.json
+            docs/reference/stash-keys.mdx
+          commit-message: Regenerate the GraphQL API and stash key references
+          title: Regenerate the GraphQL API and stash key references
           body: |
-            Regenerates `docs/api/graphql` from the production schema at https://api.massdriver.cloud/graphql/v2/schema.graphql.
+            Regenerates `docs/api/graphql` from the production schema at https://api.massdriver.cloud/graphql/v2/schema.graphql, and `docs/reference/stash-keys.mdx` from the production widget catalog at https://api.massdriver.cloud/json-schemas/stash/widget-catalog.json.
 
       - name: Merge
         if: steps.build.outcome == 'success' && steps.pr.outputs.pull-request-number != ''

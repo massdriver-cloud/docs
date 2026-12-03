@@ -1,6 +1,6 @@
 MASS?=mass
 
-all: sync-cli-docs sync-gql-docs
+all: sync-cli-docs sync-gql-docs sync-stash-keys
 
 .PHONY: sync-gql-docs
 sync-gql-docs: # Generate GraphQL docs from remote schema
@@ -9,6 +9,11 @@ sync-gql-docs: # Generate GraphQL docs from remote schema
 	yarn gen:graphql
 	# graphql-markdown writes CRLF in directive locations.
 	find ./docs/api/graphql -name '*.mdx' -exec perl -pi -e 's/\r$$//' {} +
+
+.PHONY: sync-stash-keys
+sync-stash-keys: # Generate the stash key reference from the remote widget catalog
+	curl -fsS https://api.massdriver.cloud/json-schemas/stash/widget-catalog.json -o ./schema/widget-catalog.json
+	yarn gen:stash-keys
 
 .PHONY: yarn
 yarn:
