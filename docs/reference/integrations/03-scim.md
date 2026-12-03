@@ -80,7 +80,7 @@ For details, see [Get Started: SCIM Identity Management](https://jumpcloud.com/s
 - **Create**: adds the user to the organization. An existing Massdriver account with the same identity is reused. The user is not added to any group.
 - **Update**: changes the user's attributes and `active` state.
 - **Deactivate** (`active: false`): releases the user's seat. See [Seats](#seats).
-- **Delete**: removes the user's seat, provisioning record, and group memberships in the organization. The account itself is kept.
+- **Delete**: removes the user's seat, provisioning record, group memberships, and notes in the organization. The account itself is kept.
 
 **Groups**
 
@@ -105,12 +105,12 @@ does not.
   must also match it.
 - A user who wants a seat gets one if the organization has a free seat. If every seat is in
   use, the user waits. When a seat becomes free, or when you add seats to your plan, the
-  user who has waited longest gets it. Organization owners get one email each day while
-  users wait.
+  user who has waited longest gets it. When a user has to wait, the organization owner gets
+  an email, at most one every 24 hours.
 - `active: false` releases the user's seat. Their group memberships stay, so when your IdP
   sets `active: true` again, they get their groups back with their seat.
-- A `DELETE` removes the user's seat, provisioning record, and group memberships in that
-  organization. The account itself is retained.
+- A `DELETE` removes the user's seat, provisioning record, group memberships, and notes in
+  that organization. The account itself is retained.
 - If your IdP does not send `active` when it creates a user, the user starts active.
 
 Groups decide what a user can do. A user who holds a seat but is in no group has no access,
@@ -120,7 +120,8 @@ and still uses a seat.
 
 - An invitation does not hold a seat. The invited person gets a seat when they accept, if
   the organization has a free seat. If it does not, the accept fails with a message to
-  contact the organization owner, and the invitation stays so they can accept it later.
+  contact the organization owner, and the invitation stays so they can accept it later. The
+  owner gets the same email as when an identity provider user has to wait.
 - Single sign-on autojoin also needs a free seat.
 - A member who leaves their last group releases their seat. Deleting a group releases the
   seats of members it leaves in no group.
