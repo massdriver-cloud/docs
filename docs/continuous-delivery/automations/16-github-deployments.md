@@ -52,8 +52,8 @@ Without `MASSDRIVER_API_KEY`, the automation does not call the Massdriver API.
 
 ## Settings
 
-Every key is optional. An unknown key stops the automation at start. The bundle's **Settings** params have the
-keys of the config file, except `github.token_env`: the bundle always passes the token as `GITHUB_TOKEN`. The full
+The settings are the `github-deployments` section of the [config file](/continuous-delivery/automations#config-file). Every key is optional. An unknown key stops the
+automation at start. The bundle's **Settings** params have the keys of that section, except `github.token_env`: the bundle always passes the token as `GITHUB_TOKEN`. The full
 commented file is
 [config.example.yaml](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/github-deployments/config.example.yaml).
 
@@ -73,7 +73,7 @@ commented file is
 |---|---|
 | `GITHUB_TOKEN` | Required, or the variable that `github.token_env` names. A GitHub token with the `Deployments: write` and `Metadata: read` repository permissions (fine-grained), or the `repo_deployment` scope (classic). |
 
-`MASSDRIVER_SIGNING_SECRET` is required. `MASSDRIVER_API_KEY` turns on the stash results and needs
+`MASSDRIVER_SIGNING_SECRET_GITHUB_DEPLOYMENTS` is required. `MASSDRIVER_API_KEY` turns on the stash results and needs
 `MASSDRIVER_ORGANIZATION_ID`. These and the other shared variables are in the
 [common settings](/continuous-delivery/automations#common-settings).
 
@@ -85,7 +85,7 @@ always sets `MASSDRIVER_API_KEY`, so deployed with the bundle, the service accou
 
 ## Host
 
-The bundle serves the automation at **Ingress > Host**. `/hooks/massdriver` must be public. See
+The bundle serves the automation at **Ingress > Host**. `/github-deployments/hooks/massdriver` must be public. See
 [Deploy](/continuous-delivery/automations/deploy) for the platform details.
 
 ## Event destination
@@ -102,7 +102,7 @@ To create it yourself:
 ```bash
 mass event destination create \
   --name github-deployments \
-  --url https://github-deployments.example.com/hooks/massdriver \
+  --url https://automations.example.com/github-deployments/hooks/massdriver \
   --event-type deployment.started \
   --event-type deployment.completed \
   --event-type deployment.failed \
@@ -117,7 +117,7 @@ mass event destination create \
 resource "massdriver_event_destination" "github_deployments" {
   name    = "github-deployments"
   adapter = "HTTP"
-  config  = jsonencode({ url = "https://github-deployments.example.com/hooks/massdriver" })
+  config  = jsonencode({ url = "https://automations.example.com/github-deployments/hooks/massdriver" })
 
   event_types = [
     "deployment.started",
@@ -135,16 +135,16 @@ resource "massdriver_event_destination" "github_deployments" {
 
 If you change `github.repo_attribute`, change `github_repo` in the condition too.
 
-Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination into `MASSDRIVER_SIGNING_SECRET_GITHUB_DEPLOYMENTS`.
 
 ## Run
 
 ```bash
 docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_GITHUB_DEPLOYMENTS=whsec_... \
   -e GITHUB_TOKEN=github_pat_... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run github-deployments
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run github-deployments
 ```
 
 ## Limits

@@ -23,8 +23,7 @@ event. The retry writes only to the sinks that failed.
 
 ## Settings
 
-The config file is YAML, at `CONFIG_FILE` (default `/etc/massdriver-automations/config.yaml`). Each section that is
-set turns on its sink. Set at least one. An unknown key stops the automation at start.
+The settings are the `audit-archiver` section of the [config file](/continuous-delivery/automations#config-file). Each sink that is set turns on. Set at least one. An unknown key stops the automation at start.
 [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/audit-archiver/config.example.yaml)
 has every key, with comments.
 
@@ -49,29 +48,30 @@ has every key, with comments.
 | `disk.dir` | | Required with `disk`. The directory for the files. |
 
 ```yaml
-s3:
-  bucket: acme-massdriver-audit
-  region: us-east-1
-  prefix: events
-  object_lock:
-    mode: COMPLIANCE
-    days: 365
+audit-archiver:
+  s3:
+    bucket: acme-massdriver-audit
+    region: us-east-1
+    prefix: events
+    object_lock:
+      mode: COMPLIANCE
+      days: 365
 
-splunk:
-  url: https://splunk.example.com:8088
-  index: massdriver
+  splunk:
+    url: https://splunk.example.com:8088
+    index: massdriver
 
-datadog:
-  site: datadoghq.com
-  tags: [env:prod, team:platform]
+  datadog:
+    site: datadoghq.com
+    tags: [env:prod, team:platform]
 ```
 
-The bundle's **Settings** params have the keys of the config file, with these differences:
+The bundle's **Settings** params have the keys of the `audit-archiver` section, with these differences:
 
-- Each sink has an **enabled** toggle in place of the presence of its section.
+- Each sink has an **enabled** toggle in place of the presence of its key.
 - S3 Object Lock is `object_lock_days` (0 sets no retention) and `object_lock_mode` (default `COMPLIANCE`), in
   place of `object_lock`. **Region** is required.
-- `splunk.token_env`, `datadog.api_key_env`, and `datadog.url` are not params. The bundle reads the
+- `splunk.token_env` and `datadog.api_key_env` are not params. The bundle reads the
   `SPLUNK_HEC_TOKEN` and `DD_API_KEY` secrets.
 - **Disk** writes inside the container, and a restart loses the files. Use it only to test.
 
@@ -85,7 +85,7 @@ The bundle's **Settings** params have the keys of the config file, with these di
 | `DD_API_KEY` | The Datadog API key, or the variable that `datadog.api_key_env` names. |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Headers for the OTLP endpoint of **Tracing**, such as `authorization=Bearer abc123`. |
 
-`MASSDRIVER_SIGNING_SECRET` is a [common setting](/continuous-delivery/automations#common-settings), and is
+`MASSDRIVER_SIGNING_SECRET_AUDIT_ARCHIVER` is a [common setting](/continuous-delivery/automations#common-settings), and is
 required. audit-archiver does not call the Massdriver API, so it needs no `MASSDRIVER_API_KEY`.
 
 ## Permissions
@@ -102,7 +102,7 @@ Lock.
 ## Host
 
 The bundle serves the automation at **Ingress > Host**, such as `audit-archiver.automations.acme.com`. Only
-`/hooks/massdriver` must be public. On ECS, an empty host uses `audit-archiver.<domain of the cluster's hosted zone>`.
+`/audit-archiver/hooks/massdriver` must be public. On ECS, an empty host uses `audit-archiver.<domain of the cluster's hosted zone>`.
 Refer to [Deploy](/continuous-delivery/automations/deploy).
 
 ## Event destination
@@ -118,7 +118,7 @@ To create it yourself:
 ```bash
 mass event destination create \
   --name audit-archiver \
-  --url https://audit-archiver.example.com/hooks/massdriver
+  --url https://automations.example.com/audit-archiver/hooks/massdriver
 ```
 
 </TabItem>
@@ -128,14 +128,14 @@ mass event destination create \
 resource "massdriver_event_destination" "audit_archiver" {
   name    = "audit-archiver"
   adapter = "HTTP"
-  config  = jsonencode({ url = "https://audit-archiver.example.com/hooks/massdriver" })
+  config  = jsonencode({ url = "https://automations.example.com/audit-archiver/hooks/massdriver" })
 }
 ```
 
 </TabItem>
 </Tabs>
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_AUDIT_ARCHIVER`.
 
 The destination receives events that occur after you create it. To archive older events, read them with the
 [`auditLogs`](/api/graphql/operations/queries/audit-logs) query.
@@ -145,12 +145,12 @@ The destination receives events that occur after you create it. To archive older
 ```bash
 docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_AUDIT_ARCHIVER=whsec_... \
   -e AWS_ACCESS_KEY_ID=... \
   -e AWS_SECRET_ACCESS_KEY=... \
   -e SPLUNK_HEC_TOKEN=... \
   -e DD_API_KEY=... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run audit-archiver
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run audit-archiver
 ```
 
 ## Limits

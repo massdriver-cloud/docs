@@ -131,7 +131,7 @@ Set the `GITHUB_TOKEN` secret on the instance in the UI, then deploy:
 ```yaml title="pr-sync.yaml"
 image:
   repository: ghcr.io/massdriver-cloud/massdriver-automations
-  tag: '0.3'
+  tag: '0.4'
 ingress:
   host: pr-sync.platform.acme.com
   class_name: nginx

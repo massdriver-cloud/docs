@@ -20,25 +20,28 @@ example `Rejected by Sam Lee in Massdriver`, and the buttons go away.
 ## Slack app
 
 Use the [shared Slack app](/continuous-delivery/automations#slack). Turn on interactivity and set its request URL to
-`https://<host>/slack/interactions`. proposal-chatops needs the bot token: a webhook cannot update a message or
+`https://<host>/proposal-chatops/slack/interactions`. proposal-chatops needs the bot token: a webhook cannot update a message or
 receive a click, so `SLACK_WEBHOOK_URL` does not apply.
 
 ## Settings
 
+The settings are the `proposal-chatops` section of the [config file](/continuous-delivery/automations#config-file). An unknown key stops the automation at start.
+
 | Key | Default | |
 |---|---|---|
 | `slack.channel` | | Required. The channel name, such as `#deploys`, or channel ID for proposals. Invite the app to a private channel. |
-| `slack.channel_attribute` | | An instance attribute key. When the instance has this attribute, its value names the channel instead of `slack.channel`. |
+| `slack.channel_attribute` | | An instance attribute key, such as `slack_channel`. When the instance has this attribute, its value names the channel instead of `slack.channel`. It is a custom attribute you create in your organization; Massdriver does not define it. |
 | `slack.allowed_users` | | Slack user IDs that can click the buttons. Empty allows everybody in the channel. |
 
 ```yaml
-slack:
-  channel: "#deploys"
-  channel_attribute: slack_channel
-  allowed_users: [U012ABCDEF, U034GHIJKL]
+proposal-chatops:
+  slack:
+    channel: "#deploys"
+    channel_attribute: slack_channel
+    allowed_users: [U012ABCDEF, U034GHIJKL]
 ```
 
-The bundle's **Settings** params have the same keys as the config file. **Channel** defaults to `#deploys`. The full
+The bundle's **Settings** params have the keys of the `proposal-chatops` section. **Channel** defaults to `#deploys`. The full
 commented file is
 [`config.example.yaml`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/proposal-chatops/config.example.yaml).
 
@@ -65,8 +68,8 @@ the service account made itself cannot be approved from Slack.
 Set **Ingress > Host**. On ECS, an empty host uses `proposal-chatops.<domain of the cluster's hosted zone>`. Both
 paths must be public:
 
-- `/hooks/massdriver`, for Massdriver
-- `/slack/interactions`, for Slack
+- `/proposal-chatops/hooks/massdriver`, for Massdriver
+- `/proposal-chatops/slack/interactions`, for Slack
 
 **Event attributes** adds an attribute filter to the destination, such as `md-environment` = `prod`. Refer to
 [Deploy](/continuous-delivery/automations/deploy) for the platform details.
@@ -84,7 +87,7 @@ To create the destination yourself with [mass](/reference/cli/overview) 2.6.0 or
 ```bash
 mass event destination create \
   --name proposal-chatops \
-  --url https://chatops.example.com/hooks/massdriver \
+  --url https://automations.example.com/proposal-chatops/hooks/massdriver \
   --event-type deployment.proposed \
   --event-type deployment.approved \
   --event-type deployment.rejected
@@ -97,7 +100,7 @@ mass event destination create \
 resource "massdriver_event_destination" "proposal_chatops" {
   name        = "proposal-chatops"
   adapter     = "HTTP"
-  config      = jsonencode({ url = "https://chatops.example.com/hooks/massdriver" })
+  config      = jsonencode({ url = "https://automations.example.com/proposal-chatops/hooks/massdriver" })
   event_types = ["deployment.proposed", "deployment.approved", "deployment.rejected"]
 }
 ```
@@ -107,7 +110,7 @@ resource "massdriver_event_destination" "proposal_chatops" {
 
 To post proposals of one environment only, add the attribute `md-environment=prod`.
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_PROPOSAL_CHATOPS`.
 
 ## Run
 
@@ -116,10 +119,10 @@ docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
+  -e MASSDRIVER_SIGNING_SECRET_PROPOSAL_CHATOPS=whsec_... \
   -e SLACK_BOT_TOKEN=xoxb-... \
   -e SLACK_SIGNING_SECRET=... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run proposal-chatops
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run proposal-chatops
 ```
 
 ## Limits

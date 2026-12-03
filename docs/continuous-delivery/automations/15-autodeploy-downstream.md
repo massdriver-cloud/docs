@@ -28,15 +28,17 @@ the graph one level at a time.
 
 ## Settings
 
+The settings are the `autodeploy-downstream` section of the [config file](/continuous-delivery/automations#config-file). An unknown key stops the automation at start.
+
 | Key | Default | |
 |---|---|---|
 | `rules` | one rule, `autodeploy=true` | The [rules](#rules) that select downstream instances. |
 | `results.prefix` | `md/v1` | The start of the [result](#results-in-the-stash) keys. |
 
-Without a config file, or with no rules, one rule named `autodeploy=true` deploys the downstream instances whose
+With an empty section, or with no rules, one rule named `autodeploy=true` deploys the downstream instances whose
 attribute `autodeploy` is `true`.
 
-The bundle's **Settings** params have the same keys as the config file, with two differences:
+The bundle's **Settings** params have the keys of the `autodeploy-downstream` section, with two differences:
 
 - In **Dependent attributes** (`downstream`) and **Upstream attributes** (`upstream`), each value is a string.
   Separate values with commas, such as `api, web`, to match any of them. The bundle turns them into lists.
@@ -49,21 +51,22 @@ The full commented file is
 ### Rules
 
 ```yaml
-rules:
-  - name: staging-cascade
-    upstream:
-      md-environment: staging
-    downstream:
-      autodeploy: "true"
-      md-environment: staging
-    action: deploy
-  - name: prod-review
-    upstream:
-      md-environment: prod
-    downstream:
-      autodeploy: "true"
-      tier: [frontend, api]
-    action: propose
+autodeploy-downstream:
+  rules:
+    - name: staging-cascade
+      upstream:
+        md-environment: staging
+      downstream:
+        autodeploy: "true"
+        md-environment: staging
+      action: deploy
+    - name: prod-review
+      upstream:
+        md-environment: prod
+      downstream:
+        autodeploy: "true"
+        tier: [frontend, api]
+      action: propose
 ```
 
 | Field | Default | |
@@ -132,7 +135,7 @@ The service account needs:
 
 ## Host
 
-Massdriver sends events to `https://<host>/hooks/massdriver`, set in **Ingress > Host**. That path must be public.
+Massdriver sends events to `https://<host>/autodeploy-downstream/hooks/massdriver`, set in **Ingress > Host**. That path must be public.
 On ECS, an empty host uses `autodeploy-downstream.<domain of the cluster's hosted zone>`.
 
 **Event attributes** adds an attribute filter to the destination, such as `md-environment` = `prod`. Refer to
@@ -151,7 +154,7 @@ To create the destination yourself with [mass](/reference/cli/overview) 2.6.0 or
 ```bash
 mass event destination create \
   --name autodeploy-downstream \
-  --url https://autodeploy.example.com/hooks/massdriver \
+  --url https://automations.example.com/autodeploy-downstream/hooks/massdriver \
   --event-type deployment.completed \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
@@ -163,7 +166,7 @@ mass event destination create \
 resource "massdriver_event_destination" "autodeploy_downstream" {
   name        = "autodeploy-downstream"
   adapter     = "HTTP"
-  config      = jsonencode({ url = "https://autodeploy.example.com/hooks/massdriver" })
+  config      = jsonencode({ url = "https://automations.example.com/autodeploy-downstream/hooks/massdriver" })
   event_types = ["deployment.completed"]
   condition   = ".data.metadata.deployment_action == \"PROVISION\""
 }
@@ -175,7 +178,7 @@ resource "massdriver_event_destination" "autodeploy_downstream" {
 The condition drops `PLAN` and `DECOMMISSION` deployments, so Massdriver marks them `SKIPPED` and does not send
 them. To act on one environment only, add the attribute `md-environment=prod`.
 
-Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET`.
+Copy the signing secret from the destination's **Overview** tab into `MASSDRIVER_SIGNING_SECRET_AUTODEPLOY_DOWNSTREAM`.
 
 ## Run
 
@@ -184,8 +187,8 @@ docker run -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/massdriver-automations/config.yaml:ro" \
   -e MASSDRIVER_ORGANIZATION_ID=acme \
   -e MASSDRIVER_API_KEY=md_... \
-  -e MASSDRIVER_SIGNING_SECRET=whsec_... \
-  ghcr.io/massdriver-cloud/massdriver-automations:0.3 run autodeploy-downstream
+  -e MASSDRIVER_SIGNING_SECRET_AUTODEPLOY_DOWNSTREAM=whsec_... \
+  ghcr.io/massdriver-cloud/massdriver-automations:0.4 run autodeploy-downstream
 ```
 
 ## Limits
