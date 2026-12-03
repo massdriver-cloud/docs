@@ -1,0 +1,76 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: alpha-attestation-provenance
+title: AlphaAttestationProvenance
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Alpha: this API can change or be removed at any time, without notice.
+
+How a deployment was made, read from its SLSA provenance.
+
+
+```graphql
+type AlphaAttestationProvenance {
+  bundle: AlphaAttestationBundle
+  inputs: [AlphaAttestationArtifact!]!
+}
+```
+
+
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationProvenance.<b>bundle</b></code>](#bundle)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationBundle</b></code>](/api/graphql/types/objects/alpha-attestation-bundle.mdx) <Badge class="badge badge--secondary " text="object"/> \{#bundle\} 
+The bundle version the deployment ran. Null when the provenance does not record one.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationProvenance.<b>inputs</b></code>](#inputs)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AlphaAttestationArtifact!]!</b></code>](/api/graphql/types/objects/alpha-attestation-artifact.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#inputs\} 
+The other inputs the provisioner recorded, such as params, dependencies and step config.
+
+
+
+
+
+
+### Member Of
+
+[`AlphaAttestation`](/api/graphql/types/objects/alpha-attestation.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

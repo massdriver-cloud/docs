@@ -9298,6 +9298,216 @@ type ComponentPayload {
   result: Component
 }
 
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+What an attestation records.
+"""
+enum AlphaAttestationKind {
+  "How the deployment was made: its bundle and inputs. SLSA provenance v1, about the whole deployment."
+  PROVENANCE
+
+  "The results of the security and compliance scans that ran on one step's plan."
+  COMPLIANCE
+
+  "The cloud resources one step made."
+  INVENTORY
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Filter by attestation kind.
+"""
+input AlphaAttestationKindFilter {
+  "Return only attestations of this kind."
+  eq: AlphaAttestationKind
+
+  "Return attestations of any kind in this list."
+  in: [AlphaAttestationKind!]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Narrows a deployment's attestations. All filters are combined with AND.
+"""
+input AlphaAttestationsFilter {
+  "Return only attestations of these kinds."
+  kind: AlphaAttestationKindFilter
+
+  "Return only attestations about these steps. A step is named by its `path` in the bundle's `massdriver.yaml` `steps`, for example `src`."
+  step: StringFilter
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The signature on an attestation.
+"""
+type AlphaAttestationSignature {
+  "True when Massdriver has verified the signature against a trusted key."
+  verified: Boolean!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A file or artifact, named and identified by its digest.
+"""
+type AlphaAttestationArtifact {
+  "The name the provisioner recorded, for example `params.json`."
+  name: String!
+
+  "The SHA-256 digest, for example `sha256:0a4f91…`. Null when none was recorded."
+  digest: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The bundle version a deployment ran, as recorded in its signed provenance.
+"""
+type AlphaAttestationBundle {
+  "The bundle's repo, for example `aws-rds`."
+  repo: String!
+
+  "The bundle version, for example `1.4.0`. Null when none was recorded."
+  version: String
+
+  "The digest of the bundle's OCI manifest, for example `sha256:81f3aa…`. Null when none was recorded."
+  digest: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+How a deployment was made, read from its SLSA provenance.
+"""
+type AlphaAttestationProvenance {
+  "The bundle version the deployment ran. Null when the provenance does not record one."
+  bundle: AlphaAttestationBundle
+
+  "The other inputs the provisioner recorded, such as params, dependencies and step config."
+  inputs: [AlphaAttestationArtifact!]!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+One finding from a compliance scan, from its SARIF report.
+"""
+type AlphaAttestationFinding {
+  "The scanner's rule, for example `CKV_AWS_157`."
+  ruleId: String
+
+  "The SARIF level: `error`, `warning`, `note` or `none`."
+  level: String
+
+  "The file the finding is in, for example `src\/main.tf`."
+  file: String
+
+  "The line the finding starts on."
+  line: Int
+
+  "What the scanner found."
+  message: String
+
+  "The plan text at the finding's location, from the SARIF region snippet. Null when the report has none."
+  planValue: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaAttestationFinding items.
+"""
+type AlphaAttestationFindingsPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type attestation_finding."
+  items: [AlphaAttestationFinding]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The results of the compliance scans that ran on one step's plan.
+"""
+type AlphaAttestationCompliance {
+  "The scanner that ran, for example `checkov`."
+  tool: String
+
+  "Checks that passed."
+  passed: Int!
+
+  "Checks that failed."
+  failed: Int!
+
+  "Checks that were skipped."
+  skipped: Int!
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  The findings in the SARIF report, in report order.
+  """
+  findings(
+    "Cursor from a previous page's `cursor.next` or `cursor.previous`."
+    cursor: Cursor
+  ): AlphaAttestationFindingsPage!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A signed statement about a deployment or one of its steps, pushed by the provisioner as an OCI referrer of
+the deployment. The same attestation can be pulled with any OCI client from
+`<org>/<deployment id>` or `<org>/<deployment id>/<step>`.
+"""
+type AlphaAttestation {
+  "The digest of the attestation's OCI manifest."
+  digest: String!
+
+  "What the attestation records."
+  kind: AlphaAttestationKind!
+
+  "The step the attestation is about, for example `src`. Null when it is about the whole deployment."
+  step: String
+
+  "The in-toto predicate type, for example `https:\/\/slsa.dev\/provenance\/v1`."
+  predicateType: String!
+
+  "The full in-toto statement."
+  statement: Map!
+
+  "When the attestation was pushed (UTC)."
+  createdAt: DateTime!
+
+  "The attestation's signature."
+  signature: AlphaAttestationSignature!
+
+  "The provenance details. Null unless `kind` is `PROVENANCE`."
+  provenance: AlphaAttestationProvenance
+
+  "The scan results. Null unless `kind` is `COMPLIANCE`."
+  compliance: AlphaAttestationCompliance
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaAttestation items.
+"""
+type AlphaAttestationsPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type attestation."
+  items: [AlphaAttestation]
+}
+
 "Deploy an instance with configuration parameters. Params are validated against the bundle's params schema, cached on the instance, and snapshotted into the deployment."
 input CreateDeploymentInput {
   "The operation to perform: PROVISION to apply changes, PLAN to preview them, or DECOMMISSION to tear down infrastructure"
@@ -9463,6 +9673,30 @@ Use the `status` field to monitor progress and `elapsed_time` to track duration.
 The `deployed_by` field identifies the user or service account that initiated the operation.
 """
 type Deployment {
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  The attestations about this deployment and its steps, newest first.
+
+  ```graphql
+  query {
+    deployment(organizationId: "my-org", id: "7f3c9a2e-5b1d-4c8e-9a0f-2d6e8b4c1a37") {
+      alphaAttestations(filter: { kind: { in: [COMPLIANCE] }, step: { eq: "src" } }) {
+        items { digest kind step compliance { passed failed } }
+        cursor { next }
+      }
+    }
+  }
+  ```
+  """
+  alphaAttestations(
+    "Optional filters to narrow the results."
+    filter: AlphaAttestationsFilter
+
+    "Cursor from a previous page to fetch the next set of results."
+    cursor: Cursor
+  ): AlphaAttestationsPage!
+
   "Unique identifier for this deployment."
   id: ID!
 

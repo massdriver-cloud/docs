@@ -1,0 +1,96 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: alpha-attestation-finding
+title: AlphaAttestationFinding
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Alpha: this API can change or be removed at any time, without notice.
+
+One finding from a compliance scan, from its SARIF report.
+
+
+```graphql
+type AlphaAttestationFinding {
+  ruleId: String
+  level: String
+  file: String
+  line: Int
+  message: String
+  planValue: String
+}
+```
+
+
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>ruleId</b></code>](#rule-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#rule-id\} 
+The scanner's rule, for example `CKV_AWS_157`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>level</b></code>](#level)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#level\} 
+The SARIF level: `error`, `warning`, `note` or `none`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>file</b></code>](#file)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#file\} 
+The file the finding is in, for example `src/main.tf`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>line</b></code>](#line)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/api/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#line\} 
+The line the finding starts on.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>message</b></code>](#message)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#message\} 
+What the scanner found.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>planValue</b></code>](#plan-value)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#plan-value\} 
+The plan text at the finding's location, from the SARIF region snippet. Null when the report has none.
+
+
+
+
+
+
+### Member Of
+
+[`AlphaAttestationFindingsPage`](/api/graphql/types/objects/alpha-attestation-findings-page.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
