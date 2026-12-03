@@ -237,6 +237,7 @@ module.exports = {
           ],
         },
         "reference/identifier-constraints",
+        "reference/stash-keys",
         {
           type: "category",
           label: "GraphQL API",

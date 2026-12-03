@@ -7,7 +7,8 @@
     "build": "docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
-    "gen:graphql": "docusaurus graphql-to-doc:graphql && node scripts/add-schema-forms.js"
+    "gen:graphql": "docusaurus graphql-to-doc:graphql && node scripts/add-schema-forms.js",
+    "gen:stash-keys": "node scripts/gen-stash-keys.js"
   },
   "dependencies": {
     "@cmfcmf/docusaurus-search-local": "^0.11.0",
