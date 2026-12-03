@@ -32,18 +32,39 @@ jobs:
           gh release download "$version" -R massdriver-cloud/mass -p "mass-${version}-linux-amd64.tar.gz" -O - | tar xzf - -C "$RUNNER_TEMP" mass
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+
       - name: Generate the CLI reference
         run: make sync-cli-docs MASS="$RUNNER_TEMP/mass"
 
+      # Merge only a reference that builds; a broken one stays open for review.
+      - name: Build the site
+        id: build
+        continue-on-error: true
+        run: yarn build
+
       - uses: peter-evans/create-pull-request@v7
+        id: pr
         with:
           branch: sync/cli-reference
+          labels: regenerated-docs
           delete-branch: true
           add-paths: docs/reference/cli/commands
           commit-message: Regenerate the CLI reference from mass ${{ steps.mass.outputs.version }}
           title: Regenerate the CLI reference from mass ${{ steps.mass.outputs.version }}
           body: |
             Regenerates `docs/reference/cli/commands` from mass [${{ steps.mass.outputs.version }}](https://github.com/massdriver-cloud/mass/releases/tag/${{ steps.mass.outputs.version }}).
+
+      - name: Merge
+        if: steps.build.outcome == 'success' && steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge "${{ steps.pr.outputs.pull-request-number }}" --squash --delete-branch
 
   api:
     if: github.event_name != 'repository_dispatch' || github.event.action == 'api-released'
@@ -61,9 +82,16 @@ jobs:
       - name: Generate the GraphQL reference
         run: make sync-gql-docs
 
+      - name: Build the site
+        id: build
+        continue-on-error: true
+        run: yarn build
+
       - uses: peter-evans/create-pull-request@v7
+        id: pr
         with:
           branch: sync/api-reference
+          labels: regenerated-docs
           delete-branch: true
           add-paths: |
             schema/schema.graphql
@@ -74,3 +102,9 @@ jobs:
           title: Regenerate the GraphQL API reference
           body: |
             Regenerates `docs/api/graphql` from the production schema at https://api.massdriver.cloud/graphql/v2/schema.graphql.
+
+      - name: Merge
+        if: steps.build.outcome == 'success' && steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge "${{ steps.pr.outputs.pull-request-number }}" --squash --delete-branch
