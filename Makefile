@@ -12,7 +12,7 @@ sync-gql-docs: # Generate GraphQL docs from remote schema
 
 .PHONY: sync-stash-keys
 sync-stash-keys: # Generate the stash key reference from the remote widget catalog
-	curl -fsS https://api.massdriver.cloud/stash/widget-catalog.json -o ./schema/widget-catalog.json
+	curl -fsS https://api.massdriver.cloud/json-schemas/stash/widget-catalog.json -o ./schema/widget-catalog.json
 	yarn gen:stash-keys
 
 .PHONY: yarn

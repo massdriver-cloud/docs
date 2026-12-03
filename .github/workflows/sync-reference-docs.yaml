@@ -106,7 +106,7 @@ jobs:
           commit-message: Regenerate the GraphQL API and stash key references
           title: Regenerate the GraphQL API and stash key references
           body: |
-            Regenerates `docs/api/graphql` from the production schema at https://api.massdriver.cloud/graphql/v2/schema.graphql, and `docs/reference/stash-keys.mdx` from the production widget catalog at https://api.massdriver.cloud/stash/widget-catalog.json.
+            Regenerates `docs/api/graphql` from the production schema at https://api.massdriver.cloud/graphql/v2/schema.graphql, and `docs/reference/stash-keys.mdx` from the production widget catalog at https://api.massdriver.cloud/json-schemas/stash/widget-catalog.json.
 
       - name: Merge
         if: steps.build.outcome == 'success' && steps.pr.outputs.pull-request-number != ''
