@@ -96,6 +96,8 @@ const page = [
   '',
   'Every well-known `md/` stash key, the kind of entity whose stash holds it, its version, and the JSON Schema its value must match. See [Well-Known Keys](/guides/stash/well-known-keys) for how to set each key and what the UI shows.',
   '',
+  'Download every key\'s JSON Schema: [widget-catalog.json](https://api.massdriver.cloud/json-schemas/stash/widget-catalog.json).',
+  '',
   '| Key | Set on | Version | Format | Widget |',
   '|---|---|---|---|---|',
   ...byKey.map(
