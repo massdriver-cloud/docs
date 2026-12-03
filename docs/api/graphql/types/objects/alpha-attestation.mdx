@@ -1,0 +1,113 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: alpha-attestation
+title: AlphaAttestation
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Alpha: this API can change or be removed at any time, without notice.
+
+A signed statement about a deployment or one of its steps, pushed by the provisioner as an OCI referrer of
+the deployment. The same attestation can be pulled with any OCI client from
+`<org>/<deployment id>` or `<org>/<deployment id>/<step>`.
+
+
+```graphql
+type AlphaAttestation {
+  digest: String!
+  kind: AlphaAttestationKind!
+  step: String
+  predicateType: String!
+  statement: Map!
+  createdAt: DateTime!
+  signature: AlphaAttestationSignature!
+  provenance: AlphaAttestationProvenance
+  compliance: AlphaAttestationCompliance
+}
+```
+
+
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>digest</b></code>](#digest)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#digest\} 
+The digest of the attestation's OCI manifest.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>kind</b></code>](#kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationKind!</b></code>](/api/graphql/types/enums/alpha-attestation-kind.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> \{#kind\} 
+What the attestation records.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>step</b></code>](#step)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#step\} 
+The step the attestation is about, for example `src`. Null when it is about the whole deployment.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>predicateType</b></code>](#predicate-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#predicate-type\} 
+The in-toto predicate type, for example `https://slsa.dev/provenance/v1`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>statement</b></code>](#statement)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Map!</b></code>](/api/graphql/types/scalars/map.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#statement\} 
+The full in-toto statement.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/api/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#created-at\} 
+When the attestation was pushed (UTC).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>signature</b></code>](#signature)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationSignature!</b></code>](/api/graphql/types/objects/alpha-attestation-signature.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#signature\} 
+The attestation's signature.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>provenance</b></code>](#provenance)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationProvenance</b></code>](/api/graphql/types/objects/alpha-attestation-provenance.mdx) <Badge class="badge badge--secondary " text="object"/> \{#provenance\} 
+The provenance details. Null unless `kind` is `PROVENANCE`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestation.<b>compliance</b></code>](#compliance)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationCompliance</b></code>](/api/graphql/types/objects/alpha-attestation-compliance.mdx) <Badge class="badge badge--secondary " text="object"/> \{#compliance\} 
+The scan results. Null unless `kind` is `COMPLIANCE`.
+
+
+
+
+
+
+### Member Of
+
+[`AlphaAttestationsPage`](/api/graphql/types/objects/alpha-attestations-page.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
