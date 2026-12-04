@@ -54,6 +54,7 @@ type AlphaAttestationCompliance {
   failed: Int!
   skipped: Int!
   findings(
+    filter: AlphaAttestationFindingsFilter
     cursor: Cursor
   ): AlphaAttestationFindingsPage!
 }
@@ -83,7 +84,11 @@ Checks that were skipped.
 #### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.<b>findings</b></code>](#findings)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationFindingsPage!</b></code>](/api/graphql/types/objects/alpha-attestation-findings-page.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#findings\} 
 Alpha: this API can change or be removed at any time, without notice.
 
-The findings in the SARIF report, in report order.
+The results in the SARIF report, in report order. Only failures by default.
+##### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.findings.<b>filter</b></code>](#alpha-attestation-compliance-findings-filter)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationFindingsFilter</b></code>](/api/graphql/types/inputs/alpha-attestation-findings-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#alpha-attestation-compliance-findings-filter\} 
+Narrows the results. Defaults to `{ failing: { eq: true } }`. Pass `{}` or `null` to list every result.
+
+
 ##### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.findings.<b>cursor</b></code>](#alpha-attestation-compliance-findings-cursor)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Cursor</b></code>](/api/graphql/types/inputs/cursor.mdx) <Badge class="badge badge--secondary " text="input"/> \{#alpha-attestation-compliance-findings-cursor\} 
 Cursor from a previous page's `cursor.next` or `cursor.previous`.
 

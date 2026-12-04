@@ -58,6 +58,7 @@ type AlphaStashEntry {
   format: AlphaStashFormat!
   immutable: Boolean!
   sensitive: Boolean!
+  origin: AlphaStashOrigin!
   expiresAt: DateTime
   updatedAt: DateTime!
 }
@@ -98,6 +99,10 @@ When true, the key cannot be set again until the entry expires or is deleted.
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>sensitive</b></code>](#sensitive)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/api/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#sensitive\} 
 When true, the value is encrypted and is returned only to callers who can change this stash.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>origin</b></code>](#origin)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaStashOrigin!</b></code>](/api/graphql/types/enums/alpha-stash-origin.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> \{#origin\} 
+Who wrote the entry: `MASSDRIVER` when Massdriver itself wrote it, for example a summary of an attestation that a deployment pushed, or `EXTERNAL` when a user, service account, or deployment set it. A later set by anyone else replaces the entry and makes it `EXTERNAL`. The audit log records who set an `EXTERNAL` entry.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/api/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#expires-at\} 

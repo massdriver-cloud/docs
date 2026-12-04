@@ -4536,6 +4536,19 @@ type AlphaAnnotationsPage {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
+Who wrote a stash entry.
+"""
+enum AlphaStashOrigin {
+  "Massdriver itself wrote the entry."
+  MASSDRIVER
+
+  "A user, service account, or deployment set the entry."
+  EXTERNAL
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
 How a stash value is stored and returned.
 """
 enum AlphaStashFormat {
@@ -4678,6 +4691,9 @@ type AlphaStashEntry {
 
   "When true, the value is encrypted and is returned only to callers who can change this stash."
   sensitive: Boolean!
+
+  "Who wrote the entry: `MASSDRIVER` when Massdriver itself wrote it, for example a summary of an attestation that a deployment pushed, or `EXTERNAL` when a user, service account, or deployment set it. A later set by anyone else replaces the entry and makes it `EXTERNAL`. The audit log records who set an `EXTERNAL` entry."
+  origin: AlphaStashOrigin!
 
   "When the entry expires (UTC). Null when the entry does not expire."
   expiresAt: DateTime
@@ -9343,6 +9359,16 @@ input AlphaAttestationsFilter {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
+Narrows the results of a compliance scan.
+"""
+input AlphaAttestationFindingsFilter {
+  "Return only results that failed (`true`) or only results that did not (`false`). A result failed when its `kind` is `fail` and it is not `suppressed`."
+  failing: BooleanFilter
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
 The signature on an attestation.
 """
 type AlphaAttestationSignature {
@@ -9356,7 +9382,7 @@ Alpha: this API can change or be removed at any time, without notice.
 A file or artifact, named and identified by its digest.
 """
 type AlphaAttestationArtifact {
-  "The name the provisioner recorded, for example `params.json`."
+  "The name of the input, for example `connections\/database`."
   name: String!
 
   "The SHA-256 digest, for example `sha256:0a4f91…`. Null when none was recorded."
@@ -9366,7 +9392,7 @@ type AlphaAttestationArtifact {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
-The bundle version a deployment ran, as recorded in its signed provenance.
+The bundle version a deployment ran, as recorded in its provenance.
 """
 type AlphaAttestationBundle {
   "The bundle's repo, for example `aws-rds`."
@@ -9388,7 +9414,7 @@ type AlphaAttestationProvenance {
   "The bundle version the deployment ran. Null when the provenance does not record one."
   bundle: AlphaAttestationBundle
 
-  "The other inputs the provisioner recorded, such as params, dependencies and step config."
+  "The other inputs of the deployment, such as its connections and secrets, each by digest."
   inputs: [AlphaAttestationArtifact!]!
 }
 
@@ -9401,8 +9427,14 @@ type AlphaAttestationFinding {
   "The scanner's rule, for example `CKV_AWS_157`."
   ruleId: String
 
-  "The SARIF level: `error`, `warning`, `note` or `none`."
+  "The SARIF level: `error`, `warning`, `note` or `none`. A failure the report gives no level is a `warning`."
   level: String
+
+  "The SARIF kind: `fail`, `pass`, `notApplicable`, `informational`, `review` or `open`. `fail` when the report gives none."
+  kind: String!
+
+  "Whether the finding was suppressed, for example accepted as a known risk, and so did not fail."
+  suppressed: Boolean!
 
   "The file the finding is in, for example `src\/main.tf`."
   file: String
@@ -9451,9 +9483,12 @@ type AlphaAttestationCompliance {
   """
   Alpha: this API can change or be removed at any time, without notice.
 
-  The findings in the SARIF report, in report order.
+  The results in the SARIF report, in report order. Only failures by default.
   """
   findings(
+    "Narrows the results. Defaults to `{ failing: { eq: true } }`. Pass `{}` or `null` to list every result."
+    filter: AlphaAttestationFindingsFilter
+
     "Cursor from a previous page's `cursor.next` or `cursor.previous`."
     cursor: Cursor
   ): AlphaAttestationFindingsPage!
@@ -9462,8 +9497,9 @@ type AlphaAttestationCompliance {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
-A signed statement about a deployment or one of its steps, pushed by the provisioner as an OCI referrer of
-the deployment. The same attestation can be pulled with any OCI client from
+A statement about a deployment or one of its steps, stored as an OCI referrer of the deployment. Massdriver
+generates the provenance when the deployment completes; the provisioner pushes compliance and inventory
+attestations about each step. The same attestation can be pulled with any OCI client from
 `<org>/<deployment id>` or `<org>/<deployment id>/<step>`.
 """
 type AlphaAttestation {
@@ -12870,6 +12906,19 @@ input AttributeFilter {
 
   "Return resources whose value for this key matches any string in this list."
   in: [String!]
+}
+
+"""
+Filter by a boolean field.
+
+```graphql
+# Only resources where the field is true
+{ "isPublic": { "eq": true } }
+```
+"""
+input BooleanFilter {
+  "Return only results where this field equals the given boolean value."
+  eq: Boolean
 }
 
 """

@@ -44,8 +44,9 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 
 Alpha: this API can change or be removed at any time, without notice.
 
-A signed statement about a deployment or one of its steps, pushed by the provisioner as an OCI referrer of
-the deployment. The same attestation can be pulled with any OCI client from
+A statement about a deployment or one of its steps, stored as an OCI referrer of the deployment. Massdriver
+generates the provenance when the deployment completes; the provisioner pushes compliance and inventory
+attestations about each step. The same attestation can be pulled with any OCI client from
 `<org>/<deployment id>` or `<org>/<deployment id>/<step>`.
 
 

@@ -708,21 +708,21 @@
           "type": "object"
         },
         {
-          "description": "The bundle that was deployed: its `repo`, `version`, and `digest`.",
+          "description": "The bundle that was deployed: its `repo` and `version`, and the `digest` of its OCI manifest when it is known.",
           "field": "bundle",
           "name": "bundle",
           "required": true,
           "type": "object"
         },
         {
-          "description": "The provisioner of each step of the deployment: the `step`, the provisioner `image`, and the image's `digest`.",
+          "description": "The provisioner of each step of the deployment: the `step`, the provisioner `image`, and the image's `digest` when it is known.",
           "field": "provisioners",
           "name": "provisioners",
           "required": true,
           "type": "array"
         },
         {
-          "description": "Up to 50 inputs of the deployment, such as its params, each with a `name` and the `digest` of its content.",
+          "description": "Up to 50 inputs of the deployment, such as its connections and secrets, each with a `name` and the `digest` of its content.",
           "field": "inputs",
           "name": "inputs",
           "required": false,
@@ -788,8 +788,7 @@
             },
             "required": [
               "repo",
-              "version",
-              "digest"
+              "version"
             ],
             "type": "object"
           },
@@ -837,8 +836,7 @@
               },
               "required": [
                 "step",
-                "image",
-                "digest"
+                "image"
               ],
               "type": "object"
             },
