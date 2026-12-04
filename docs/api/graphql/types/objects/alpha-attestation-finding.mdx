@@ -51,6 +51,8 @@ One finding from a compliance scan, from its SARIF report.
 type AlphaAttestationFinding {
   ruleId: String
   level: String
+  kind: String!
+  suppressed: Boolean!
   file: String
   line: Int
   message: String
@@ -68,7 +70,15 @@ The scanner's rule, for example `CKV_AWS_157`.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>level</b></code>](#level)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#level\} 
-The SARIF level: `error`, `warning`, `note` or `none`.
+The SARIF level: `error`, `warning`, `note` or `none`. A failure the report gives no level is a `warning`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>kind</b></code>](#kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#kind\} 
+The SARIF kind: `fail`, `pass`, `notApplicable`, `informational`, `review` or `open`. `fail` when the report gives none.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>suppressed</b></code>](#suppressed)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/api/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#suppressed\} 
+Whether the finding was suppressed, for example accepted as a known risk, and so did not fail.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationFinding.<b>file</b></code>](#file)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#file\} 

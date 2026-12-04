@@ -1,0 +1,76 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: alpha-stash-origin
+title: AlphaStashOrigin
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Alpha: this API can change or be removed at any time, without notice.
+
+Who wrote a stash entry.
+
+
+```graphql
+enum AlphaStashOrigin {
+  MASSDRIVER
+  EXTERNAL
+}
+```
+
+
+
+
+### Values
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaStashOrigin.<b>MASSDRIVER</b></code>](#massdriver) \{#massdriver\} 
+Massdriver itself wrote the entry.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaStashOrigin.<b>EXTERNAL</b></code>](#external) \{#external\} 
+A user, service account, or deployment set the entry.
+
+
+
+
+
+
+### Member Of
+
+[`AlphaStashEntry`](/api/graphql/types/objects/alpha-stash-entry.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

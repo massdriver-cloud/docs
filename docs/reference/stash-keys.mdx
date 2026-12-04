@@ -1631,9 +1631,9 @@ What a deployment was built from: its bundle, provisioners, and inputs, and whet
 | Input | Field | Type | Required | Description |
 |---|---|---|---|---|
 | `attestation` | `attestation` | object | Yes | The signed attestation this value summarizes: its `digest`, whether Massdriver `verified` its signature, and its `predicate_type`, `signed_at`, and `signer`. |
-| `bundle` | `bundle` | object | Yes | The bundle that was deployed: its `repo`, `version`, and `digest`. |
-| `provisioners` | `provisioners` | array | Yes | The provisioner of each step of the deployment: the `step`, the provisioner `image`, and the image's `digest`. |
-| `inputs` | `inputs` | array | No | Up to 50 inputs of the deployment, such as its params, each with a `name` and the `digest` of its content. |
+| `bundle` | `bundle` | object | Yes | The bundle that was deployed: its `repo` and `version`, and the `digest` of its OCI manifest when it is known. |
+| `provisioners` | `provisioners` | array | Yes | The provisioner of each step of the deployment: the `step`, the provisioner `image`, and the image's `digest` when it is known. |
+| `inputs` | `inputs` | array | No | Up to 50 inputs of the deployment, such as its connections and secrets, each with a `name` and the `digest` of its content. |
 
 <details>
 <summary>JSON Schema</summary>
@@ -1695,8 +1695,7 @@ What a deployment was built from: its bundle, provisioners, and inputs, and whet
       },
       "required": [
         "repo",
-        "version",
-        "digest"
+        "version"
       ],
       "type": "object"
     },
@@ -1744,8 +1743,7 @@ What a deployment was built from: its bundle, provisioners, and inputs, and whet
         },
         "required": [
           "step",
-          "image",
-          "digest"
+          "image"
         ],
         "type": "object"
       },
