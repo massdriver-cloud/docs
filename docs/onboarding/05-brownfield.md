@@ -43,7 +43,7 @@ terraform {
   required_providers {
     massdriver = {
       source  = "massdriver-cloud/massdriver"
-      version = "~> 2.5"
+      version = ">= 2.8.2, < 3.0.0"
     }
   }
 }
@@ -58,11 +58,6 @@ resource "massdriver_imported_resource" "network" {
   name          = "prod network (monolith)"
   resource_type = "aws-vpc"
   resource      = jsonencode({ /* the payload */ })
-
-  # The API returns the type with its version (aws-vpc@0.0.0). Without this, every plan replaces the resource.
-  lifecycle {
-    ignore_changes = [resource_type]
-  }
 }
 
 resource "massdriver_resource_grant" "network" {
@@ -119,10 +114,6 @@ resource "massdriver_imported_resource" "network" {
     subnets         = local.massdriver_subnets
     internet_egress = length(aws_nat_gateway.this) > 0
   })
-
-  lifecycle {
-    ignore_changes = [resource_type]
-  }
 }
 ```
 
@@ -210,10 +201,6 @@ resource "massdriver_imported_resource" "network" {
       for s in azurerm_subnet.this : { id = s.id, name = s.name, cidr = s.address_prefixes[0] }
     ]
   })
-
-  lifecycle {
-    ignore_changes = [resource_type]
-  }
 }
 ```
 
@@ -234,10 +221,6 @@ resource "massdriver_imported_resource" "network" {
       for s in google_compute_subnetwork.this : { id = s.id, cidr = s.ip_cidr_range, type = "private" }
     ]
   })
-
-  lifecycle {
-    ignore_changes = [resource_type]
-  }
 }
 ```
 
@@ -434,10 +417,6 @@ resource "massdriver_imported_resource" "team_orders_namespace" {
     user      = { token = kubernetes_secret_v1.massdriver.data["token"] }
     namespace = kubernetes_namespace_v1.team.metadata[0].name
   })
-
-  lifecycle {
-    ignore_changes = [resource_type]
-  }
 }
 
 resource "massdriver_resource_grant" "team_orders_namespace" {
@@ -475,7 +454,6 @@ resource "massdriver_imported_resource" "dns" {
     certificate_arn = aws_acm_certificate.wildcard.arn
     name_servers    = aws_route53_zone.main.name_servers
   })
-  lifecycle { ignore_changes = [resource_type] }
 }
 
 resource "massdriver_imported_resource" "cluster" {
@@ -503,7 +481,6 @@ resource "massdriver_imported_resource" "cluster" {
       domain  = aws_route53_zone.main.name
     }
   })
-  lifecycle { ignore_changes = [resource_type] }
 }
 ```
 
@@ -612,7 +589,6 @@ resource "massdriver_imported_resource" "orders_db" {
     client_security_group_id = aws_security_group.orders_db_client.id
     policies                 = [{ name = "read-secret", arn = aws_iam_policy.orders_db_read_secret.arn }]
   })
-  lifecycle { ignore_changes = [resource_type] }
 }
 
 data "aws_secretsmanager_secret_version" "orders_db" {
