@@ -76,7 +76,6 @@ resource "massdriver_imported_resource" "aws_credential" {
     arn         = "arn:aws:iam::123456789012:role/massdriver"
     token_level = "organization"
   })
-  lifecycle { ignore_changes = [resource_type] }
 }
 
 resource "massdriver_resource_grant" "aws_credential" {

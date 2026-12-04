@@ -67,7 +67,6 @@ resource "massdriver_imported_resource" "automations_sa" {
     organization_id = "<organization-id>"
     api_key         = "md_..."
   })
-  lifecycle { ignore_changes = [resource_type] }
 }
 ```
 
