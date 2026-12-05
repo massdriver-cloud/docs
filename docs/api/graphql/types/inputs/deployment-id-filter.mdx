@@ -1,0 +1,86 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: deployment-id-filter
+title: DeploymentIdFilter
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Filter by deployment ID.
+
+Supports exact match, set membership, and prefix matching. Prefix matching finds a
+deployment from the first few characters of its ID.
+
+```graphql
+{ "id": { "startsWith": "3a0b" } }
+```
+
+
+```graphql
+input DeploymentIdFilter {
+  eq: UUID
+  in: [UUID!]
+  startsWith: String
+}
+```
+
+
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentIdFilter.<b>eq</b></code>](#eq)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>UUID</b></code>](/api/graphql/types/scalars/uuid.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#eq\} 
+Return only the deployment with this ID.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentIdFilter.<b>in</b></code>](#in)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[UUID!]</b></code>](/api/graphql/types/scalars/uuid.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> \{#in\} 
+Return deployments whose ID matches any value in this list.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentIdFilter.<b>startsWith</b></code>](#starts-with)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#starts-with\} 
+Return deployments whose ID begins with this prefix, ignoring case, e.g. `"3a0b"` matches `"3a0b9c1e-..."`. An empty string skips this filter.
+
+
+
+
+
+
+### Member Of
+
+[`DeploymentsFilter`](/api/graphql/types/inputs/deployments-filter.mdx)  <Badge class="badge badge--secondary badge--relation" text="input"/>

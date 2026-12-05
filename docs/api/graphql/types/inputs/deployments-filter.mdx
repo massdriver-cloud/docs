@@ -54,6 +54,9 @@ input DeploymentsFilter {
   action: DeploymentActionFilter
   ociRepoName: OciRepoNameFilter
   bundleId: BundleIdFilter
+  id: DeploymentIdFilter
+  createdAt: DatetimeFilter
+  compliance: DeploymentComplianceFilter
 }
 ```
 
@@ -82,10 +85,22 @@ Return only deployments of instances on the named bundle (e.g., `aws-rds`). Matc
 Return only deployments stamped with a specific bundle version (`name@version`) or release channel (`name@~1`, `name@latest`). Each deployment carries the version it ran, so this surfaces the audit log of deploys of that exact release — even after the underlying instance has moved on.
 
 
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentsFilter.<b>id</b></code>](#id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DeploymentIdFilter</b></code>](/api/graphql/types/inputs/deployment-id-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#id\} 
+Return only deployments with the specified ID(s) or ID prefix.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentsFilter.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DatetimeFilter</b></code>](/api/graphql/types/inputs/datetime-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#created-at\} 
+Return only deployments created in this time range (UTC). Combine `gte` and `lte` for a range, or use `gt`/`lt` for open-ended bounds.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentsFilter.<b>compliance</b></code>](#compliance)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DeploymentComplianceFilter</b></code>](/api/graphql/types/inputs/deployment-compliance-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#compliance\} 
+Return only deployments whose compliance scans match.
+
+
 
 
 
 
 ### Member Of
 
-[`deployments`](/api/graphql/operations/queries/deployments.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>
+[`deployments`](/api/graphql/operations/queries/deployments.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`InstancesFilter`](/api/graphql/types/inputs/instances-filter.mdx)  <Badge class="badge badge--secondary badge--relation" text="input"/>

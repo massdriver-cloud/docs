@@ -244,7 +244,7 @@ type RootQueryType {
   List deployments across all projects and environments you have access to.
 
   Returns a cursor-paginated list, sorted by newest first by default. Use `filter`
-  to narrow results by instance, status, or action type.
+  to narrow results by deployment ID, creation time, instance, status, or action type.
 
   ```graphql
   query {
@@ -9436,11 +9436,20 @@ type AlphaAttestationFinding {
   "Whether the finding was suppressed, for example accepted as a known risk, and so did not fail."
   suppressed: Boolean!
 
-  "The file the finding is in, for example `src\/main.tf`."
+  "The file the finding is in, relative to the bundle root, for example `src\/main.tf`. Null when the report gives no file."
   file: String
 
-  "The line the finding starts on."
+  "The line the finding starts on. Null when the report gives no line."
   line: Int
+
+  "The line the finding ends on. Null when the report gives none."
+  endLine: Int
+
+  "The address of the resource the finding is about, for example `aws_s3_bucket.main`. Null when the report names no resource."
+  resource: String
+
+  "An http or https link to the scanner's guide for the rule, with how to fix it. Null when the report has none."
+  guideUrl: String
 
   "What the scanner found."
   message: String
@@ -9696,6 +9705,42 @@ input DeploymentsFilter {
 
   "Return only deployments stamped with a specific bundle version (`name@version`) or release channel (`name@~1`, `name@latest`). Each deployment carries the version it ran, so this surfaces the audit log of deploys of that exact release — even after the underlying instance has moved on."
   bundleId: BundleIdFilter
+
+  "Return only deployments with the specified ID(s) or ID prefix."
+  id: DeploymentIdFilter
+
+  "Return only deployments created in this time range (UTC). Combine `gte` and `lte` for a range, or use `gt`\/`lt` for open-ended bounds."
+  createdAt: DatetimeFilter
+
+  "Return only deployments whose compliance scans match."
+  compliance: DeploymentComplianceFilter
+}
+
+"Narrows deployments by the results of their compliance scans."
+input DeploymentComplianceFilter {
+  "Return only deployments whose compliance scans found failures that were not suppressed (`true`) or found none (`false`)."
+  hasFailures: Boolean
+}
+
+"""
+Filter by deployment ID.
+
+Supports exact match, set membership, and prefix matching. Prefix matching finds a
+deployment from the first few characters of its ID.
+
+```graphql
+{ "id": { "startsWith": "3a0b" } }
+```
+"""
+input DeploymentIdFilter {
+  "Return only the deployment with this ID."
+  eq: UUID
+
+  "Return deployments whose ID matches any value in this list."
+  in: [UUID!]
+
+  "Return deployments whose ID begins with this prefix, ignoring case, e.g. `\"3a0b\"` matches `\"3a0b9c1e-...\"`. An empty string skips this filter."
+  startsWith: String
 }
 
 """
@@ -10230,6 +10275,20 @@ input InstancesFilter {
   "Match by a specific bundle version (`name@version`) or release channel (`name@~1`, `name@latest`). Use `ociRepoName` instead to match every version of a bundle."
   bundleId: BundleIdFilter
 
+  "Match by instance ID, a list of IDs, or an ID prefix."
+  id: InstanceIdFilter
+
+  """
+  Match instances with at least one deployment that matches this filter, for
+  example every instance that has deployed a bundle version, even if it has
+  since moved to another version:
+
+  ```graphql
+  { "deployments": { "bundleId": { "eq": "aws-rds@1.2.0" } } }
+  ```
+  """
+  deployments: DeploymentsFilter
+
   """
   Match instances whose infrastructure runs on a runtime: the application bundle
   from the instance's latest completed provision was built on a runtime version
@@ -10245,6 +10304,27 @@ input InstancesFilter {
 
   "Match by effective attributes — the instance's own attributes plus those inherited from its component, environment, and project. Each entry targets one attribute key; multiple entries are combined with AND."
   attributes: [AttributeFilter!]
+}
+
+"""
+Filter by instance ID.
+
+Supports exact match, set membership, and prefix matching. Prefix matching finds an
+instance from the first few characters of its ID.
+
+```graphql
+{ "id": { "startsWith": "ecomm-prod" } }
+```
+"""
+input InstanceIdFilter {
+  "Return only the instance with this ID."
+  eq: ID
+
+  "Return instances whose ID matches any value in this list."
+  in: [ID!]
+
+  "Return instances whose ID begins with this prefix, ignoring case, e.g. `\"ecomm-prod\"` matches `\"ecomm-prod-db\"`. An empty string skips this filter."
+  startsWith: String
 }
 
 """

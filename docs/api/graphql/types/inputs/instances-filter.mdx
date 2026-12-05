@@ -55,6 +55,8 @@ input InstancesFilter {
   status: InstanceStatusFilter
   ociRepoName: OciRepoNameFilter
   bundleId: BundleIdFilter
+  id: InstanceIdFilter
+  deployments: DeploymentsFilter
   runtime: BundleIdFilter
   paramDimension: [ParamDimensionFilter!]
   attributes: [AttributeFilter!]
@@ -84,6 +86,20 @@ Match by the OCI repository name of the underlying bundle. Returns every version
 
 #### [<code style={{ fontWeight: 'normal' }}>InstancesFilter.<b>bundleId</b></code>](#bundle-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BundleIdFilter</b></code>](/api/graphql/types/inputs/bundle-id-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#bundle-id\} 
 Match by a specific bundle version (`name@version`) or release channel (`name@~1`, `name@latest`). Use `ociRepoName` instead to match every version of a bundle.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>InstancesFilter.<b>id</b></code>](#id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>InstanceIdFilter</b></code>](/api/graphql/types/inputs/instance-id-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#id\} 
+Match by instance ID, a list of IDs, or an ID prefix.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>InstancesFilter.<b>deployments</b></code>](#deployments)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DeploymentsFilter</b></code>](/api/graphql/types/inputs/deployments-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#deployments\} 
+Match instances with at least one deployment that matches this filter, for
+example every instance that has deployed a bundle version, even if it has
+since moved to another version:
+
+```graphql
+{ "deployments": { "bundleId": { "eq": "aws-rds@1.2.0" } } }
+```
 
 
 #### [<code style={{ fontWeight: 'normal' }}>InstancesFilter.<b>runtime</b></code>](#runtime)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BundleIdFilter</b></code>](/api/graphql/types/inputs/bundle-id-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#runtime\} 
