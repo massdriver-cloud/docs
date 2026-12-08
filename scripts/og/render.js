@@ -46,9 +46,9 @@ const PAGES = [
   card("getting-started-creating-bundles", "getting_started/03-creating-bundles.md", "getting started"),
 
   card("concepts-bundles", "concepts/01-bundles.md", "concepts"),
-  card("concepts-resources", "concepts/02-artifacts-and-definitions.md", "concepts"),
+  card("concepts-resources", "concepts/02-resources-and-types.md", "concepts"),
   card("concepts-projects-environments", "concepts/03-projects-and-environments.md", "concepts"),
-  card("concepts-components-instances", "concepts/04-manifests-packages-deployments.md", "concepts"),
+  card("concepts-components-instances", "concepts/04-components-instances-deployments.md", "concepts"),
   card("concepts-dependencies", "concepts/05-dependencies.md", "concepts"),
   card("concepts-data-and-event-flow", "concepts/08-data-and-event-flow.md", "concepts"),
   card("concepts-organizations", "concepts/06-organizations.md", "concepts"),
@@ -123,7 +123,7 @@ const PAGES = [
 
   card("guide-bootstrap-platform", "guides/bootstrap-platform.md", "guides"),
   card("guide-bundle-from-opentofu", "guides/bundle-from-opentofu.md", "guides", "Bundle from an OpenTofu Module"),
-  card("guide-import-resource", "guides/import-artifact.md", "guides"),
+  card("guide-import-resource", "guides/import-resource.md", "guides"),
   card("guide-sharing-infrastructure", "guides/sharing_infrastructure.md", "guides", "Sharing Infrastructure"),
 
   card("cli", "reference/cli/00-overview.md", "reference", "Mass CLI"),
