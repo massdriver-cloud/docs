@@ -47,18 +47,18 @@ mass environment compare ecomm-staging ecomm-production -o json
 mass environment compare [source-environment] [target-environment] [flags]
 ```
 
-### Examples
-
-```
-mass environment compare ecomm-staging ecomm-production
-```
-
 ### Options
 
 ```
       --all             Show unchanged params and matching instances too (default shows only differences)
   -h, --help            help for compare
   -o, --output string   Output format (text or json) (default "text")
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

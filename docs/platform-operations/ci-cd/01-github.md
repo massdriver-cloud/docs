@@ -8,47 +8,38 @@ image: /img/og/ci-cd-github-action.png
 
 # GitHub Action
 
-This guide will walk you through the process of setting up a GitHub Action to build, push, and deploy app changes to your chosen cloud container repository.
+The [Massdriver GitHub Actions](https://github.com/massdriver-cloud/actions) publish bundles and deploy instances from a workflow. [`example_workflows/`](https://github.com/massdriver-cloud/actions/tree/main/example_workflows) has starter workflows for bundle publishing, image build and deploy, and GitOps-style deploys.
 
-:::tip Source and ready-to-fork workflows
+| Action | Does |
+|---|---|
+| `massdriver-cloud/actions/setup@v6` | Installs the [mass CLI](/reference/cli/overview). The `tag` input pins a release, `2.0.0` or later. |
+| `massdriver-cloud/actions/bundle_build@v6` | Builds the bundle's schemas from `massdriver.yaml`. |
+| `massdriver-cloud/actions/bundle_publish@v6` | Publishes the bundle in `bundle-directory` to its repository. |
+| `massdriver-cloud/actions/instance_deploy@v6` | Deploys the instance of a `project`, `environment` and `component`. |
 
-The actions are open source at [`massdriver-cloud/actions`](https://github.com/massdriver-cloud/actions). Drop-in starter workflows for bundle publishing, image build + deploy, and GitOps-style deploys live in [`example_workflows/`](https://github.com/massdriver-cloud/actions/tree/main/example_workflows).
+The actions run on Node 24. Self-hosted runners need [actions/runner](https://github.com/actions/runner) v2.327.0 or later. To upgrade from v5, where `app_patch`, `app_deploy` and `image_push` were separate actions, see the [migration guide](https://github.com/massdriver-cloud/actions/blob/main/MIGRATION.md).
 
-:::
+You need:
 
-:::note
+- A Massdriver [service account](/platform-operations/security/service-accounts) in a group that can publish to the bundle's repository and deploy the instance.
+- A GitHub repository with the application code or the bundle.
 
-Before getting started, you'll need:
-- A Massdriver [account](https://app.massdriver.cloud/register)
-- A Massdriver [service account](/platform-operations/security/service-accounts)
-- A GitHub repository with your application code
+## Credentials
 
-:::
+Set these in the repository:
 
-## Applications
+| Name | Type | Value |
+|---|---|---|
+| `MASSDRIVER_ORG_ID` | secret or variable | Your [organization ID](/concepts/organizations#find-your-organization-id) |
+| `MASSDRIVER_API_KEY` | secret | The service account secret |
 
-### Publish your application
+A self-hosted installation also needs `MASSDRIVER_URL`, the URL of its API.
 
-Before you can set up a GitHub Action to deploy your application, first you'll need to publish it to Massdriver and create an instance. You can do this by following the [Create App](/applications/create) guide.
+## Deploy an application
 
-After you publish your application, you'll need to create an instance. You can do this by dragging your application out from the bundle bar in the Massdriver canvas. Fill in the fields of your application and click **Save**. 
+Publish the application and add it to the project once by hand. Follow [Create an Application](/applications/create), then drag the application from the bundle bar onto the canvas, fill in its fields, and click **Save**.
 
-### Set secrets and vars
-
-Once you've published your application, you'll need to set the following secrets and vars in your GitHub repository:
-
-| Name                     | Description                                                 | Type     | Notes                                                                                  |
-| ------------------------ | ----------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `MASSDRIVER_ORG_ID`      | Your Massdriver organization ID                             | secret   | Copy your [Organization ID](/concepts/organizations#find-your-organization-id)         |
-| `MASSDRIVER_API_KEY`     | Your Massdriver API key                                     | secret   | Create a [Service Account](/platform-operations/security/service-accounts)                                 |
-| `MASSDRIVER_ARTIFACT_ID` | The ID of the authentication artifact in Massdriver         | secret   | Copy your [Artifact ID](/concepts/resources-and-types#artifact-id)                               |
-| `NAMESPACE`              | The namespace of your build                                 | variable | If it does not exist paired with the `IMAGE_NAME`, then it will be created for you     |
-| `IMAGE_NAME`             | The image name of your build                                | variable | If it does not exist paired with the `NAMESPACE`, then it will be created for you      |
-| `REGION`                 | The region where your cloud container repository is located | variable | Must be a valid cloud region. For example: `eastus` for Azure, or `us-west-1` for AWS. |
-
-### Workflow file
-
-To set up the GitHub Action, create a new file named `deploy.yaml` in the `.github/workflows` directory of your GitHub repository. You can use this workflow below as a starting point:
+This workflow builds and pushes an image, publishes the bundle, and deploys the instance with the new image tag. To push to ECR, Artifact Registry, ACR or GHCR, replace the Docker Hub login with that registry's login action.
 
 ```yaml title=".github/workflows/deploy.yaml"
 name: Deploy to Massdriver
@@ -57,69 +48,75 @@ on:
     branches: [main]
 
 jobs:
-  push_and_deploy:
+  deploy:
     runs-on: ubuntu-latest
     env:
       MASSDRIVER_ORG_ID: ${{ secrets.MASSDRIVER_ORG_ID }}
       MASSDRIVER_API_KEY: ${{ secrets.MASSDRIVER_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: my-org/my-app:${{ github.sha }}
+
       - name: Install Massdriver CLI
-        uses: massdriver-cloud/actions@v4
-      - name: Push Image
-        uses: massdriver-cloud/actions/image_push@v4
+        uses: massdriver-cloud/actions/setup@v6
+      - name: Publish bundle
+        uses: massdriver-cloud/actions/bundle_publish@v6
         with:
-          namespace: ${{ vars.NAMESPACE }}
-          image-name: ${{ vars.IMAGE_NAME }}
-          artifact: ${{ secrets.MASSDRIVER_ARTIFACT_ID }}
-          region: ${{ vars.REGION }}
-          image-tag: ${{ github.sha }}
-          build-context: ./ # path to Dockerfile
-      - name: Publish Bundle 
-        uses: massdriver-cloud/actions/bundle_publish@v4
+          bundle-directory: ./massdriver
+      - name: Deploy instance
+        uses: massdriver-cloud/actions/instance_deploy@v6
         with:
-          build-directory: ./massdriver # path to massdriver config directory, contains massdriver.yaml
-      - name: Set Image Version 
-        uses: massdriver-cloud/actions/app_patch@v4
-        with:
-          project: <insert-project-abbreviation-here>
-          env: <insert-environment-abbreviation-here>
-          manifest: <insert-component-id-here>  # GitHub Action input key still named "manifest"
-          set: |
-            <insert-image-tag-path> = "${{ github.sha }}"
-      - name: Deploy App
-        uses: massdriver-cloud/actions/app_deploy@v4
-        with:
-          project: <insert-project-abbreviation-here>
-          env: <insert-environment-abbreviation-here>
-          manifest: <insert-component-id-here>  # GitHub Action input key still named "manifest"
+          project: inventory
+          environment: staging
+          component: api
+          patch: |
+            .image.tag = "${{ github.sha }}"
 ```
 
-This example is configured to trigger on pushes to the repository's `main` branch. Be sure to update the trigger to match your branching and git workflow process.
+`instance_deploy` inputs:
 
-When this GitHub Action runs, it will:
-* Build and push your image to your cloud container repository
-* Update the tag in your application instance
-* Redeploy your application in Massdriver with the updated tag
+| Input | Value |
+|---|---|
+| `project`, `environment`, `component` | The three parts of the instance ID. For `inventory-staging-api`, they are `inventory`, `staging` and `api`. The instance ID is on the instance's **Overview** tab. |
+| `patch` | One or more jq expressions, one per line, applied to the last deployed configuration. |
+| `params` | A json, yaml, tfvars or toml file that replaces the whole configuration. Do not set both `patch` and `params`. |
+| `message` | A message shown on the deployment in Massdriver. |
 
-## Infrastructure
+![Instance details panel](/img/screenshots/instance-details.png)
 
-## Publish your bundle
+The path in `patch` is the path to the field in the bundle's params. For this `params` section of `massdriver.yaml`, the path to the tag is `.image.tag`:
 
-Before you can set up a GitHub Action to automate publishing your bundle, first you'll need to manually publish it to Massdriver and create an instance. You can do this by following the [Bundle Creation Walkthrough](/getting-started/creating-bundles) guide.
+```yaml title="massdriver.yaml"
+params:
+  required:
+    - image
+  properties:
+    image:
+      type: object
+      title: Container Image
+      required:
+        - tag
+      properties:
+        tag:
+          title: Image tag
+          type: string
+          default: latest
+```
 
-After you publish your bundle, you'll need to create an instance. You can do this by dragging your bundle out from the bundle bar in the Massdriver canvas. Fill in the fields of your bundle and click **Save**. 
+## Publish a bundle
 
-### Set secrets
-
-| Name                 | Description                     | Type   | Notes                                                                          |
-| -------------------- | ------------------------------- | ------ | ------------------------------------------------------------------------------ |
-| `MASSDRIVER_ORG_ID`  | Your Massdriver organization ID | secret | Copy your [Organization ID](/concepts/organizations#find-your-organization-id) |
-| `MASSDRIVER_API_KEY` | Your Massdriver API key         | secret | Create a [Service Account](/platform-operations/security/service-accounts)                         |
-
-### Workflow file
-
-To set up the GitHub Action, create a new file named `publish.yaml` in the `.github/workflows` directory of your GitHub repository. You can use this workflow below as a starting point:
+Publish the bundle and add it to a project once by hand. Follow [Creating Bundles](/getting-started/creating-bundles).
 
 ```yaml title=".github/workflows/publish.yaml"
 name: Publish to Massdriver
@@ -136,60 +133,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Massdriver CLI
-        uses: massdriver-cloud/actions@v4
-      - name: Publish Bundle 
-        uses: massdriver-cloud/actions/bundle_publish@v4
+        uses: massdriver-cloud/actions/setup@v6
+      - name: Publish bundle
+        uses: massdriver-cloud/actions/bundle_publish@v6
         with:
-          build-directory: ./ # path to massdriver config directory, contains massdriver.yaml
+          bundle-directory: ./
 ```
 
-This example is configured to trigger on pushes to the repository's `main` branch. Be sure to update the trigger to match your branching and git workflow process.
+`bundle_publish` inputs:
 
-## FAQs
+| Input | Default | Value |
+|---|---|---|
+| `bundle-directory` | `.` | The directory that contains `massdriver.yaml`. |
+| `development` | `false` | Publish a development release with a generated version suffix, for example from pull requests. |
+| `skip-lint` | `false` | Skip linting before publishing. |
+| `fail-warnings` | `false` | Fail when linting reports warnings. |
 
-### Where can I find my secrets, project, environment, and component names?
+A published version cannot change, except `0.0.0`. The action skips publishing when no file in `bundle-directory` changed.
 
-* [Secrets & vars](#set-secrets-and-vars)
-* `Project`, `environment`, and `component` names are the three segments of the instance identifier shown on the instance's **Overview** tab — for example `inventory-staging-database` decomposes into project `inventory`, environment `staging`, component `database`:
+Both workflows run on pushes to `main`. Change the trigger to match your branching.
 
-![Instance details panel](/img/screenshots/instance-details.png)
+## Preview environments
 
-### Where can I find my image tag path?
-
-The image tag path is the [`jq`](https://stedolan.github.io/jq/manual/) formatted path to the image tag field in the params section of your application's `massdriver.yaml` file. For example, if your `massdriver.yaml` file looks like this:
-
-```yaml title="massdriver.yaml"
-runtime:
-  type: object
-  title: Runtime Settings
-  required:
-    - image
-  properties:
-    image:
-      type: object
-      title: Container Image
-      required:
-        - tag
-      properties:
-        tag:
-          title: ECR image tag
-          description: Specific version of the container to pull on each deployment of the lambda function.
-          type: string
-          default: latest
-```
-Then your image tag path would be `.runtime.image.tag`. 
-
-### I have subdirectories in my repository. How do I set the build context?
-
-* If your `Dockerfile` is in a subdirectory, you can update the `build-context` to point to that directory. For example, if your `Dockerfile` is in the `./app` directory, you can set the `build-context` to `./app`.
-* If your `massdriver.yaml` file is in a subdirectory, you can update the `build-directory` to point to that directory. For example, if your `massdriver.yaml` file is in the `./app/massdriver` directory, you can set the `build-directory` to `./app/massdriver`.
-
-View the Massdriver GitHub Actions on the [GitHub Marketplace](https://github.com/marketplace/actions/massdriver-actions), browse the source at [`massdriver-cloud/actions`](https://github.com/massdriver-cloud/actions), or copy a starter from [`example_workflows/`](https://github.com/massdriver-cloud/actions/tree/main/example_workflows).
-
-## Per-PR Preview Environments
-
-If your team uses pull-request preview environments — short-lived clones of
-production or staging that stand up on PR open and tear down on merge — wire a
-GitHub Actions job around [`mass environment preview`](/applications/preview_environments/overview).
-A single YAML config drives fork, environment defaults, per-instance
-overrides, and deploy in one idempotent command.
+For a preview environment for each pull request, run [`mass environment preview`](/applications/preview_environments/overview) in a job. One YAML file sets the fork, environment defaults, per-instance overrides, and the deploy.

@@ -6,162 +6,104 @@ sidebar_label: Deploying Your First Bundle
 image: /img/og/getting-started-first-bundle.png
 ---
 
-Welcome to part 1 of Massdriver's Getting Started series! This guide will walk you through your first experience with the platform by publishing, configuring, and deploying a simple bundle. By the end of this guide, you'll understand the core workflow of working with Massdriver bundles.
+This guide publishes the catalog's `network` bundle and the `virtual-network` resource type it produces, then configures and deploys the bundle from the Massdriver UI.
 
-## What You'll Learn
+You will learn:
 
-By the end of this guide, you'll understand:
-
-✅ **Bundle publishing** - How to package and upload infrastructure code to Massdriver  
-✅ **Bundle structure** - Understanding the key files that make up a Massdriver bundle  
-✅ **Parameter configuration** - How JSON Schema creates user-friendly forms with validation  
-✅ **Bundle presets** - Using pre-configured parameter sets for common scenarios  
-✅ **Visual deployment** - Deploying infrastructure through the drag-and-drop interface  
-✅ **Safety features** - Built-in validation, immutable fields, and error prevention  
-✅ **Real-time monitoring** - Watching deployments progress through the platform  
+- How resource types and bundles are published to repositories in your organization
+- How a bundle's `params` schema becomes a validated form
+- How presets and immutable fields work
+- How to deploy an instance and follow its logs
 
 ## Prerequisites
 
-Before you begin, make sure you have completed the [prerequisites](/reference/cli/overview#prerequisites) to install the Massdriver CLI and authenticate with the platform.
+Complete the [prerequisites](/getting-started/overview#prerequisites): a Massdriver account and the Mass CLI configured for your organization.
 
-## Step 1: Download the Getting Started Repository
+## Step 1: Clone the catalog
 
-In order to follow along with these guides, be sure to download Massdriver's [`getting-started`](https://github.com/massdriver-cloud/getting-started) repository which has all the materials you'll need.
+```bash
+git clone https://github.com/massdriver-cloud/massdriver-catalog.git
+cd massdriver-catalog
+```
 
-1. Clone the getting-started repository:
+The `network` bundle is in `bundles/network`:
 
-    ```bash
-    git clone https://github.com/massdriver-cloud/getting-started.git
-    cd getting-started
-    ```
-2. This repository contains materials for all of the guides in this "Getting Started" series. For this guide, we'll be working in the `01-deploying` directory.
+- `massdriver.yaml`: the bundle's name, version, params, dependencies, resources, and steps
+- `src/`: the OpenTofu module. It creates a `random_pet` and emits a `virtual-network` resource with `massdriver_resource`.
+- `operator.md`: the runbook shown in the Massdriver UI
 
-    ```bash
-    cd 01-deploying
-    ```
+## Step 2: Publish the resource type
 
-2. Take a moment to explore the bundle structure:
+The `network` bundle produces a `virtual-network` resource, so publish that resource type first. Each resource type and each bundle is published to its own repository in your organization's catalog. Create the repository once, then publish versions to it:
 
-    ```bash
-    ls -la
-    ```
+```bash
+mass resource-type create virtual-network
+mass resource-type publish resource-types/virtual-network
+```
 
-    You should see:
-    - `massdriver.yaml` - Bundle definition and parameters
-    - `src/` - Directory containing infrastructure code
-    - `operator.md` - Documentation explaining the bundle, presented in the Massdriver UI
+## Step 3: Publish the bundle
 
-:::tip 
+```bash
+mass bundle create network
+mass bundle publish bundles/network
+```
 
-If you inspect the `src/main.tf` file, you'll see that this bundle is a terraform module which creates a few `random` resources. Nothing in these Getting Started guides will required connectivity to any of your cloud accounts.
+`mass bundle publish` builds and lints the bundle, then publishes the `version` in its `massdriver.yaml`. A published version is immutable. The catalog's bundles use version `0.0.0`, which can be republished while you experiment.
 
+:::tip
+`make publish-all` in the catalog creates the repositories and publishes every resource type and bundle in one step.
 :::
 
-## Step 2: Publish the Bundle
+## Step 4: Add the bundle to a project
 
-Now you'll publish this bundle to your Massdriver organization, making it available for deployment.
-
-1. From the bundle directory, publish the bundle:
-
-    ```bash
-    mass bundle publish
-    ```
-
-2. The CLI will package the bundle and upload it to Massdriver. You should see output similar to:
-
-    ```
-    Publishing getting-started to organization yourorg...
-    Packaging bundle getting-started...
-    Package getting-started created with digest: sha256:39ce534f78fadb5fba4c7734c5dd2fb429e3000e53b1eabc909656ac65e7e258
-    Pushing getting-started to package manager
-    Bundle getting-started successfully published to organization yourorg!
-    ```
-
-## Step 3: Deploy the Bundle
-
-Now that you've published your bundle, its available to deploy into Massdriver organization.
-
-### Access the Platform
-
-1. Log into [Massdriver Cloud](https://massdriver.cloud)
-2. Navigate to (or create) a project where you want to deploy the bundle
-3. Select or create an environment (such as "development" or "staging")
-
-### Add the Bundle to Your Canvas
-
-1. Look for your **getting-started** bundle in the sidebar under "Your Bundles"
-2. Drag the bundle from the sidebar onto the canvas
+1. Log into [Massdriver](https://app.massdriver.cloud).
+2. Open **Projects** and create a project, then create an environment in it, such as `staging`.
+3. Open the environment's canvas and click the bundle icon (**Open bundles**).
+4. Under **My bundles**, find `network` and drag it onto the canvas.
+5. Enter a **Component Name** and a **Component ID**, then click **Add**. The component ID becomes part of every instance ID, for example `<project>-staging-<component>`.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/add-component.webm" type="video/webm" />
 </video>
 
-3. Give your bundle instance a meaningful name (like "My First Bundle")
+## Step 5: Configure the instance
 
-### Configure the Bundle
+Click the component on the canvas to open the instance panel, then open the **Config** tab. The form is generated from the `params` schema in `bundles/network/massdriver.yaml`.
 
-This is where you'll see Massdriver's parameter system in action!
+### Presets
 
-1. Click on your bundle instance on the canvas
-2. Navigate to the **Config** tab
-3. You'll see a form with several configuration options:
+Open **Config options** and choose a preset under **Fill in form with preset data...**:
 
-#### Bundle Presets
-Notice the preset dropdown at the top - this demonstrates how bundles can include pre-configured parameter sets. These come from the top-level `example` field in the `params` section of the `massdriver.yaml` file. In this case there are two presets:
+- **Small (/24 dev)**
+- **Medium (staging)**
+- **Large (production multi-AZ)**
 
-- **Production**
-- **Staging**
+Each preset is an entry in `params.examples`. Its `__name` is the label, and its other keys fill the form.
 
-Try selecting different presets and watch how the form fields automatically populate. This allows you to create and customize multiple presets to guide users toward common or recommended configurations, such as `dev`, `staging` and `production`, or `single instance` and `highly available`.
+### Validation
 
-#### Parameter Types
-The form demonstrates how the JSON schema definition in the `params` section of the `massdriver.yaml` is presented as a form in the Massdriver UI:
+- **Network CIDR** has a `pattern` and a custom `message`. Enter `10.0.0.0` and the form shows "Must be a valid IPv4 CIDR block, like 10.0.0.0/16."
+- **Subnets** is an array with `minItems: 1` and `maxItems: 12`. You can add, remove, and reorder items.
+- **Flow Log Retention (days)** allows 1 to 365.
 
-- **Pet Configuration**: Shows an enum field of integers (dropdown with specific values)
-- **Password Configuration**: Demonstrates integer fields with validation (minimum/maximum values)
-- **Shuffle Configuration**: Shows array fields where you can add/remove items
+### Immutable fields
 
-Refer to the [JSON Schema documentation](https://json-schema.org/understanding-json-schema/reference/type) for more information the different types, and validations available.
+**Network CIDR** sets `$md.immutable: true`. After the first deployment the field cannot be changed, because changing a network's address range replaces the network.
 
-#### Key Features to Notice
+See [Massdriver Annotations](/bundle-development/schema-design/massdriver-annotations) for `$md.immutable` and the other annotations.
 
-**Immutable Fields**: Fields can be marked **immutable** in the `massdriver.yaml` file. This prevents changes to the field after deployment, preventing accidental, destructive changes.
+## Step 6: Deploy
 
-**Validation**: Try entering invalid values (like a password length of 5) - you'll see real-time validation that prevents misconfiguration.
-
-**Field Descriptions**: If params have the `description` field populated, it will be displayed in the UI to provide useful information about the field.
-
-### Deploy Your Bundle
-
-1. After configuring your parameters, click the **Deploy** button
-2. Massdriver will open a side terminal showing the deployment logs
+Click **Deploy**. Massdriver starts a deployment and opens its logs in a drawer.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/deploy-instance.webm" type="video/webm" />
 </video>
 
-4. Watch the deployment progress in real-time through the platform
+When the deployment completes, open the **Resources** tab. It lists the `virtual-network` resource the bundle produced. Click **Show resource data** to see its payload.
 
-## Key Takeaways
+The **History** tab lists every deployment of the instance, with its logs.
 
-🔄 **Bundles are reusable** - Write once, deploy many times with different configurations  
-🎛️ **Parameters drive UI** - JSON Schema automatically creates user-friendly forms  
-🛡️ **Safety first** - Built-in validation and immutable fields prevent accidents  
-🎨 **Visual deployment** - Complex infrastructure becomes as easy as drag-and-drop  
+## Next
 
-## What's Next?
-
-Now that you understand the basics, you can:
-
-1. **Experiment**: Try changing parameters and redeploying to see how the infrastructure updates
-2. **Learn More**: Explore the bundle's `README.md` for detailed explanations of each concept
-3. **Create Custom Bundles**: Use this as a template to create your own infrastructure bundles
-4. **Connect Bundles**: Learn about resources and connections to build more complex architectures
-
-In the next guide, we'll look at connecting this bundle to another bundle to pass information. [Get started now](02-connecting-bundles.md)!
-
-## Need Help?
-
-- 📄 [Documentation](https://docs.massdriver.cloud)
-- 💬 [Community Slack](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA)
-- 🐛 [Report Issues](https://github.com/massdriver-cloud/getting-started/issues)
+[Connecting Bundles](/getting-started/connecting-bundles) links a PostgreSQL bundle to this network.

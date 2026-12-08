@@ -8,42 +8,36 @@ image: /img/og/ci-cd-azure-devops.png
 
 # Azure DevOps Pipeline
 
-This guide will walk you through the process of setting up an Azure DevOps Pipeline to build, push, and deploy app changes to your Azure container repository.
+An Azure DevOps pipeline installs the [mass CLI](/reference/cli/overview) with the `mass-cli-install@0` task of the [Mass CLI extension](https://marketplace.visualstudio.com/items?itemName=Massdriver.mass-cli), then runs `mass` commands in script steps.
 
-:::note
+:::warning
 
-Before getting started, you'll need:
-- A Massdriver [account](https://app.massdriver.cloud/register)
-- A Massdriver [service account](/platform-operations/security/service-accounts)
-- An Azure DevOps repository with your application code
-- The [Mass CLI extension](https://marketplace.visualstudio.com/items?itemName=Massdriver.mass-cli) for Azure DevOps
+The extension's other tasks (`mass-image-push@0`, `mass-bundle-publish@0`, `mass-app-patch@0`, `mass-app-deploy@0`) run commands and flags that mass 2.x no longer has. `mass-cli-install@0` installs the latest mass release, so these tasks fail. Use script steps as shown below.
 
 :::
 
-## Applications
+You need:
 
-## Publish your application
+- A Massdriver [service account](/platform-operations/security/service-accounts) in a group that can publish to the bundle's repository and deploy the instance.
+- An Azure DevOps repository with the application code or the bundle.
+- The [Mass CLI extension](https://marketplace.visualstudio.com/items?itemName=Massdriver.mass-cli) installed in your Azure DevOps organization.
 
-Before you can set up an Azure DevOps Pipeline to deploy your application, first you'll need to publish it to Massdriver and create an instance. You can do this by following the [Create App](/applications/create) guide.
+## Credentials
 
-After you publish your application, you'll need to create an instance. You can do this by dragging your application out from the bundle bar in the Massdriver canvas. Fill in the fields of your application and click **Save**. 
+Set these pipeline variables:
 
-## Set secrets and vars
+| Name | Type | Value |
+|---|---|---|
+| `MASSDRIVER_ORG_ID` | variable | Your [organization ID](/concepts/organizations#find-your-organization-id) |
+| `MASSDRIVER_API_KEY` | secret | The service account secret |
 
-Once you've published your application, you'll need to set the following variables in your Azure DevOps Pipeline:
+Azure Pipelines does not pass secret variables to scripts on its own. Map them in each step's `env`, as the pipelines below do.
 
-| Name                     | Description                                                 | Type     | Notes                                                                                  |
-| ------------------------ | ----------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `MASSDRIVER_ORG_ID`      | Your Massdriver organization ID                             | secret   | Copy your [Organization ID](/concepts/organizations#find-your-organization-id)         |
-| `MASSDRIVER_API_KEY`     | Your Massdriver API key                                     | secret   | Create a [Service Account](/platform-operations/security/service-accounts)                                 |
-| `MASSDRIVER_ARTIFACT_ID` | The ID of the authentication resource in Massdriver         | secret   | Copy your resource ID. See [Resources & Resource Types](/concepts/resources-and-types). The env-var name `MASSDRIVER_ARTIFACT_ID` is preserved for backwards compatibility with the Azure DevOps task. |
-| `NAMESPACE`              | The namespace of your build                                 | variable | If it does not exist paired with the `IMAGE_NAME`, then it will be created for you     |
-| `IMAGE_NAME`             | The image name of your build                                | variable | If it does not exist paired with the `NAMESPACE`, then it will be created for you      |
-| `REGION`                 | The region where your cloud container repository is located | variable | Must be a valid cloud region. For example: `eastus` for Azure, or `us-west-1` for AWS. |
+## Deploy an application
 
-## Workflow file
+Publish the application and add it to the project once by hand. Follow [Create an Application](/applications/create), then drag the application from the bundle bar onto the canvas, fill in its fields, and click **Save**.
 
-To set up the pipeline, create a new pipeline and select where your code is, then select your repository. When selecting a template, select `Starter Pipeline`. You can then use this example below as a starting point:
+This pipeline builds and pushes an image with the built-in `Docker@2` task, publishes the bundle, and deploys the instance with the new image tag. `acr-connection` is a Docker registry service connection to your registry.
 
 ```yaml title="azure-pipelines.yml"
 trigger:
@@ -53,10 +47,6 @@ trigger:
 
 pool:
   vmImage: 'ubuntu-latest'
-
-variables:
-  MASSDRIVER_ORG_ID: $(MASSDRIVER_ORG_ID)
-  MASSDRIVER_API_KEY: $(MASSDRIVER_API_KEY)
 
 stages:
 - stage: DeployToMassdriver
@@ -65,65 +55,56 @@ stages:
     steps:
     - checkout: self
 
+    - task: Docker@2
+      displayName: 'Build and push image'
+      inputs:
+        command: buildAndPush
+        containerRegistry: acr-connection
+        repository: my-app
+        tags: $(Build.SourceVersion)
+
     - task: mass-cli-install@0
       displayName: 'Install Massdriver CLI'
 
-    - task: mass-image-push@0
-      displayName: 'Push Image'
-      inputs:
-        namespace: $(NAMESPACE)
-        imageName: $(IMAGE_NAME)
-        artifact: $(MASSDRIVER_ARTIFACT_ID)
-        region: $(REGION)
-        imageTag: $(Build.SourceVersion) # Sets image tag to git commit sha
-        buildContext: './' # Path to Dockerfile
+    - script: mass bundle publish --bundle-directory ./massdriver
+      displayName: 'Publish bundle'
+      env:
+        MASSDRIVER_ORG_ID: $(MASSDRIVER_ORG_ID)
+        MASSDRIVER_API_KEY: $(MASSDRIVER_API_KEY)
 
-    - task: mass-bundle-publish@0
-      displayName: 'Publish Bundle'
-      inputs:
-        buildDirectory: './massdriver' # Path to massdriver.yaml file
-
-    - task: mass-app-patch@0
-      displayName: 'Set Image Version'
-      inputs:
-        project: <insert-project-name-here>
-        env: <insert-environment-name-here>
-        manifest: <insert-component-id-here>  # task input key still named "manifest"
-        set: '.image.tag="$(Build.SourceVersion)"'
-
-    - task: mass-app-deploy@0
-      displayName: 'Deploy App'
-      inputs:
-        project: <insert-project-name-here>
-        env: <insert-environment-name-here>
-        manifest: <insert-component-id-here>  # task input key still named "manifest"
+    - script: mass instance deploy inventory-staging-api --patch '.image.tag = "$(Build.SourceVersion)"'
+      displayName: 'Deploy instance'
+      env:
+        MASSDRIVER_ORG_ID: $(MASSDRIVER_ORG_ID)
+        MASSDRIVER_API_KEY: $(MASSDRIVER_API_KEY)
 ```
 
-This example is configured to trigger on pushes to the repository's `main` branch. Be sure to update the trigger to match your branching and git workflow process.
+The argument of [`mass instance deploy`](/cli/commands/mass_instance_deploy) is the instance ID, `<project>-<environment>-<component>`. It is on the instance's **Overview** tab.
 
-When this DevOps Pipeline runs, it will:
-* Build and push your image to your Azure container repository
-* Update the tag in your application instance
-* Redeploy your application in Massdriver with the updated tag
+![Instance details panel](/img/screenshots/instance-details.png)
 
-## Infrastructure
+The path in `--patch` is the path to the field in the bundle's params. For this `params` section of `massdriver.yaml`, the path to the tag is `.image.tag`:
 
-## Publish your bundle
+```yaml title="massdriver.yaml"
+params:
+  required:
+    - image
+  properties:
+    image:
+      type: object
+      title: Container Image
+      required:
+        - tag
+      properties:
+        tag:
+          title: Image tag
+          type: string
+          default: latest
+```
 
-Before you can set up an Azure DevOps Pipeline to automate publishing your bundle, first you'll need to manually publish it to Massdriver and create an instance. You can do this by following the [Bundle Creation Walkthrough](/getting-started/creating-bundles) guide.
+## Publish a bundle
 
-After you publish your bundle, you'll need to create an instance. You can do this by dragging your bundle out from the bundle bar in the Massdriver canvas. Fill in the fields of your bundle and click **Save**. 
-
-### Set secrets
-
-| Name                 | Description                     | Type   | Notes                                                                          |
-| -------------------- | ------------------------------- | ------ | ------------------------------------------------------------------------------ |
-| `MASSDRIVER_ORG_ID`  | Your Massdriver organization ID | secret | Copy your [Organization ID](/concepts/organizations#find-your-organization-id) |
-| `MASSDRIVER_API_KEY` | Your Massdriver API key         | secret | Create a [Service Account](/platform-operations/security/service-accounts)                         |
-
-### Workflow file
-
-To set up the pipeline, create a new pipeline and select where your code is, then select your repository. When selecting a template, select `Starter Pipeline`. You can then use this example below as a starting point:
+Publish the bundle and add it to a project once by hand. Follow [Creating Bundles](/getting-started/creating-bundles).
 
 ```yaml title="azure-pipelines.yml"
 trigger:
@@ -133,10 +114,6 @@ trigger:
 
 pool:
   vmImage: 'ubuntu-latest'
-
-variables:
-  MASSDRIVER_ORG_ID: $(MASSDRIVER_ORG_ID)
-  MASSDRIVER_API_KEY: $(MASSDRIVER_API_KEY)
 
 stages:
 - stage: PublishToMassdriver
@@ -148,47 +125,13 @@ stages:
     - task: mass-cli-install@0
       displayName: 'Install Massdriver CLI'
 
-    - task: mass-bundle-publish@0
-    displayName: 'Publish Bundle'
-    inputs:
-      buildDirectory: './massdriver' # Path to massdriver.yaml file
+    - script: mass bundle publish --bundle-directory ./massdriver
+      displayName: 'Publish bundle'
+      env:
+        MASSDRIVER_ORG_ID: $(MASSDRIVER_ORG_ID)
+        MASSDRIVER_API_KEY: $(MASSDRIVER_API_KEY)
 ```
 
-## FAQs
+See [`mass bundle publish`](/cli/commands/mass_bundle_publish) for `--development`, `--skip-lint` and `--fail-warnings`.
 
-### Where can I find my secrets, project, environment, and component names?
-
-* [Secrets & vars](#set-secrets-and-vars)
-* `Project`, `environment`, and `component` names are the three segments of the instance identifier shown on the instance's **Overview** tab — for example `inventory-staging-database` decomposes into project `inventory`, environment `staging`, component `database`:
-
-![Instance details panel](/img/screenshots/instance-details.png)
-
-### Where can I find my image tag path?
-
-The image tag path is the [`jq`](https://stedolan.github.io/jq/manual/) formatted path to the image tag field in the params section of your application's `massdriver.yaml` file. For example, if your `massdriver.yaml` file looks like this:
-
-```yaml title="massdriver.yaml"
-runtime:
-  type: object
-  title: Runtime Settings
-  required:
-    - image
-  properties:
-    image:
-      type: object
-      title: Container Image
-      required:
-        - tag
-      properties:
-        tag:
-          title: ACR image tag
-          description: Specific version of the container to pull.
-          type: string
-          default: latest
-```
-Then your image tag path would be `.runtime.image.tag`. 
-
-### I have subdirectories in my repository. How do I set the build context?
-
-* If your `Dockerfile` is in a subdirectory, you can update the `buildContext` to point to that directory. For example, if your `Dockerfile` is in the `./app` directory, you can set the `buildContext` to `./app`.
-* If your `massdriver.yaml` file is in a subdirectory, you can update the `buildDirectory` to point to that directory. For example, if your `massdriver.yaml` file is in the `./app/massdriver` directory, you can set the `buildDirectory` to `./app/massdriver`.
+Both pipelines run on pushes to `main`. Change the trigger to match your branching.

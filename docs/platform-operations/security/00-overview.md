@@ -8,7 +8,7 @@ image: /img/og/security.png
 
 # Overview
 
-All Massdriver cloud infrastructure runs on AWS and passes the following compliance and security benchmarks:
+Massdriver Cloud runs on AWS and passes these compliance and security benchmarks:
 
 * SOC2 Type 2
 * AWS CIS
@@ -16,12 +16,9 @@ All Massdriver cloud infrastructure runs on AWS and passes the following complia
 * ISO 27001
 * HIPAA
 
-All AWS Marketplace offerings also include [Vendor Insights](https://aws.amazon.com/marketplace/pp?sku=69i4ubilredaxsonw00zx19rm).
-  
-Documentation:
+AWS Marketplace offerings include [Vendor Insights](https://aws.amazon.com/marketplace/pp?sku=69i4ubilredaxsonw00zx19rm).
 
-* [privacy](https://www.massdriver.cloud/terms)
-* [security](https://www.massdriver.cloud/security)
+* [Privacy](https://www.massdriver.cloud/terms)
+* [Security](https://www.massdriver.cloud/security)
 
-Additional security and compliance documentation is available to current and potential customers via MDNA. Feel free to reach out in [Slack](https://massdrivercommunity.slack.com/join/shared_invite/zt-1sxag35w2-eYw7gatS1hwlH2y8MCmwXA#/shared-invite/email) or via email.
-
+Customers and prospects can get more security and compliance documentation under a mutual NDA. Ask in [Slack](https://massdrivercommunity.slack.com/join/shared_invite/zt-1sxag35w2-eYw7gatS1hwlH2y8MCmwXA#/shared-invite/email) or by email.

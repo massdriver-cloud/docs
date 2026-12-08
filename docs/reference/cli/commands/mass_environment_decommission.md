@@ -62,17 +62,17 @@ mass environment delete ecomm-pr42
 mass environment decommission [environment] [flags]
 ```
 
-### Examples
-
-```
-mass environment decommission ecomm-pr42 --follow
-```
-
 ### Options
 
 ```
       --follow   Stream every decommission deployment's logs to stdout until the rollout completes. Each line is prefixed with the instance id.
   -h, --help     help for decommission
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

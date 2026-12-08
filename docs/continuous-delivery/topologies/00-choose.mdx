@@ -1,0 +1,29 @@
+---
+id: topologies-choose
+slug: /continuous-delivery/topologies/choose
+title: Choose a Topology
+sidebar_label: Choose a Topology
+sidebar_position: 0.5
+description: Pick the canvas, environments, forks and neighboring projects for each project.
+image: /img/og/topologies.png
+---
+
+import TopologySurvey from "@site/src/components/TopologySurvey";
+import DemoPlayer from "@site/src/components/DemoPlayer";
+
+# Choose a Topology
+
+A project has one canvas type and one environment topology. It can get resources from other projects. Refer to [The rules](/continuous-delivery/topologies#the-rules).
+
+<DemoPlayer id="nsqf4TMQ2-E" label="Watch the topology builder demo" />
+
+<TopologySurvey />
+
+## In Claude Code or opencode
+
+The [Massdriver plugin for Claude Code](https://github.com/massdriver-cloud/claude-plugins) 4.5.0 or later and the [plugin for opencode](https://github.com/massdriver-cloud/opencode-plugin) 0.2.0 or later have a topology skill with the same questions. The skill is `massdriver:topology` in Claude Code and `massdriver-topology` in opencode. It starts when you ask which bundles go in which project, or which environments a project needs. To install a plugin, refer to [Claude Code and opencode](/onboarding/brownfield#claude-code-and-opencode).
+
+The skill uses your organization's published bundles for the components and links. After you approve the result, it uses the [Massdriver MCP server](https://github.com/massdriver-cloud/mcp-server) to create the projects, components, links and environments that do not exist yet, if you have access. It does not deploy. The skill lists the remaining changes for you to make:
+
+- Environments whose ID matches the production pattern of the plugin's safety guard (default `prod|production`). Create these in Massdriver.
+- Grants, environment defaults and remote references for resources that do not exist yet. Make these after the environment that provides them deploys.

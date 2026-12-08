@@ -55,7 +55,9 @@ attributes:
   pr: "${GITHUB_PR}"
 ```
 
-Undefined variables expand to empty strings.
+A reference to a variable that is not set stays as written, and the CLI
+prints a warning naming it. Write `$$` for a literal `$`. Expansion covers
+the whole file, comments included.
 
 ## Config schema
 
@@ -100,6 +102,13 @@ instances:
     secrets:
       - name: STRIPE_KEY
         value: FOO
+    # Bind connection slots to resources outside this env. `resourceId` is a
+    # UUID (imported resource) or `<instance>.<field>` (provisioned resource).
+    remoteReferences:
+      - resourceId: 161aeb95-e1c5-4f8d-803e-ef82087d7ad4
+        field: kubernetes_cluster
+      - resourceId: demo-production-chatdb.hostname
+        field: database
 
   # listed without overrides — inherit from the fork
   imported:
@@ -136,6 +145,12 @@ mass environment preview [ID] [flags]
       --follow                   Stream every deployment's logs to stdout until the rollout completes. Each line is prefixed with the instance id.
   -h, --help                     help for preview
   -n, --name string              Environment name (defaults to ID if not provided)
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

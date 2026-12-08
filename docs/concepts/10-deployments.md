@@ -8,8 +8,6 @@ image: /img/og/concepts-deployments.png
 
 A **deployment** is a queued attempt to make running infrastructure match an [instance's](/concepts/components-instances-deployments#instances) saved configuration. Deployments are immutable records: they capture what was tried, with what params, when, and what happened.
 
-This page covers how params reach the queue, how the queue drains, and what each deployment status means.
-
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/deploy-instance.webm" type="video/webm" />
 </video>
@@ -90,24 +88,25 @@ Every instance has its own queue. Only one deployment per instance can be `RUNNI
 - `PROPOSED` deployments are outside the queue. Open proposals do not block direct-push work. Approval moves a proposal into the queue.
 - `APPROVED` and `PENDING` drain together in creation order. A proposal keeps the time it was proposed, so a proposal approved late runs ahead of `PENDING` deployments created after it.
 - The queue is per-instance. Two instances in the same environment deploy independently.
-- Queued deployments are not rebased. Each queued deployment carries the snapshot it captured at enqueue, even if earlier items in the queue change the infrastructure.
+- Queued deployments are not rebased. Each queued deployment carries the snapshot it captured at enqueue, even if earlier items in the queue change the infrastructure. Editing `instance.params` does not change a queued deployment. To pick up an edit, abort the queued deployment and create a new one.
 - `PLAN` deployments take a queue slot. A plan is a real deployment record.
+- When an instance is `DECOMMISSIONED`, its pending `DECOMMISSION` deployments are deleted.
 
 ## What gets snapshotted
 
 When a deployment is created, the following are frozen into the deployment record:
 
-- `params` — the instance's configuration values
-- `connection_params` — the resolved [connections](/concepts/dependencies)
-- `version` — the bundle release to run
-- `md_metadata` — system metadata (instance name, tags, deployment id)
+- `params`: the instance's configuration values, including [`md_metadata`](/getting-started/using-bundle-metadata) (name prefix, tags, alarm webhook)
+- `connection_params`: the resources filling the bundle's [dependencies](/concepts/dependencies)
+- `version`: the bundle release to run
+- `action` and `message`
 
 The following are looked up at run time, not snapshotted:
 
-- **Secrets** — encrypted at rest and fetched fresh on dispatch. Rotating a secret takes effect on the next deployment without re-queuing.
-- **Bundle release contents** — the snapshot pins the version string; the bundle artifact is pulled from the registry at run time. Bundle releases are immutable once published, so the result is still deterministic.
+- **Secrets**: encrypted at rest. Required secrets are checked when the deployment is created, and values are read again on dispatch. Rotating a secret takes effect on the next deployment without re-queuing.
+- **Bundle release contents**: the snapshot pins the version string, and the bundle is pulled from its repository at run time. Bundle releases are immutable once published, so the result is still deterministic.
 
-Past deployments can be audited via the `params` field. Two deployments can be compared side-by-side from an instance's **History** tab — pick any two, and Massdriver renders the diff with a **Hide identical** toggle and a path search.
+Past deployments can be audited through their `params` field. On an instance's **History** tab, **Compare deployments** diffs any two, with a **Hide identical** toggle and a path search. `mass deployment compare` does the same from the CLI.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/compare-deployments.webm" type="video/webm" />
@@ -123,29 +122,19 @@ When a `RUNNING` deployment transitions to `FAILED`:
 - Real infrastructure is in whatever state the provisioner reached before the error.
 - Nothing is rolled back automatically.
 
-To recover, edit `instance.params` to a configuration that can reconcile cleanly and create a new deployment. To revert, [roll back](/continuous-delivery/rollback) to a past `COMPLETED` deployment with `rollbackDeployment`. It creates a proposal with that deployment's bundle version, params, and connections, which runs once approved.
+To recover, edit `instance.params` to a configuration that can reconcile cleanly and create a new deployment. To revert, [roll back](/continuous-delivery/rollback) to a past `COMPLETED` deployment with `rollbackDeployment`. The source must be a `COMPLETED` `PROVISION` deployment. Rollback creates a `PROPOSED` deployment with its bundle version, params, and connections, which runs once approved.
 
 `ABORTED` does not unwind work already done either. Aborting a `RUNNING` deployment marks it `ABORTED` and frees the queue, but the provisioner is not stopped: the apply in flight runs to its end, and the next queued deployment can start while it does.
 
-## Common behaviors to know
-
-- Editing `instance.params` after a deployment has been queued does not affect that queued deployment. The edit only affects deployments created afterward. To pick up an edit on an already-queued deployment, abort it and create a new one.
-- A failed deployment does not roll anything back. `instance.params` has advanced; real infrastructure is partial.
-- `PROPOSED` does not move `instance.params`. Only `approveDeployment` writes the proposed snapshot to the instance.
-- `PROPOSED` deployments do not hold queue slots. Open proposals do not block direct-push work.
-- The queue is strictly per-instance. Long deployments on one instance do not slow others down.
-- `PLAN` is a real deployment. It takes a queue slot and produces a record.
-- `ABORTED` is not undo, and it does not stop an apply that is already running.
-
 ## Compared to a merge queue
 
-Massdriver's deployment queue resembles a merge queue with apply-before-merge semantics (GitHub merge queue, Bors, Aviator) in shape — a per-target queue, snapshotted entries, an optional review step — but the failure semantics are reversed.
+Massdriver's deployment queue resembles a merge queue with apply-before-merge semantics (GitHub merge queue, Bors, Aviator) in shape (a per-instance queue, snapshotted entries, an optional review step), but the failure semantics are reversed.
 
 | | Merge queue with apply-before-merge | Massdriver deployment |
 |---|---|---|
 | What runs first | The check ("apply"). Main only advances if the check passes. | Desired state advances. The apply runs against it. |
 | Failed entry | Main is unchanged. The PR drops out of the queue. | `instance.params` has already moved. Real infrastructure is in a partial state. |
-| Recovery | None needed — nothing changed. | Edit params and create a new deployment. |
+| Recovery | None needed. Nothing changed. | Edit params and create a new deployment. |
 | Why it works | Git is transactional. The "world" only changes at merge. | Cloud APIs are not transactional. The "world" changes as the apply runs. |
 
 Apply-before-merge is not possible for infrastructure. A merge queue can speculatively integrate and test PRs before merging because tests run against a sandboxed copy of the world (a CI runner) and merging is atomic. Infrastructure provisioning has neither property:
@@ -154,7 +143,7 @@ Apply-before-merge is not possible for infrastructure. A merge queue can specula
 - **There is no atomic merge.** An apply makes a series of API calls across one or more cloud providers. Each call commits to the world the moment it returns 200. There is no way to undo the half that succeeded if the second half fails.
 - **Applies are slow.** Provisioning an RDS instance or an EKS cluster can take 10–40 minutes. Speculatively integrating a queue of these in parallel is not practical the way it is for CI builds.
 
-The trade-off compared to a merge queue: there is no automatic, clean rollback on failure. In its place, Massdriver provides an immutable audit record of every reconcile attempt, per-instance serialization, deterministic snapshots, an optional propose-and-approve gate, and a recovery path — edit params and create a new deployment.
+In place of automatic rollback, Massdriver provides an immutable record of every attempt, per-instance serialization, deterministic snapshots, an optional propose-and-approve gate, and a recovery path: edit params and create a new deployment.
 
 ## API quick reference
 
@@ -165,8 +154,10 @@ The trade-off compared to a merge queue: there is no automatic, clean rollback o
 | `approveDeployment` | Overwritten with the proposal's snapshot | `PROPOSED` → `APPROVED` |
 | `rejectDeployment` | Not touched | `PROPOSED` → `REJECTED` |
 | `abortDeployment` | Not touched | `PENDING` / `APPROVED` / `RUNNING` → `ABORTED` |
+| `planDeployment` | Not touched. Runs a new `PLAN` with an existing deployment's params | `PENDING` |
+| `rollbackDeployment` | Not touched until approved | New deployment at `PROPOSED` |
 
 ## Related Documentation
 
 - [Components, Instances & Deployments](/concepts/components-instances-deployments) — how deployments fit into the overall lifecycle.
-- [Connections](/concepts/dependencies) — what `connection_params` resolves from.
+- [Dependencies & Links](/concepts/dependencies) — what `connection_params` resolves from.

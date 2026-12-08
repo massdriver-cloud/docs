@@ -82,12 +82,16 @@ type Instance {
   operatorGuide: String
   attributes: Map!
   effectiveAttributes: Map!
+  groupAllowedActions(
+    groupId: UUID!
+  ): [String!]!
   version: VersionConstraint!
   releaseStrategy: ReleaseStrategy!
   createdAt: DateTime!
   updatedAt: DateTime!
   resolvedVersion: String!
   deployedVersion: String
+  lastAppliedVersion: String
   availableUpgrade: String
   cost: CostSummary!
   firingAlarmCount: Int!
@@ -197,6 +201,21 @@ System attributes always present on an instance:
 - `md-bundle` — `"{bundle}@{version}"` of the resolved release
 
 
+#### [<code style={{ fontWeight: 'normal' }}>Instance.<b>groupAllowedActions</b></code>](#group-allowed-actions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#group-allowed-actions\} 
+The `project:*`, `environment:*`, and `instance:*` actions that the given
+group's policies allow on this instance, as `entity:verb` ids sorted
+alphabetically. `environment:*` actions are decided against the instance's
+environment.
+
+Only that group's policies count, as they would for an account in no other
+group, and a matching deny policy removes the action. Returns a `NOT_FOUND`
+error when the group is not in this organization.
+
+Requires the `organization:manageGroups` action.
+##### [<code style={{ fontWeight: 'normal' }}>Instance.groupAllowedActions.<b>groupId</b></code>](#instance-group-allowed-actions-group-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>UUID!</b></code>](/api/graphql/types/scalars/uuid.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#instance-group-allowed-actions-group-id\} 
+The group whose policies are evaluated.
+
+
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>version</b></code>](#version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>VersionConstraint!</b></code>](/api/graphql/types/scalars/version-constraint.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#version\} 
 The version constraint controlling which bundle releases are eligible for deployment. Accepts any value accepted by the `VersionConstraint` scalar: a pinned semver (e.g., `1.2.3`) or a release channel name as listed by `ociRepo.releaseChannels` (e.g., `latest`, `~1.2`, `~1.2+dev`). Round-trips: the value returned here is valid input for the next `updateInstance` mutation.
 
@@ -223,8 +242,21 @@ with `deployedVersion` to determine if a redeployment would change anything.
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>deployedVersion</b></code>](#deployed-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#deployed-version\} 
 The bundle version that was last successfully deployed to infrastructure.
 
-May differ from `resolvedVersion` if the version constraint has been updated
-but no deployment has occurred yet. Null if the instance has never been deployed.
+Plans, proposals, and deployments that have not finished or did not succeed
+do not change this value. May differ from `resolvedVersion` if the version
+constraint has been updated but no deployment has completed yet. Null if the
+instance has never been deployed or its infrastructure has been decommissioned.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>Instance.<b>lastAppliedVersion</b></code>](#last-applied-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#last-applied-version\} 
+The bundle version of the last provision that ran, even if it failed, was
+aborted, or is still running.
+
+A provision that fails or is aborted can still change the infrastructure, so
+use this version to match the instance's current state. `deployedVersion` is
+the version of the last provision that completed. Plans and proposals that
+have not run do not change this value. Null if no provision has run or the
+infrastructure has been decommissioned.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>availableUpgrade</b></code>](#available-upgrade)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#available-upgrade\} 
@@ -324,10 +356,11 @@ Pagination cursor returned by a previous page.
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>dependencies</b></code>](#dependencies)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[InstanceDependency!]!</b></code>](/api/graphql/types/objects/instance-dependency.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#dependencies\} 
 Dependencies wired into this instance's bundle slots, sorted alphabetically by field.
 
-Each entry is one filled slot from the bundle's `connections_schema` along
-with the source object that filled it — a blueprint `Connection`, a
+Each entry is one resource wired into a slot from the bundle's dependencies,
+along with the source object that wired it — a blueprint `Connection`, a
 per-instance `RemoteReference`, or an `EnvironmentDefault` from the
-environment. Unfilled slots are not included.
+environment. A slot with cardinality `MANY` has one entry for each resource
+in its set, sorted by resource ID. Unfilled slots are not included.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Instance.<b>changedDependencies</b></code>](#changed-dependencies)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#changed-dependencies\} 
@@ -360,3 +393,7 @@ is pinned to one of those resources.
 ### Member Of
 
 [`Connection`](/api/graphql/types/objects/connection.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`Deployment`](/api/graphql/types/objects/deployment.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`Environment`](/api/graphql/types/objects/environment.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`EnvironmentDefaultResource`](/api/graphql/types/objects/environment-default-resource.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`InstanceComparison`](/api/graphql/types/objects/instance-comparison.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`InstanceEvent`](/api/graphql/types/objects/instance-event.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`InstancePayload`](/api/graphql/types/objects/instance-payload.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`InstancesPage`](/api/graphql/types/objects/instances-page.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`RemoteReference`](/api/graphql/types/objects/remote-reference.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`Resource`](/api/graphql/types/objects/resource.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`ResourceTypeDependent`](/api/graphql/types/objects/resource-type-dependent.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`UnfulfilledDependency`](/api/graphql/types/objects/unfulfilled-dependency.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
+
+### Implemented By
+
+[`AlphaAnnotationEntity`](/api/graphql/types/unions/alpha-annotation-entity.mdx)  <Badge class="badge badge--secondary badge--relation" text="union"/>

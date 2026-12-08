@@ -26,7 +26,7 @@ How a change moves from one environment to another is a separate decision. Refer
 **A dependency is filled from one of three places.** Massdriver checks them in this order on every deploy and uses the first that matches:
 
 1. A **remote reference**, set on one slot of one instance. It points at a specific resource in another environment, in the same project or a different one.
-2. A **connection** drawn on the blueprint. It fills the slot from the connected component in the same environment, once that component has deployed.
+2. A **link** drawn on the blueprint. It fills the slot from the linked component in the same environment, once that component has deployed.
 3. An **environment default**, set on the environment for a resource type. It fills any slot of that type that the first two did not fill.
 
 So an environment can use a resource it does not deploy in two ways:
@@ -52,7 +52,7 @@ Most organizations have several projects, each with its own topology.
 
 No project has a copy of the components below it. Billing never puts a network or a cluster on its blueprint, so adding a region means adding an environment to the network, compute, and billing projects, with no change to any blueprint.
 
-Start with [Canvas Design](/continuous-delivery/topologies/canvas-design), which covers how to decide which bundles share a project. The topology of each project follows from that decision.
+Start with [Canvas Design](/continuous-delivery/topologies/canvas-design), which covers how to decide which bundles share a project. The topology of each project follows from that decision. To find the canvas type and topology of each project, use [Choose a Topology](/continuous-delivery/topologies/choose).
 
 ## Reading the diagrams
 
@@ -62,6 +62,7 @@ Start with [Canvas Design](/continuous-delivery/topologies/canvas-design), which
 
 | Page | Question | Topologies |
 |---|---|---|
+| [Choose a Topology](/continuous-delivery/topologies/choose) | Which topology does each project use? | |
 | [Canvas Design](/continuous-delivery/topologies/canvas-design) | Which bundles go in which project? | |
 | [Environments in a Project](/continuous-delivery/topologies/environments) | What does each environment of one project stand for? | Stages, Regions, Standby, Blue/Green, Customers, Pool and Dedicated, Cells, Sites |
 | [Short-Lived Environments](/continuous-delivery/topologies/short-lived) | Which environments are forked for a while and then removed? | Pull Request Preview, Workspace, Purpose Fork |

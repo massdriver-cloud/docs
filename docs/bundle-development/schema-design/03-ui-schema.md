@@ -5,9 +5,7 @@ title: UI Schema
 sidebar_label: UI Schema
 ---
 
-The `ui` block in `massdriver.yaml` controls how the configuration form renders. It follows the [React JSON Schema Form (RJSF) uiSchema](https://react-jsonschema-form.readthedocs.io/en/docs/api-reference/uiSchema/) format. Keys in `ui` match the property names in `params`, and nested objects and arrays nest the same way.
-
-This page covers the RJSF options used most often and the form behavior Massdriver adds to every bundle. For validation rules, see [Validation Patterns](./validation-patterns).
+The `ui` block in `massdriver.yaml` controls how the params form renders. It is a [React JSON Schema Form (RJSF) uiSchema](https://react-jsonschema-form.readthedocs.io/en/docs/api-reference/uiSchema/). Keys in `ui` match the property names in `params`, and nested objects and arrays nest the same way. For validation rules, see [Validation Patterns](./validation-patterns).
 
 ## Common RJSF Options
 
@@ -41,7 +39,7 @@ For the full list, see the [RJSF uiSchema reference](https://react-jsonschema-fo
 
 ## Built-in Form Behavior
 
-Every bundle form has this behavior. You do not configure it.
+Every params form has this behavior without configuration:
 
 - **Markdown descriptions.** A property's `description` renders as markdown, so you can use links, `code`, and emphasis.
 - **Searchable dropdowns.** A property with `enum` or `oneOf` renders as a dropdown that filters as you type.
@@ -86,7 +84,7 @@ For an array of strings or numbers, the header is the item value.
 
 ## See Also
 
-- [Validation Patterns](./validation-patterns) - JSON Schema patterns for enums, conditionals, ranges, and more
-- [Massdriver Annotations](./massdriver-annotations) - `$md.*` extensions for immutability, dynamic enums, and more
-- [Bundle YAML Specification](/bundle-development/bundle-yaml-spec) - Complete bundle reference
+- [Validation Patterns](./validation-patterns)
+- [Massdriver Annotations](./massdriver-annotations)
+- [Bundle YAML Specification](/bundle-development/bundle-yaml-spec)
 - [RJSF uiSchema reference](https://react-jsonschema-form.readthedocs.io/en/docs/api-reference/uiSchema/)

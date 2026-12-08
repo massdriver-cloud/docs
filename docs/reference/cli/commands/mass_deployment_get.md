@@ -32,17 +32,17 @@ mass deployment get 12345678-1234-1234-1234-123456789012 --output json
 mass deployment get <deployment-id> [flags]
 ```
 
-### Examples
-
-```
-mass deployment get 12345678-1234-1234-1234-123456789012
-```
-
 ### Options
 
 ```
   -h, --help            help for get
   -o, --output string   Output format (text or json) (default "text")
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

@@ -1,0 +1,86 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: instance-id-filter
+title: InstanceIdFilter
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Filter by instance ID.
+
+Supports exact match, set membership, and prefix matching. Prefix matching finds an
+instance from the first few characters of its ID.
+
+```graphql
+{ "id": { "startsWith": "ecomm-prod" } }
+```
+
+
+```graphql
+input InstanceIdFilter {
+  eq: ID
+  in: [ID!]
+  startsWith: String
+}
+```
+
+
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>InstanceIdFilter.<b>eq</b></code>](#eq)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ID</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#eq\} 
+Return only the instance with this ID.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>InstanceIdFilter.<b>in</b></code>](#in)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[ID!]</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> \{#in\} 
+Return instances whose ID matches any value in this list.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>InstanceIdFilter.<b>startsWith</b></code>](#starts-with)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#starts-with\} 
+Return instances whose ID begins with this prefix, ignoring case, e.g. `"ecomm-prod"` matches `"ecomm-prod-db"`. An empty string skips this filter.
+
+
+
+
+
+
+### Member Of
+
+[`InstancesFilter`](/api/graphql/types/inputs/instances-filter.mdx)  <Badge class="badge badge--secondary badge--relation" text="input"/>

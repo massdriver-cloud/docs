@@ -6,72 +6,39 @@ sidebar_label: Monitoring & Alarms
 image: /img/og/monitoring-and-alarms.png
 ---
 
-An **instance alarm** is a monitoring mechanism that allows you to track the health and performance of your cloud resources managed through a Massdriver instance. Instance alarms are directly associated with instances and provide real-time visibility into the state of your infrastructure.
+An instance alarm tracks a cloud monitoring alarm for an instance. An instance can have many alarms. Massdriver shows each alarm's state on the canvas and sends [alarm events](/platform-operations/event-destinations/events/alarms) to event destinations.
 
-> The REST path (`/v1/packages/{package_id}/alarms`) preserves the legacy "package" noun for backwards compatibility. The data is the same — an instance alarm.
+Massdriver receives state changes from:
 
-## Relationship to Instances
+- AWS CloudWatch alarms
+- Google Cloud Monitoring alert policies
+- Azure Monitor alerts
+- Prometheus Alertmanager
 
-* **Cardinality**: An instance can have multiple alarms associated with it. Each alarm monitors a specific metric or condition for that instance's resources.
-* **Lifecycle**: Instance alarms are created, updated, and deleted along with their associated instances. When an instance is decommissioned, its alarms are automatically cleaned up.
+## Alarm states
 
-## Supported Cloud Alarm Services
+| State | Meaning |
+|---|---|
+| `OK` | The metric is within the threshold. |
+| `ALARM` | The metric crossed the threshold and the alarm is firing. |
 
-Massdriver integrates with the following cloud provider alarm services:
+An alarm with no reported state yet has a `currentState` of `null`.
 
-1. **AWS CloudWatch Alarms**
+## Webhook URL
 
-   * Monitors metrics like CPU utilization, memory usage, and custom metrics
-   * Supports both metric-based and expression-based alarms
-   * Example: Monitoring RDS instance CPU utilization
-
-2. **Google Cloud Monitoring (formerly Stackdriver)**
-
-   * Monitors GCP resources and custom metrics
-   * Supports incident-based alerting
-   * Example: Monitoring GKE cluster node health
-
-3. **Azure Monitor**
-
-   * Monitors Azure resources and metrics
-   * Supports metric-based alerting with multiple conditions
-   * Example: Monitoring Azure Storage account transactions
-
-4. **Prometheus Alertmanager**
-
-   * Monitors Kubernetes and custom metrics
-   * Supports complex alerting rules and grouping
-   * Example: Monitoring pod readiness and resource usage
-
-## Alarm States
-
-Instance alarms can be in one of three states:
-
-1. **OK** – The metric is within normal operating parameters and below the alarm threshold.
-2. **ALARM** – The metric has exceeded the configured threshold and triggered the alarm condition.
-3. **INSUFFICIENT\_DATA** – There is not enough data collected yet to determine the alarm state (typically occurs when an alarm is first created or after a period of no data).
-
-## Webhook Integration
-
-Instance alarms can be integrated with your Massdriver canvas through an automatically generated `alarm_webhook_url`. This webhook URL is unique for each instance and follows the format:
+Each environment has one alarm webhook URL. Deployments receive it as `md_metadata.observability.alarm_webhook_url`:
 
 ```
-{alarm_webhook_path_prefix}/{environment_id}/{alarm_token}
+https://api.massdriver.cloud/alarms/<environment-uuid>/<alarm-token>
 ```
 
-To integrate alarms with your canvas:
+Point the cloud provider's alarm notifications at this URL. Massdriver matches each notification to a registered alarm by its `cloud_resource_id`. When no registered alarm matches, Massdriver registers one from the [instance tag](#instance-tags-in-alarm-notifications) in the notification.
 
-1. **Configure** your cloud provider's alarm/alert service to send notifications to the instance's webhook URL.
-2. **Triggering** an alarm will instruct Massdriver to:
-
-   * Update the alarm state in the system
-   * Send notifications to configured channels
-   * Update the visual state of the instance on your canvas
-   * Provide detailed information about the alarm condition
+Alarms that a bundle registers with `massdriver_instance_alarm` are removed when OpenTofu or Terraform destroys that resource, for example when the instance is decommissioned.
 
 ## Cloud Provider Integration Examples
 
-For each major cloud platform, you can use Terraform to connect their native alarm/alerting services to Massdriver. The following examples illustrate how to configure an alarm in AWS CloudWatch, Google Cloud Monitoring, Azure Monitor, and Prometheus Alertmanager. In each case, the cloud provider sends alarm notifications to Massdriver's webhook, and a `massdriver_instance_alarm` resource registers the alarm in the Massdriver system.
+In each example, the cloud provider sends notifications to the webhook URL and a [`massdriver_instance_alarm`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/instance_alarm) resource registers the alarm with the instance.
 
 ### AWS (CloudWatch Alarms) + Massdriver
 
@@ -303,8 +270,8 @@ resource "kubernetes_config_map" "alertmanager" {
 resource "massdriver_instance_alarm" "alertmanager_instance_alarm" {
   count             = var.alarm.alarm_enabled ? 1 : 0
   display_name      = var.alarm.massdriver_display_name
-  # <md_package label value>_<alertname>; see Instance Tags in Alarm Notifications
-  cloud_resource_id = "${var.md_metadata.name_prefix}_${var.alarm.prometheus_alert_name}"
+  # <md_instance label value>_<alertname>; see Instance Tags in Alarm Notifications
+  cloud_resource_id = "${var.md_metadata.default_tags["md-instance"]}_${var.alarm.prometheus_alert_name}"
 }
 ```
 
@@ -312,95 +279,60 @@ resource "massdriver_instance_alarm" "alertmanager_instance_alarm" {
 
 Massdriver matches a notification to a registered alarm by its `cloud_resource_id`. When no registered alarm matches, Massdriver finds the instance from an instance tag in the notification and registers the alarm for that instance. The instance must be in the environment of the webhook URL.
 
-The instance tag is `md-instance`, which holds the instance identifier. Notifications that do not have `md-instance` are matched by the legacy `md-package` tag, which holds the instance's name prefix.
+The instance tag is `md-instance`, which holds the instance identifier.
 
 | Service | Where Massdriver reads the instance tag |
 |---------|-----------------------------------------|
-| AWS CloudWatch | `md-instance` or `name_prefix` key in the JSON alarm description, next to a `message` key |
-| Google Cloud Monitoring | `md-instance` or `md-package` in the incident's resource user labels |
-| Azure Monitor | `md-instance` or `md-package` in the action's webhook properties |
-| Prometheus Alertmanager | `md_instance` or `md_package` in the alert's common labels |
+| AWS CloudWatch | `md-instance` key in the JSON alarm description, next to a `message` key |
+| Google Cloud Monitoring | `md-instance` in the incident's resource user labels |
+| Azure Monitor | `md-instance` in the action's webhook properties |
+| Prometheus Alertmanager | `md_instance` in the alert's common labels |
 
-Alertmanager uses underscores because Prometheus label names cannot contain hyphens. Massdriver sets the `cloud_resource_id` of an Alertmanager alarm to the label value and the alert name, joined by an underscore: `<label value>_<alertname>`. To register an Alertmanager alarm with `massdriver_instance_alarm`, use the same format. If an alert has both labels, Massdriver uses `md_instance`.
+Alertmanager uses underscores because Prometheus label names cannot contain hyphens. Massdriver sets the `cloud_resource_id` of an Alertmanager alarm to the label value and the alert name, joined by an underscore: `<label value>_<alertname>`. To register an Alertmanager alarm with `massdriver_instance_alarm`, use the same format.
 
-## Switching to Custom Default Tags
+## Registering alarms through the API
 
-Organizations that use the legacy default tags send `md-package` on every resource. When an organization switches to a custom list of default tags, Massdriver stops sending `md-package` and sends `md-instance` instead. Each resource gets the new tags at the next deployment of its instance. Before you switch, check each alarm service:
-
-- **AWS CloudWatch:** registered alarms match by alarm ARN, so no change is necessary. For alarms that are not registered, set `md-instance` to the instance identifier in the JSON alarm description.
-- **Google Cloud Monitoring:** alert policies that filter on `metadata.user_labels.md-package` stop matching after the next deployment, because the resources no longer have that label. Change the filter to `metadata.user_labels.md-instance` with the instance identifier as the value.
-- **Azure Monitor:** actions that set their webhook properties from `md_metadata.default_tags` send `md-instance` after the switch, so no change is necessary. Actions that set `md-package` directly continue to work.
-- **Prometheus Alertmanager:** alert rules that set `md_package` continue to work. If you add `md_instance` to a rule, change the `cloud_resource_id` of its registered alarm to `<instance identifier>_<alertname>`.
-
-## API Integration
-
-You can also register alarms programmatically using the Massdriver API, which allows integration into scripts or CI/CD pipelines. The example below demonstrates creating a new instance alarm with a simple HTTP request (using `curl`). Once this API call is executed, the alarm becomes active and its state will be tracked and visualized on your Massdriver canvas in real time (just like alarms created via Terraform or the UI).
+Use the [`createInstanceAlarm`](/api/graphql/operations/mutations/create-instance-alarm) mutation to register an alarm outside a bundle, for example from a script. It requires `environment:update`.
 
 ```bash
-# Register a new instance alarm via API (URL path retains legacy "packages" segment)
-curl -X POST \
-  "https://api.massdriver.cloud/v1/packages/{package_id}/alarms" \
+curl https://api.massdriver.cloud/api/v2 \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_TOKEN" \
-  -d '{
-    "display_name": "High CPU Utilization",
-    "cloud_resource_id": "arn:aws:cloudwatch:us-west-2:123456789012:alarm:test-alarm",
-    "metric": {
-      "name": "CPUUtilization",
-      "namespace": "AWS/EC2",
-      "statistic": "Average",
-      "dimensions": [
-        {
-          "name": "InstanceId",
-          "value": "i-1234567890abcdef0"
-        }
-      ]
-    },
-    "comparison_operator": "GREATER_THAN",
-    "threshold": 80.0,
-    "period_minutes": 5
-  }'
+  -H "Authorization: Bearer ${MASSDRIVER_API_KEY}" \
+  -d @- <<'JSON'
+{
+  "query": "mutation($input: CreateInstanceAlarmInput!) { createInstanceAlarm(organizationId: \"my-org\", instanceId: \"ecomm-prod-db\", input: $input) { successful result { id } messages { field message } } }",
+  "variables": {
+    "input": {
+      "displayName": "High CPU Utilization",
+      "cloudResourceId": "arn:aws:cloudwatch:us-west-2:123456789012:alarm:test-alarm",
+      "comparisonOperator": "GREATER_THAN",
+      "threshold": 80.0,
+      "period": 300,
+      "metric": {
+        "name": "CPUUtilization",
+        "namespace": "AWS/EC2",
+        "statistic": "Average",
+        "dimensions": [{ "name": "InstanceId", "value": "i-1234567890abcdef0" }]
+      }
+    }
+  }
+}
+JSON
 ```
 
-### API Parameters
+| Field | Required | Description |
+|---|---|---|
+| `displayName` | Yes | Name shown in the UI and in notifications. |
+| `cloudResourceId` | Yes | The provider's ID for the alarm: a CloudWatch alarm ARN, a GCP alert policy name (`projects/<project-id>/alertPolicies/<policy-id>`), or an Azure alert ID. Must be unique within the instance. |
+| `comparisonOperator` | No | `GREATER_THAN`, `LESS_THAN`, `GREATER_THAN_OR_EQUAL_TO`, or `LESS_THAN_OR_EQUAL_TO`. |
+| `threshold` | No | The value that triggers the alarm. |
+| `period` | No | Evaluation window in seconds. |
+| `metric` | No | `name`, `namespace`, `statistic`, `region`, and `dimensions` (a list of `name`/`value` pairs). |
 
-1. **Required Parameters**:
+## Practices
 
-   * `display_name`: A human-readable name for the alarm
-   * `cloud_resource_id`: The cloud provider's unique identifier for the alarm
-
-     * AWS format: `arn:aws:cloudwatch:<region>:<account-id>:alarm:<alarm-name>`
-     * Azure format: `/subscriptions/<subscription-id>/providers/Microsoft.AlertsManagement/alerts/<alert-id>`
-     * GCP format: `projects/<project-id>/alertPolicies/<policy-id>`
-
-2. **Optional Parameters**:
-
-   * `metric`: Object containing metric details
-
-     * `name`: The specific metric being monitored (e.g., `"CPUUtilization"`)
-     * `namespace`: The cloud provider's metric namespace (e.g., `"AWS/EC2"`)
-     * `statistic`: The statistical aggregation for the metric (e.g., `"Average"`, `"Sum"`, `"Maximum"`)
-     * `dimensions`: An array of key/value pairs identifying the resource (e.g., an Instance ID)
-   * `comparison_operator`: One of `"GREATER_THAN"`, `"LESS_THAN"`, `"GREATER_THAN_OR_EQUAL_TO"`, or `"LESS_THAN_OR_EQUAL_TO"`
-   * `threshold`: The numeric value that triggers the alarm when the metric crosses it
-   * `period_minutes`: The time window in minutes over which the metric is evaluated (evaluation period)
-
-## Best Practices
-
-1. **Alarm Configuration**
-
-   * Set appropriate thresholds based on your application's normal performance range.
-   * Use multiple evaluation periods (data points) to avoid false positives from transient spikes.
-   * Include meaningful alarm descriptions so it's clear what condition is being monitored.
-
-2. **Notification Management**
-
-   * Configure proper notification channels (email, Slack, etc.) for alarm actions.
-   * Set up escalation paths for critical alarms (e.g., paging on-call engineers for production issues).
-   * Group and prioritize alarms to reduce notification fatigue and noise.
-
-3. **Integration**
-
-   * Regularly test your alarm webhook integrations to ensure alerts are being received by Massdriver.
-   * Continuously monitor alarm state changes on the canvas to verify that alarms transition between OK/ALARM as expected.
-   * Review and update alarm configurations as your infrastructure and application evolve to keep alarms relevant and useful.
+- Set thresholds from the application's normal operating range.
+- Evaluate over several data points to avoid alarms on brief spikes.
+- Write alarm descriptions that say what condition is monitored.
+- Route critical alarms to an on-call path, and group or prioritize alarms to limit noise.
+- Test webhook delivery after you change an alarm, and check that alarms move between `OK` and `ALARM` on the canvas.

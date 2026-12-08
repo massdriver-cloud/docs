@@ -36,17 +36,17 @@ The instance slug can be found by hovering over the bundle in the Massdriver dia
 mass instance get  <project>-<env>-<manifest> [flags]
 ```
 
-### Examples
-
-```
-mass instance get ecomm-prod-vpc
-```
-
 ### Options
 
 ```
   -h, --help            help for get
   -o, --output string   Output format (text or json) (default "text")
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

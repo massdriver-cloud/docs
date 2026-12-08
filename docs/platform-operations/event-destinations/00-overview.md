@@ -65,7 +65,7 @@ mutation CreateEventDestination($auth: Map) {
 
 To change a destination, use [`updateEventDestination`](/api/graphql/operations/mutations/update-event-destination). To delete it, use [`deleteEventDestination`](/api/graphql/operations/mutations/delete-event-destination). Deleting a destination deletes its deliveries. Events that wait to be sent are not sent.
 
-### With the CLI
+### With the CLI or Terraform
 
 The `mass event destination` commands need [mass](/reference/cli/overview) 2.6.0 or later. Check the events of a destination before you create it:
 
@@ -76,7 +76,10 @@ mass event destination preview \
   --condition '.data.metadata.deployment_action == "PROVISION"'
 ```
 
-Create the destination. Put credentials in `--auth`, because the API returns the headers of `--header`:
+Create the destination. Put credentials in `--auth` or `auth`, because the API returns the headers of the config:
+
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
 
 ```bash
 mass event destination create \
@@ -86,6 +89,33 @@ mass event destination create \
   --attribute md-environment=prod \
   --auth @auth.json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+variable "webhook_token" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+resource "massdriver_event_destination" "production_deployments" {
+  name        = "Production deployments"
+  adapter     = "HTTP"
+  config      = jsonencode({ url = "https://hooks.example.com/massdriver" })
+  event_types = ["deployment.*"]
+  attributes  = { "md-environment" = "prod" }
+
+  auth = jsonencode({
+    headers = { Authorization = "Bearer ${var.webhook_token}" }
+  })
+  auth_version = 1
+}
+```
+
+</TabItem>
+</Tabs>
 
 List the failed deliveries of a destination, and send them again:
 
@@ -101,7 +131,7 @@ mass event destination redeliver 4f9b2c1e-8d3a-4c6e-9f1b-2a7d5e8c0b13
 A destination has two objects of adapter settings:
 
 - `config`: the settings, such as the URL. The API returns `config`.
-- `auth`: the credentials, such as an `Authorization` header. The API never returns `auth`. You cannot remove the credentials. To send events without credentials, delete the destination and create it again.
+- `auth`: the credentials, such as an `Authorization` header. The API never returns `auth`. To remove the credentials, run `mass event destination update` with `--auth '{}'`.
 
 The [`eventDestinationAdapters`](/api/graphql/operations/queries/event-destination-adapters) query lists each adapter. For each adapter, `configSchema` and `authSchema` are the JSON schemas of `config` and `auth`, and `signs` tells you if Massdriver signs the events. The page of each adapter lists its settings.
 
@@ -348,7 +378,7 @@ To resume a destination, click **Resume**, or use [`resumeEventDestination`](/ap
 
 When a send to a destination fails, Massdriver records the time in the destination's [`failingSince`](/api/graphql/types/objects/event-destination#failing-since) field. All failures of a send count: failures that Massdriver retries, and failures that make an event fail at once. Condition errors, and events that the audit log no longer keeps, do not count, because they are not about the destination. One successful send clears `failingSince`.
 
-If a send fails and `failingSince` is 24 hours or more in the past, Massdriver pauses the destination. Thus Massdriver pauses a destination whose sends have failed for 24 hours with no success. The pause occurs at the first failed send after the 24 hours. A destination that refuses every event is paused in the same way as a destination that is down. Self-hosted installations can change this time with `MD_EVENT_DESTINATIONS_PAUSE_AFTER_HOURS`.
+If a send fails and `failingSince` is 24 hours or more in the past, Massdriver pauses the destination. A destination that refuses every event is paused in the same way as a destination that is down. Self-hosted installations can change this time with `MD_EVENT_DESTINATIONS_PAUSE_AFTER_HOURS`.
 
 When Massdriver pauses a destination, it records an `event_destination.paused` event. To be told when this occurs, send `event_destination.paused` events to a different destination.
 
@@ -366,4 +396,6 @@ Self-hosted installations can change event delivery with these environment varia
 | `MD_EVENT_DESTINATIONS_FAILED_RETENTION_DAYS` | `30` | The number of days that Massdriver keeps failed events. An event that is not sent within this number of days becomes a failed event. |
 | `MD_AUDIT_LOG_RETENTION_DAYS` | Not set: keep every event | The number of days that Massdriver keeps the audit log. A value below `1` keeps every event. It cannot be less than `MD_EVENT_DESTINATIONS_FAILED_RETENTION_DAYS`, because a failed event is read from the audit log when you send it again. Refer to [Self-Hosted Installation](/platform-operations/self-hosted/install). |
 | `MD_EVENT_DESTINATIONS_CONDITION_TIMEOUT_MS` | `1000` | The time in milliseconds that a condition can run on one event. A condition that runs longer makes the event fail. |
+| `MD_EVENT_DESTINATIONS_LAG_ALERT_MINUTES` | `15` | How old the oldest waiting event of an active destination can be before Massdriver records `event_destination.lagging`. |
+| `MD_EVENT_DESTINATIONS_DELIVERY_CONCURRENCY` | `10` | The number of delivery jobs that each Massdriver server pod runs at once. Each job can hold one database connection. |
 | `MD_EVENT_DESTINATIONS_ALLOW_PRIVATE_ADDRESSES` | `false` | When `true`, the HTTP adapter accepts and sends events to private addresses. Set it when your destinations are on an internal network. Refer to [Private addresses](/platform-operations/event-destinations/http#private-addresses). |

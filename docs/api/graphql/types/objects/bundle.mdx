@@ -85,6 +85,10 @@ type Bundle {
   repo: String!
   provides: [BundleCapability!]
   runtime: Bundle
+  runtimeAccessGroups(
+    sort: GroupsSort
+    cursor: Cursor
+  ): GroupsPage!
   app: BundleApp!
   dependencies: [BundleDependency!]!
   resources: [BundleResource!]!
@@ -182,7 +186,22 @@ can host application bundles.
 
 #### [<code style={{ fontWeight: 'normal' }}>Bundle.<b>runtime</b></code>](#runtime)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Bundle</b></code>](/api/graphql/types/objects/bundle.mdx) <Badge class="badge badge--secondary " text="object"/> \{#runtime\} 
 The runtime version this application bundle was built from. `null` when the
-bundle is not an application.
+bundle is not an application, or when you cannot view the runtime's
+repository. `runtimeAccessGroups` then lists the groups that can.
+`inherited` on each field still says which fields come from the runtime.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>Bundle.<b>runtimeAccessGroups</b></code>](#runtime-access-groups)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>GroupsPage!</b></code>](/api/graphql/types/objects/groups-page.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#runtime-access-groups\} 
+The groups whose members can view the repository of the runtime this
+version was built from. You can read this field even when you cannot view
+the runtime. When `runtime` is null for you, ask a member of one of these
+groups for access. Empty when the bundle is not an application.
+##### [<code style={{ fontWeight: 'normal' }}>Bundle.runtimeAccessGroups.<b>sort</b></code>](#bundle-runtime-access-groups-sort)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>GroupsSort</b></code>](/api/graphql/types/inputs/groups-sort.mdx) <Badge class="badge badge--secondary " text="input"/> \{#bundle-runtime-access-groups-sort\} 
+Sort field and direction. Defaults to name ascending.
+
+
+##### [<code style={{ fontWeight: 'normal' }}>Bundle.runtimeAccessGroups.<b>cursor</b></code>](#bundle-runtime-access-groups-cursor)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Cursor</b></code>](/api/graphql/types/inputs/cursor.mdx) <Badge class="badge badge--secondary " text="input"/> \{#bundle-runtime-access-groups-cursor\} 
+Pagination cursor returned from a previous response to fetch the next page.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Bundle.<b>app</b></code>](#app)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BundleApp!</b></code>](/api/graphql/types/objects/bundle-app.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#app\} 

@@ -1,0 +1,102 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: alpha-policy-attribute-values
+title: alphaPolicyAttributeValues
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Alpha: this API can change or be removed at any time, without notice.
+
+List the values that a policy condition can name for one attribute key, across your organization,
+ordered by value. Use it to suggest values while a policy is written. A condition can also name a
+value that is not in this list.
+
+| Key | Values |
+|-----|--------|
+| `md-project` | Project identifiers |
+| `md-environment` | Environment identifiers, such as `prod`, each listed once |
+| `md-component` | Component identifiers, such as `database`, each listed once |
+| `md-instance` | Instance identifiers |
+| `md-repo` | Repository names |
+| `md-bundle` | Bundle names and every published version as `name@version`, deployed or not |
+| `md-resource-type` | Resource type names and every version as `name@version` |
+| `md-repo-artifact-type` | `bundle` and `resource-type` |
+| `md-id` | Full identifiers of projects, environments, components, and instances, such as `api-prod`, and repository names |
+| A custom attribute key | The values declared for the attribute |
+
+Any other key returns an empty page. Requires the `organization:manageGroups` action.
+
+
+```graphql
+alphaPolicyAttributeValues(
+  organizationId: ID!
+  key: String!
+  filter: AlphaPolicyAttributeValueFilter
+  cursor: Cursor
+): AlphaPolicyAttributeValuesPage
+```
+
+
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>alphaPolicyAttributeValues.<b>organizationId</b></code>](#organization-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ID!</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#organization-id\} 
+Your organization's unique identifier.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>alphaPolicyAttributeValues.<b>key</b></code>](#key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#key\} 
+The attribute key, for example `md-environment` or `TEAM`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>alphaPolicyAttributeValues.<b>filter</b></code>](#filter)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaPolicyAttributeValueFilter</b></code>](/api/graphql/types/inputs/alpha-policy-attribute-value-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#filter\} 
+Narrow the values by their text.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>alphaPolicyAttributeValues.<b>cursor</b></code>](#cursor)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Cursor</b></code>](/api/graphql/types/inputs/cursor.mdx) <Badge class="badge badge--secondary " text="input"/> \{#cursor\} 
+Cursor from a previous page's `cursor.next` or `cursor.previous`.
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AlphaPolicyAttributeValuesPage</b></code>](/api/graphql/types/objects/alpha-policy-attribute-values-page.mdx) <Badge class="badge badge--secondary " text="object"/> 
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaPolicyAttributeValue items.

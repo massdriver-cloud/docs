@@ -33,16 +33,16 @@ mass component remove ecomm-db
 mass component remove <component-id> [flags]
 ```
 
-### Examples
-
-```
-mass component remove ecomm-db
-```
-
 ### Options
 
 ```
   -h, --help   help for remove
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

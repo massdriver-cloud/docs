@@ -244,7 +244,7 @@ type RootQueryType {
   List deployments across all projects and environments you have access to.
 
   Returns a cursor-paginated list, sorted by newest first by default. Use `filter`
-  to narrow results by instance, status, or action type.
+  to narrow results by deployment ID, creation time, instance, status, or action type.
 
   ```graphql
   query {
@@ -596,7 +596,7 @@ type RootQueryType {
   ```graphql
   query {
     groups(organizationId: "my-org", filter: { search: "platform" }) {
-      data {
+      items {
         id
         name
         role
@@ -1284,6 +1284,42 @@ type RootQueryType {
   ): [String!]!
 
   """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List the values that a policy condition can name for one attribute key, across your organization,
+  ordered by value. Use it to suggest values while a policy is written. A condition can also name a
+  value that is not in this list.
+
+  | Key | Values |
+  |-----|--------|
+  | `md-project` | Project identifiers |
+  | `md-environment` | Environment identifiers, such as `prod`, each listed once |
+  | `md-component` | Component identifiers, such as `database`, each listed once |
+  | `md-instance` | Instance identifiers |
+  | `md-repo` | Repository names |
+  | `md-bundle` | Bundle names and every published version as `name@version`, deployed or not |
+  | `md-resource-type` | Resource type names and every version as `name@version` |
+  | `md-repo-artifact-type` | `bundle` and `resource-type` |
+  | `md-id` | Full identifiers of projects, environments, components, and instances, such as `api-prod`, and repository names |
+  | A custom attribute key | The values declared for the attribute |
+
+  Any other key returns an empty page. Requires the `organization:manageGroups` action.
+  """
+  alphaPolicyAttributeValues(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The attribute key, for example `md-environment` or `TEAM`."
+    key: String!
+
+    "Narrow the values by their text."
+    filter: AlphaPolicyAttributeValueFilter
+
+    "Cursor from a previous page's `cursor.next` or `cursor.previous`."
+    cursor: Cursor
+  ): AlphaPolicyAttributeValuesPage
+
+  """
   Return the catalog of V2 event types.
 
   Filter by `entity` to narrow the list.
@@ -1520,6 +1556,268 @@ type RootQueryType {
     "The custom attribute's key (matches `customAttribute.key`)."
     key: String!
   ): [String!]!
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Get one entry from a stash. Expired entries are not returned.
+
+  You need `stash:view` on the stash's entity. A sensitive value is null unless you have `stash:export` on it.
+
+  ```graphql
+  query {
+    alphaStashEntry(organizationId: "my-org", scope: { instance: "ecomm-prod-database" }, key: "schema.version") {
+      key
+      value
+      expiresAt
+    }
+  }
+  ```
+  """
+  alphaStashEntry(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The stash to read."
+    scope: AlphaStashScope!
+
+    "The key to get."
+    key: String!
+  ): AlphaStashEntry
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List the entries in a stash, ordered by key. Expired entries are not returned.
+
+  You need `stash:view` on the stash's entity. Sensitive values are null unless you have `stash:export` on it.
+
+  ```graphql
+  query {
+    alphaStashEntries(organizationId: "my-org", scope: { environment: "ecomm-prod" }) {
+      items { key value format }
+      cursor { next }
+    }
+  }
+  ```
+  """
+  alphaStashEntries(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The stash to list."
+    scope: AlphaStashScope!
+
+    "Pagination cursor returned by a previous page."
+    cursor: Cursor
+  ): AlphaStashEntriesPage
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List the entries in several stashes at once, ordered by key. Pass the project, environments, instances, and
+  deployments that you show, up to 200. Every scope must be in the same project. Expired entries are not
+  returned.
+
+  Sensitive entries are never returned, even when you have `stash:export`. Read a sensitive value with
+  `alphaStashEntry`. You need `stash:view` on every scope.
+
+  ```graphql
+  query {
+    alphaStashEntriesForScopes(
+      organizationId: "my-org"
+      scopes: [{ project: "ecomm" }, { environment: "ecomm-prod" }, { instance: "ecomm-prod-database" }]
+      filter: { keys: ["owner"] }
+    ) {
+      items {
+        scope { kind id }
+        key
+        value
+      }
+      cursor { next }
+    }
+  }
+  ```
+  """
+  alphaStashEntriesForScopes(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The stashes to read, from 1 to 200. Set exactly one field of each."
+    scopes: [AlphaStashScope!]!
+
+    "Return only the entries that match."
+    filter: AlphaStashEntriesFilter
+
+    "Pagination cursor returned by a previous page."
+    cursor: Cursor
+  ): AlphaStashEntriesPage
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List your annotations in a project, oldest first. Other users' annotations are not returned.
+
+  You need `project:view` on the project. Service accounts cannot have annotations, so the list is empty for
+  one.
+
+  ```graphql
+  query {
+    alphaAnnotations(
+      organizationId: "my-org"
+      filter: { projectId: "ecomm", entity: { instance: "ecomm-prod-database" } }
+    ) {
+      items {
+        id
+        kind
+        surfaces
+        template
+        entity { ... on Instance { id } }
+      }
+      cursor { next }
+    }
+  }
+  ```
+  """
+  alphaAnnotations(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The project to list, and optional filters."
+    filter: AlphaAnnotationsFilter!
+
+    "Pagination cursor returned by a previous page."
+    cursor: Cursor
+  ): AlphaAnnotationsPage
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Get one of your annotations. Another user's annotation is not found.
+
+  You need `project:view` on the annotation's project.
+
+  ```graphql
+  query {
+    alphaAnnotation(organizationId: "my-org", id: "4f6e2a3c-8d1b-4c5e-9a7f-1b2c3d4e5f60") {
+      kind
+      surfaces
+      inputs
+    }
+  }
+  ```
+  """
+  alphaAnnotation(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The annotation's ID (a UUID)."
+    id: ID!
+  ): AlphaAnnotation
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Every version of every widget that the Massdriver UI can draw from a well-known stash key, ordered by name
+  and then version.
+
+  ```graphql
+  query {
+    alphaWidgetCatalog {
+      name
+      entity
+      version
+      key
+      keySegments
+      scope
+      format
+      schema
+      inputs { name type required field }
+    }
+  }
+  ```
+  """
+  alphaWidgetCatalog: [AlphaWidgetDefinition!]!
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List the widgets of several stashes at once. Pass the project, environments, instances, and deployments
+  that you show, up to 200. Every scope must be in the same project. You need `stash:view` on every scope.
+
+  A widget is returned for each well-known key that is set with a value that matches its schema. When a scope
+  has more than one version of a widget's key, the widget is returned from the highest version. Expired keys
+  are not returned. A page reads up to `limit` keys, so it can have fewer widgets than `limit`, or none. Keep
+  reading pages until `cursor.next` is null. Subscribe to `alphaStashEvents` and read the widgets again when
+  an `md/` key changes.
+
+  An instance scope also returns the deployment results of the instance's latest deployment that has any
+  well-known key, such as `md/v1/step/src` and `md/v1/cost_estimate`. The `scope` of each of those widgets
+  is that deployment, and `rolledUpTo` is the instance. Any well-known key makes a deployment the latest one
+  with results, including `md/v1/source` and `md/v1/state_lock`, which a run often sets when it starts. A
+  newer deployment that has not set a well-known key yet does not hide the earlier results. A deployment
+  scope returns the results of that deployment.
+
+  ```graphql
+  query {
+    alphaWidgetsForScopes(
+      organizationId: "my-org"
+      scopes: [{ environment: "ecomm-prod" }, { instance: "ecomm-prod-database" }]
+    ) {
+      items {
+        name
+        scope { kind id }
+        rolledUpTo { kind id }
+        segments
+        values
+        expiresAt
+      }
+      cursor { next }
+    }
+  }
+  ```
+  """
+  alphaWidgetsForScopes(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The stashes to read, from 1 to 200. Set exactly one field of each."
+    scopes: [AlphaStashScope!]!
+
+    "Pagination cursor returned by a previous page."
+    cursor: Cursor
+  ): AlphaWidgetsPage
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  List the UI notices you can see in your organization, newest first. A notice is a `md/v1/ui-ephemeral-notice`
+  stash entry that Massdriver sets on a project when it is created, and on an environment when it is created.
+  Its `data` has the shape of the `project.notice` and `environment.notice` widgets in `alphaWidgetCatalog`.
+
+  You see the notices of the projects and environments where you have `stash:view`. Expired notices are not
+  returned. Read this when a page opens, then subscribe to `alphaUiNotices` for new ones.
+
+  ```graphql
+  query {
+    alphaUiNotices(organizationId: "my-org") {
+      items {
+        scope { kind id }
+        data
+        expiresAt
+      }
+      cursor { next }
+    }
+  }
+  ```
+  """
+  alphaUiNotices(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "Pagination cursor returned by a previous page."
+    cursor: Cursor
+  ): AlphaStashEntriesPage
 }
 
 type RootSubscriptionType {
@@ -1529,6 +1827,11 @@ type RootSubscriptionType {
   Receives events for projects created in the organization, OCI repositories
   created in the bundle catalog, and bundle versions published to those
   repositories. Requires organization membership.
+
+  An event you cannot see arrives as `null`. A project event needs `project:view` on the project. An OCI repository
+  event, and a bundle event for a version published to that repository, need
+  the repository to be visible to you, as in the `ociRepos` query: a `repo:view`
+  policy, or a grant on the repository to a project you can view.
 
   ```graphql
   subscription {
@@ -1556,7 +1859,8 @@ type RootSubscriptionType {
   Subscribe to events within a specific project via WebSocket.
 
   Receives events for the project itself, its environments, and its blueprint
-  (components and links). Requires read access to the project.
+  (components and links). Requires `project:view` on the project. If you
+  lose access, events arrive as `null`.
 
   ```graphql
   subscription {
@@ -1594,7 +1898,8 @@ type RootSubscriptionType {
   events for every instance, connection, and alarm in that environment
   (including alarm firing-state transitions). Environment creation events are
   delivered via `projectEvents` (the environment must exist before you can
-  subscribe to it).
+  subscribe to it). Requires `project:view` on the environment's project.
+  If you lose access, events arrive as `null`.
 
   ```graphql
   subscription {
@@ -1632,8 +1937,11 @@ type RootSubscriptionType {
 
   Receives events when the instance's configuration changes, a deployment is created,
   an incoming connection is added or removed, or a cloud metric alarm on the instance
-  is registered, updated, deleted, or changes firing state. Requires read access to
-  the instance's project.
+  is registered, updated, deleted, or changes firing state. Requires `project:view`
+  on the instance's project.
+
+  If you cannot view the instance's project, for example after it moves or you
+  lose access, events arrive as `null`.
 
   ```graphql
   subscription {
@@ -1670,6 +1978,10 @@ type RootSubscriptionType {
   Re-select whatever fields you need on `deployment` — Apollo will merge the
   payload into its cache by `Deployment:id`.
 
+  Requires `project:view` on the project that holds the deployment's instance.
+  If you cannot view that project, for example after the instance moves or you
+  lose access, events arrive as `null`.
+
   ```graphql
   subscription {
     deploymentEvents(organizationId: "my-org", deploymentId: "a1b2c3...") {
@@ -1705,6 +2017,10 @@ type RootSubscriptionType {
   For the initial backfill, query `deployment { logs { ... } }` once and
   render the result, then open this subscription to stream new batches.
 
+  Requires `project:view` on the project that holds the deployment's instance.
+  If you cannot view that project, for example after the instance moves or you
+  lose access, batches arrive as `null`.
+
   ```graphql
   subscription {
     deploymentLogs(organizationId: "my-org", deploymentId: "a1b2c3...") {
@@ -1720,7 +2036,67 @@ type RootSubscriptionType {
 
     "The deployment's unique identifier."
     deploymentId: ID!
-  ): DeploymentLog!
+  ): DeploymentLog
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Subscribe to stash entries that are set or deleted in a project. You need `stash:view` on the project, and on
+  the environment when you pass `environmentId`.
+
+  Without `environmentId`, you get events for the project and its environments. With `environmentId`, you
+  also get events for that environment's instances and their deployments.
+
+  An event's `entry` is null when you do not have `stash:view` on the stash's entity. A sensitive entry's value
+  is always null in an event. An entry that expires sends no event.
+
+  ```graphql
+  subscription {
+    alphaStashEvents(organizationId: "my-org", projectId: "ecomm", environmentId: "ecomm-prod") {
+      action
+      scope { kind id }
+      key
+      entry { value expiresAt }
+      timestamp
+    }
+  }
+  ```
+  """
+  alphaStashEvents(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The project's ID, for example `ecomm`."
+    projectId: ID!
+
+    "An environment ID in the project, for example `ecomm-prod`. Adds events for the environment's instances and their deployments."
+    environmentId: ID
+  ): AlphaStashEvent
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Subscribe to the UI notices you can see in your organization, as Massdriver sets them. One subscription
+  covers every project and environment where you have `stash:view`, including the ones created after you
+  subscribe. You do not get a notice about a project or environment where you do not have `stash:view`.
+
+  A notice is an `md/v1/ui-ephemeral-notice` stash entry. Drop it when its `expiresAt` passes: an expiry sends
+  no event.
+
+  ```graphql
+  subscription {
+    alphaUiNotices(organizationId: "my-org") {
+      scope { kind id }
+      data
+      expiresAt
+    }
+  }
+  ```
+  """
+  alphaUiNotices(
+    "Your organization's unique identifier."
+    organizationId: ID!
+  ): AlphaStashEntry
 }
 
 type RootMutationType {
@@ -2114,6 +2490,18 @@ type RootMutationType {
     "The invitation's unique identifier."
     id: UUID!
   ): InviteViewerPayload
+
+  """
+  Update your first and last name.
+
+  Fields you leave out keep their current value. If an organization provisions your
+  account through SCIM, your identity provider owns your name and this mutation
+  returns an error; change your name in the identity provider instead.
+  """
+  updateAccount(
+    "Update your name. Accounts provisioned through SCIM get their name from the identity provider and cannot change it here."
+    input: UpdateAccountInput!
+  ): AccountViewerPayload @inputs(name: "updateAccount", schema: "\/graphql\/v2\/inputs\/updateAccount.json", ui: "\/graphql\/v2\/inputs\/updateAccount.ui.json")
 
   """
   Upload or replace your profile avatar.
@@ -3677,6 +4065,745 @@ type RootMutationType {
     "The grant's unique identifier."
     id: UUID!
   ): GrantPayload
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Set the value of a key in a stash. Setting a key that has a value replaces the value and every other setting
+  of the entry.
+
+  You need `stash:write` on the stash's entity: the project, environment, or instance, or the deployment's
+  instance for a deployment's stash.
+
+  A deployment's own credentials can set keys on that deployment and on its instance, environment, and project.
+
+  The mutation fails when the key has an immutable entry that has not expired, or when the stash already has
+  its maximum number of keys (1000 unless your installation sets another).
+
+  Keys that start with `md/` are well-known keys that drive the widgets in `alphaWidgetCatalog`, for example
+  `md/v1/health` or `md/v1/step/src`. Each one can be set only on its kind of entity, with its format, and
+  with a value that matches its schema. An `md/` key that is not in the catalog is rejected. An `md/` entry
+  cannot be sensitive.
+
+  ```graphql
+  mutation {
+    alphaSetStashEntry(
+      organizationId: "my-org"
+      scope: { instance: "ecomm-prod-database" }
+      key: "schema.version"
+      input: { value: "42", ttl: 86400 }
+    ) {
+      successful
+      result { key value expiresAt }
+      messages { field message }
+    }
+  }
+  ```
+  """
+  alphaSetStashEntry(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The stash to write."
+    scope: AlphaStashScope!
+
+    "The key to set. Letters, digits, and the characters `_`, `.`, `\/`, and `-`, up to 255 characters."
+    key: String!
+
+    "Set the value of a key in a stash. Setting a key that has a value replaces the value and every other setting of the entry."
+    input: AlphaSetStashEntryInput!
+  ): AlphaStashEntryPayload @inputs(name: "setStashEntry", schema: "\/graphql\/v2\/inputs\/setStashEntry.json", ui: "\/graphql\/v2\/inputs\/setStashEntry.ui.json")
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Delete a key from a stash. Needs the same permission as `alphaSetStashEntry`. Immutable entries can be deleted.
+  The result has the deleted entry. Its value is null when the entry is sensitive.
+
+  ```graphql
+  mutation {
+    alphaDeleteStashEntry(organizationId: "my-org", scope: { project: "ecomm" }, key: "release") {
+      successful
+      result { key }
+    }
+  }
+  ```
+  """
+  alphaDeleteStashEntry(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The stash to delete from."
+    scope: AlphaStashScope!
+
+    "The key to delete."
+    key: String!
+  ): AlphaStashEntryPayload
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Pin a new annotation to a project, environment, component, instance, deployment, or link. Only you can see
+  it.
+
+  You need `project:view` on the project. Service accounts cannot have annotations. You can have up to 200
+  annotations in each project unless your installation sets another limit.
+
+  ```graphql
+  mutation {
+    alphaCreateAnnotation(
+      organizationId: "my-org"
+      projectId: "ecomm"
+      entity: { instance: "ecomm-prod-database" }
+      input: {
+        kind: NOTE
+        surfaces: ["instance.canvas_node"]
+        template: "Schema version: {{ instance.stash[\"schema.version\"] }}"
+      }
+    ) {
+      successful
+      result { id kind surfaces }
+      messages { field message }
+    }
+  }
+  ```
+  """
+  alphaCreateAnnotation(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The project's ID, for example `ecomm`."
+    projectId: ID!
+
+    "The entity in the project to pin the annotation to. Leave it out for the project itself."
+    entity: AlphaAnnotationEntityInput
+
+    "Pin a new annotation to a project, environment, component, instance, deployment, or link. Only you can see it."
+    input: AlphaCreateAnnotationInput!
+  ): AlphaAnnotationPayload @inputs(name: "createAnnotation", schema: "\/graphql\/v2\/inputs\/createAnnotation.json", ui: "\/graphql\/v2\/inputs\/createAnnotation.ui.json")
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Change the surfaces, template, or inputs of one of your annotations. Fields you leave out keep their
+  values. The kind and the entity cannot be changed.
+
+  You need `project:view` on the annotation's project.
+
+  ```graphql
+  mutation {
+    alphaUpdateAnnotation(
+      organizationId: "my-org"
+      id: "4f6e2a3c-8d1b-4c5e-9a7f-1b2c3d4e5f60"
+      input: { surfaces: ["instance.canvas_node", "instance.card"] }
+    ) {
+      successful
+      result { id surfaces }
+      messages { field message }
+    }
+  }
+  ```
+  """
+  alphaUpdateAnnotation(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The annotation's ID (a UUID)."
+    id: ID!
+
+    "Change the surfaces, template, or inputs of one of your annotations. Fields you leave out keep their values. The kind and the entity cannot be changed."
+    input: AlphaUpdateAnnotationInput!
+  ): AlphaAnnotationPayload @inputs(name: "updateAnnotation", schema: "\/graphql\/v2\/inputs\/updateAnnotation.json", ui: "\/graphql\/v2\/inputs\/updateAnnotation.ui.json")
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  Delete one of your annotations. The result has the deleted annotation.
+
+  You need `project:view` on the annotation's project.
+
+  ```graphql
+  mutation {
+    alphaDeleteAnnotation(organizationId: "my-org", id: "4f6e2a3c-8d1b-4c5e-9a7f-1b2c3d4e5f60") {
+      successful
+      result { id }
+    }
+  }
+  ```
+  """
+  alphaDeleteAnnotation(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The annotation's ID (a UUID)."
+    id: ID!
+  ): AlphaAnnotationPayload
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The kind of entity a widget shows on.
+"""
+enum AlphaWidgetEntityKind {
+  "A project."
+  PROJECT
+
+  "An environment."
+  ENVIRONMENT
+
+  "A component."
+  COMPONENT
+
+  "An instance."
+  INSTANCE
+
+  "A deployment."
+  DEPLOYMENT
+
+  "A link between two components, drawn as a line on the canvas."
+  LINK
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The JSON type of a widget input's value.
+"""
+enum AlphaWidgetInputType {
+  "A string."
+  STRING
+
+  "A number."
+  NUMBER
+
+  "A whole number."
+  INTEGER
+
+  "True or false."
+  BOOLEAN
+
+  "A list."
+  ARRAY
+
+  "A JSON object."
+  OBJECT
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+One input of a widget.
+"""
+type AlphaWidgetInput {
+  "The input's name, for example `value`."
+  name: String!
+
+  "The JSON type of the input's value."
+  type: AlphaWidgetInputType!
+
+  "When true, the widget is not drawn without this input."
+  required: Boolean!
+
+  "What the input shows."
+  description: String!
+
+  "The field of the well-known key's JSON value that the input reads, for example `rps`. Null when the key is `TEXT` and the input reads the whole value."
+  field: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+One version of a widget that the Massdriver UI can draw, and the well-known stash key that drives it. When a
+stash has the key with a value that matches `schema`, everyone who can view the project sees the widget.
+Keys that start with `md/` are reserved for widgets: setting one checks its value against the schema.
+
+A well-known key carries its version, for example `md/v1/usage`. A breaking change to a key's shape adds a
+new version of the widget with a new key, next to the old one. When a stash has more than one version of a
+widget's key, the UI draws the widget from the highest version.
+"""
+type AlphaWidgetDefinition {
+  "The widget's name, for example `instance.usage_bar`. A `WIDGET` annotation uses it as its surface."
+  name: String!
+
+  "What the widget shows."
+  description: String!
+
+  "The kind of entity the widget shows on."
+  entity: AlphaWidgetEntityKind!
+
+  "The version of the well-known key's shape, for example `1`."
+  version: Int!
+
+  "The well-known stash key, for example `md\/v1\/usage`, or a key pattern with named segments in braces, for example `md\/v1\/step\/{step}`. A key such as `md\/v1\/step\/src` matches the pattern. A segment is 1 to 63 lowercase letters, digits, `_`, and `-`, and starts with a letter or digit."
+  key: String!
+
+  "The names of the segments in `key`, for example `[\"step\"]` for `md\/v1\/step\/{step}`. Empty for a fixed key."
+  keySegments: [String!]!
+
+  "The only values that a segment can have, by segment name. A segment that is not listed can be any value that follows the segment rule in `key`."
+  segmentValues: Map!
+
+  "The kind of entity whose stash holds the key. A `link.traffic` widget reads the key on the instance that sends the traffic, and shows on the lines that leave that instance."
+  scope: AlphaStashScopeKind!
+
+  "The format the key's value must be set with."
+  format: AlphaStashFormat!
+
+  "The JSON Schema (draft 2020-12) that the key's value must match. Its `$id` names the key, for example `https:\/\/schemas.massdriver.cloud\/stash\/md\/v1\/usage.json`. When widgets on different kinds of entity read one key with different schemas, each schema has its own `$id`, for example `https:\/\/schemas.massdriver.cloud\/stash\/md\/v1\/scorecard-rollup.json` for `project.scorecard` and `environment.scorecard`."
+  schema: Map!
+
+  "The widget's inputs."
+  inputs: [AlphaWidgetInput!]!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A widget drawn from a well-known stash key.
+"""
+type AlphaWidget {
+  "The widget's name, for example `instance.usage_bar`."
+  name: String!
+
+  "The entity whose stash has the key. For a `link.traffic` widget, this is the instance that sends the traffic, and the widget shows on the lines that leave it. For a deployment result read through an instance, this is the deployment that the result came from."
+  scope: AlphaStashScopeRef!
+
+  "The instance whose latest deployment results include this widget, when the widget is a deployment result returned for an instance scope. Null for every other widget, such as a result read only through its deployment scope."
+  rolledUpTo: AlphaStashScopeRef
+
+  "The values of the key's named segments, by name, for example `{\"step\": \"src\"}` for the key `md\/v1\/step\/src`. Empty for a fixed key."
+  segments: Map!
+
+  "The widget's input values, by input name, for example `{\"value\": 42, \"max\": 100}`. An optional input that the key's value does not set is left out."
+  values: Map!
+
+  "When the key was last set (UTC)."
+  updatedAt: DateTime!
+
+  "When the key expires (UTC). Null when the key does not expire."
+  expiresAt: DateTime
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaWidget items.
+"""
+type AlphaWidgetsPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type widget."
+  items: [AlphaWidget]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+What an annotation shows.
+"""
+enum AlphaAnnotationKind {
+  "A Liquid template that the Massdriver UI renders. Massdriver does not evaluate it."
+  NOTE
+
+  "One widget from `alphaWidgetCatalog`, with each of its inputs connected to a stash entry."
+  WIDGET
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The entity an annotation is on. Set at most one field. Set no field for the project itself.
+"""
+input AlphaAnnotationEntityInput {
+  "An environment ID, for example `ecomm-prod`."
+  environment: ID
+
+  "A component ID, for example `ecomm-database`."
+  component: ID
+
+  "An instance ID, for example `ecomm-prod-database`."
+  instance: ID
+
+  "A deployment ID (a UUID)."
+  deployment: ID
+
+  "A link ID (a UUID)."
+  link: ID
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Which of your annotations in a project to list.
+"""
+input AlphaAnnotationsFilter {
+  "The project's ID, for example `ecomm`."
+  projectId: ID!
+
+  "Only annotations on this entity. An empty object lists only the annotations on the project itself. Leave it out to list every annotation in the project."
+  entity: AlphaAnnotationEntityInput
+
+  "Only annotations shown on this surface, for example `instance.canvas_node`."
+  surface: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Pin a new annotation to a project, environment, component, instance, deployment, or link. Only you can see it.
+"""
+input AlphaCreateAnnotationInput {
+  "A JSON object that maps each input of the widget to a stash entry. Use the input names from `alphaWidgetCatalog`, and set every required input. Required for WIDGET annotations and empty for NOTE annotations. Each value has `source` (always `stash`), `scope` (one of `project`, `environment`, `instance`, or `deployment`, set to an ID in the annotation's project), `key`, and an optional `path` (a list of keys into a JSON entry's data)."
+  inputs: Map
+
+  "NOTE shows a Liquid template that the Massdriver UI renders. WIDGET shows one widget from `alphaWidgetCatalog` and connects its inputs to stash entries. The kind cannot be changed later."
+  kind: AlphaAnnotationKind!
+
+  "Where the Massdriver UI shows the annotation, from 1 to 8 surfaces. Each one is lowercase words joined by dots, up to 64 characters, and starts with the kind of entity the annotation is on, such as `instance.canvas_node`. An annotation on a component can also use `instance` surfaces. A WIDGET annotation has exactly one surface: the name of a widget, such as `instance.usage_bar`."
+  surfaces: [String!]!
+
+  "The Liquid template to show, up to 4096 bytes. Required for NOTE annotations and empty for WIDGET annotations. Massdriver stores it as written and does not evaluate it."
+  template: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Change the surfaces, template, or inputs of one of your annotations. Fields you leave out keep their values. The kind and the entity cannot be changed.
+"""
+input AlphaUpdateAnnotationInput {
+  "A JSON object that maps each input of the widget of a WIDGET annotation to a stash entry, and replaces every input. Use the input names from `alphaWidgetCatalog`, and set every required input. Each value has `source` (always `stash`), `scope` (one of `project`, `environment`, `instance`, or `deployment`, set to an ID in the annotation's project), `key`, and an optional `path` (a list of keys into a JSON entry's data)."
+  inputs: Map
+
+  "Where the Massdriver UI shows the annotation, from 1 to 8 surfaces. Each one is lowercase words joined by dots, up to 64 characters, and starts with the kind of entity the annotation is on, such as `instance.canvas_node`. An annotation on a component can also use `instance` surfaces. A WIDGET annotation has exactly one surface: the name of a widget, such as `instance.usage_bar`."
+  surfaces: [String!]
+
+  "The Liquid template to show on a NOTE annotation, up to 4096 bytes. Massdriver stores it as written and does not evaluate it."
+  template: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The project, environment, component, instance, deployment, or link an annotation is on.
+"""
+union AlphaAnnotationEntity = Project | Environment | Component | Instance | Deployment | Link
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Your own note, pinned to a project, environment, component, instance, deployment, or link, and shown on one
+or more surfaces of the Massdriver UI. Only you can see your annotations.
+"""
+type AlphaAnnotation {
+  "The annotation's ID (a UUID)."
+  id: ID!
+
+  "What the annotation shows."
+  kind: AlphaAnnotationKind!
+
+  "The project the annotation is in."
+  project: Project!
+
+  "The entity the annotation is on. The project when the annotation is on the project itself."
+  entity: AlphaAnnotationEntity!
+
+  "Where the Massdriver UI shows the annotation, for example `instance.canvas_node`."
+  surfaces: [String!]!
+
+  "The Liquid template of a `NOTE` annotation. Null for `WIDGET` annotations."
+  template: String
+
+  "The stash entries of a `WIDGET` annotation, by widget input name. Each scope names its stash by ID, for example `{\"instance\": \"ecomm-prod-database\"}`. An input whose stash owner was deleted, or moved to another project, is left out. Null for `NOTE` annotations."
+  inputs: Map
+
+  "When the annotation was created (UTC)."
+  createdAt: DateTime!
+
+  "When the annotation was last changed (UTC)."
+  updatedAt: DateTime!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The result of a mutation on AlphaAnnotation.
+"""
+type AlphaAnnotationPayload {
+  "Indicates if the mutation completed successfully or not."
+  successful: Boolean!
+
+  "A list of failed validations. May be blank or null if mutation succeeded."
+  messages: [ValidationMessage]
+
+  "The object created\/updated\/deleted by the mutation. May be null if mutation failed."
+  result: AlphaAnnotation
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaAnnotation items.
+"""
+type AlphaAnnotationsPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type annotation."
+  items: [AlphaAnnotation]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Who wrote a stash entry.
+"""
+enum AlphaStashOrigin {
+  "Massdriver itself wrote the entry."
+  MASSDRIVER
+
+  "A user, service account, or deployment set the entry."
+  EXTERNAL
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+How a stash value is stored and returned.
+"""
+enum AlphaStashFormat {
+  "Any string."
+  TEXT
+
+  "A JSON object. The entry's `data` field returns it parsed."
+  JSON
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The project, environment, instance, or deployment that owns a stash. Set exactly one field.
+
+Each one has its own stash. A key set on an environment is not returned when you read the stash of an
+instance in that environment.
+"""
+input AlphaStashScope {
+  "A project ID, for example `ecomm`."
+  project: ID
+
+  "An environment ID, for example `ecomm-prod`."
+  environment: ID
+
+  "An instance ID, for example `ecomm-prod-database`."
+  instance: ID
+
+  "A deployment ID (a UUID)."
+  deployment: ID
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The kind of entity that owns a stash.
+"""
+enum AlphaStashScopeKind {
+  "A project."
+  PROJECT
+
+  "An environment."
+  ENVIRONMENT
+
+  "An instance."
+  INSTANCE
+
+  "A deployment."
+  DEPLOYMENT
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+What happened to a stash entry.
+"""
+enum AlphaStashEventAction {
+  "The key was set. A set that replaces a value sends one event."
+  SET
+
+  "The key was deleted."
+  DELETED
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Narrows the entries a stash query returns.
+"""
+input AlphaStashEntriesFilter {
+  "Return only entries with one of these keys."
+  keys: [String!]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Set the value of a key in a stash. Setting a key that has a value replaces the value and every other setting of the entry.
+"""
+input AlphaSetStashEntryInput {
+  "TEXT stores any string. JSON requires a JSON object, and the entry's `data` field returns it parsed. Defaults to TEXT."
+  format: AlphaStashFormat
+
+  "When true, the key cannot be set again until the entry expires or is deleted. Setting an immutable entry fails if the key already has a value."
+  immutable: Boolean
+
+  "A human-readable name for the entry, shown in the Massdriver UI. Up to 255 characters. An empty label is the same as no label. The label is not encrypted and is shown even when the entry is sensitive, so do not put secrets in it."
+  label: String
+
+  "When true, the value is encrypted and is returned only to callers who can change the stash."
+  sensitive: Boolean
+
+  "Seconds until the entry expires. An expired entry is not returned and is deleted soon after. At most 315360000 (10 years). Leave empty to keep the entry until you delete it."
+  ttl: Int
+
+  "The value to store. Massdriver returns it exactly as written. The size limit is 65536 bytes unless your installation sets another."
+  value: String!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The project, environment, instance, or deployment that owns a stash.
+"""
+type AlphaStashScopeRef {
+  "The kind of entity."
+  kind: AlphaStashScopeKind!
+
+  "The entity's ID, for example `ecomm-prod-database` for an instance. A deployment's ID is a UUID."
+  id: ID!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A key and value stored on a project, environment, instance, or deployment. Massdriver stores the value and
+returns it as written. It does not read the value or act on it.
+"""
+type AlphaStashEntry {
+  "The project, environment, instance, or deployment that owns the entry."
+  scope: AlphaStashScopeRef!
+
+  "The entry's key. Letters, digits, and the characters `_`, `.`, `\/`, and `-`."
+  key: String!
+
+  "A human-readable name for the entry, shown in the Massdriver UI. Null when the entry has no label. The label is not encrypted and is returned even when the entry is sensitive, so do not put secrets in it."
+  label: String
+
+  "The value exactly as it was written. Null when the entry is sensitive and you cannot change this stash."
+  value: String
+
+  "The value parsed as a JSON object when the format is `JSON`. Null for `TEXT` entries."
+  data: Map
+
+  "How the value is stored and returned."
+  format: AlphaStashFormat!
+
+  "When true, the key cannot be set again until the entry expires or is deleted."
+  immutable: Boolean!
+
+  "When true, the value is encrypted and is returned only to callers who can change this stash."
+  sensitive: Boolean!
+
+  "Who wrote the entry: `MASSDRIVER` when Massdriver itself wrote it, for example a summary of an attestation that a deployment pushed, or `EXTERNAL` when a user, service account, or deployment set it. A later set by anyone else replaces the entry and makes it `EXTERNAL`. The audit log records who set an `EXTERNAL` entry."
+  origin: AlphaStashOrigin!
+
+  "When the entry expires (UTC). Null when the entry does not expire."
+  expiresAt: DateTime
+
+  "When the value was last set (UTC)."
+  updatedAt: DateTime!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The result of a mutation on AlphaStashEntry.
+"""
+type AlphaStashEntryPayload {
+  "Indicates if the mutation completed successfully or not."
+  successful: Boolean!
+
+  "A list of failed validations. May be blank or null if mutation succeeded."
+  messages: [ValidationMessage]
+
+  "The object created\/updated\/deleted by the mutation. May be null if mutation failed."
+  result: AlphaStashEntry
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaStashEntry items.
+"""
+type AlphaStashEntriesPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type stash_entry."
+  items: [AlphaStashEntry]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A stash entry was set or deleted, sent to `projectEvents`, `environmentEvents`, `instanceEvents`, and
+`deploymentEvents` by the entity that holds the entry. The action is `UPDATED` when the entry is set and
+`DELETED` when it is deleted. An entry that expires sends no event.
+
+| Stash       | Subscriptions                                              |
+|-------------|------------------------------------------------------------|
+| Project     | `projectEvents`                                            |
+| Environment | `projectEvents`, `environmentEvents`                       |
+| Instance    | `environmentEvents`, `instanceEvents`                      |
+| Deployment  | `environmentEvents`, `instanceEvents`, `deploymentEvents`  |
+"""
+type AlphaStashEntryEvent implements Event {
+  action: EventAction!
+
+  timestamp: DateTime!
+
+  "The project, environment, instance, or deployment that holds the entry."
+  scope: AlphaStashScopeRef!
+
+  "The entry's key."
+  key: String!
+
+  "The entry as it was set. Null when the action is `DELETED`, or when you do not have `stash:view` on the entity that holds the entry. Its value is always null when the entry is sensitive."
+  entry: AlphaStashEntry
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A stash entry was set or deleted. Events are keyed by `scope` and `key`. An entry that expires sends no
+event, so drop an entry when its `expiresAt` passes.
+"""
+type AlphaStashEvent {
+  "What happened to the entry."
+  action: AlphaStashEventAction!
+
+  "The project, environment, instance, or deployment that owns the entry."
+  scope: AlphaStashScopeRef!
+
+  "The entry's key."
+  key: String!
+
+  "The entry as it was set. Null when the action is `DELETED`. Its value is always null when the entry is sensitive. Query the entry to read a sensitive value."
+  entry: AlphaStashEntry
+
+  "When the event happened (UTC)."
+  timestamp: DateTime!
 }
 
 """
@@ -4036,36 +5163,40 @@ union OrganizationEventsPayload = ProjectEvent | OciRepoEvent | BundleEvent
 """
 Events delivered by the `projectEvents` subscription.
 
-Covers the project itself plus its blueprint (components, links) and the
-environments provisioned from it.
+Covers the project itself plus its blueprint (components, links), the
+environments provisioned from it, and the stash entries of the project and its
+environments.
 """
-union ProjectEventsPayload = ProjectEvent | EnvironmentEvent | ComponentEvent | LinkEvent
+union ProjectEventsPayload = ProjectEvent | EnvironmentEvent | ComponentEvent | LinkEvent | AlphaStashEntryEvent
 
 """
 Events delivered by the `environmentEvents` subscription.
 
 Covers the environment itself, its default resources, every instance
 provisioned into it, every connection wired within it, every alarm attached
-to those instances, and every deployment run against them.
+to those instances, every deployment run against them, and the stash entries
+of the environment, its instances, and their deployments.
 """
-union EnvironmentEventsPayload = EnvironmentEvent | EnvironmentDefaultEvent | InstanceEvent | ConnectionEvent | AlarmEvent | DeploymentEvent
+union EnvironmentEventsPayload = EnvironmentEvent | EnvironmentDefaultEvent | InstanceEvent | ConnectionEvent | AlarmEvent | DeploymentEvent | AlphaStashEntryEvent
 
 """
 Events delivered by the `instanceEvents` subscription.
 
 Covers the instance itself, incoming connections that terminate on it,
-alarms attached to it, and deployments run against it.
+alarms attached to it, deployments run against it, and the stash entries of
+the instance and its deployments.
 """
-union InstanceEventsPayload = InstanceEvent | ConnectionEvent | AlarmEvent | DeploymentEvent
+union InstanceEventsPayload = InstanceEvent | ConnectionEvent | AlarmEvent | DeploymentEvent | AlphaStashEntryEvent
 
 """
 Events delivered by the `deploymentEvents` subscription.
 
-A single-deployment feed. Fires on creation and every status transition.
+A single-deployment feed. Fires on creation, every status transition, and
+every change to the deployment's stash entries.
 For log content, subscribe to `deploymentLogs` — log deltas don't travel on
 this feed.
 """
-union DeploymentEventsPayload = DeploymentEvent
+union DeploymentEventsPayload = DeploymentEvent | AlphaStashEntryEvent
 
 """
 The thing a grant is sharing — exactly one of an OCI repo or a resource. The
@@ -4133,6 +5264,61 @@ input CreateResourceGrantInput {
 
   "Restrict this grant to recipient environments whose attributes match every condition."
   recipientConditions: Conditions!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A value that a policy condition can name for an attribute key.
+"""
+type AlphaPolicyAttributeValue {
+  "The value to put in the condition, for example `prod`."
+  value: String!
+
+  "A name to show for the value. For `md-project` it is the project name; otherwise it is the value."
+  label: String!
+
+  """
+  The number of instances in your organization that a condition with this value matches. An instance has the
+  custom attribute value set on it or on its project, environment, or component; when more than one sets the key,
+  the project's value wins, then the environment's, then the component's. A bundle name
+  without a version matches instances on every version of the bundle. Null for keys that instances do not have,
+  such as `md-resource-type` and `md-repo-artifact-type`.
+  """
+  instanceCount: Int
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaPolicyAttributeValue items.
+"""
+type AlphaPolicyAttributeValuesPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type policy_attribute_value."
+  items: [AlphaPolicyAttributeValue]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Match attribute values by their text.
+"""
+input AlphaPolicyAttributeValueTextFilter {
+  "Return values that begin with this text, ignoring case. `\"aws-\"` matches `\"aws-aurora\"`."
+  startsWith: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Filters for the attribute values list.
+"""
+input AlphaPolicyAttributeValueFilter {
+  "Filter by the value's text."
+  value: AlphaPolicyAttributeValueTextFilter
 }
 
 """
@@ -4467,6 +5653,20 @@ type Resource {
     "Pagination cursor returned from a previous response to fetch the next page."
     cursor: Cursor
   ): GroupsPage
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  The people on call for the environment that contains the instance that produced this resource. The value is
+  that environment's `md/v1/oncall` stash entry, in the shape of the `environment.oncall` widget in
+  `alphaWidgetCatalog`: an optional `title` and a list of `entries`, each with an optional `name`, `image_url`,
+  `email`, and `handles`.
+
+  Null for **imported** resources and when the environment has no current on-call list. Anyone with
+  `resource:view` on this resource can read this field, even without access to the project that contains the
+  instance, so they know whom to contact.
+  """
+  alphaInstanceOncall: Map
 
   """
   Download formats supported for this resource.
@@ -6023,7 +7223,7 @@ type IntegrationRun {
   "Whether the run succeeded or failed."
   status: IntegrationRunStatus!
 
-  "The error that stopped a failed run. `null` when the run succeeded."
+  "For a failed run, the error that stopped it. For a successful run, how much cost was matched to instances and how many resources with cost have no `md-instance` tag."
   message: String
 
   "When the run started (UTC)."
@@ -6827,7 +8027,7 @@ input UpdateOrganizationSettingsInput {
   "Access granted to new bundle repositories at creation. NONE keeps each new repository restricted until a grant is authored for it. ALL_PROJECTS automatically creates an org-wide repo:pull grant on each new bundle repository, making its bundles usable by every project. Changing this setting only affects repositories created afterwards."
   defaultBundleAccess: OrganizationDefaultBundleAccess
 
-  "Attribute keys whose values are sent to deployments as default tags. Each key must apply to instances. managed-by and md-instance are always sent."
+  "Attribute keys whose values are sent to deployments as default tags. Each key must apply to instances, or be md-organization to send the organization's identifier. managed-by and md-instance are always sent."
   defaultTags: [String!]
 
   "Liquid template that names every provisioned cloud resource, composed from atoms such as {{org.id}}, {{project.id}}, {{environment.id}}, {{environment.local_id}}, {{instance.id}}, {{instance.local_id}}, {{component.id}}, {{component.name}}, {{component.suffix}}, and {{attrs.YOUR_KEY}} for any declared custom attribute. Built-in Liquid filters (downcase, replace, ...) are available. To keep names distinct per instance, the template must include {{instance.id}}, or {{component.id}} with an environment atom, or {{project.id}} with an environment atom and {{instance.local_id}}. Spaces are allowed; control characters are not. Send an empty string or null to use the default convention {{instance.id}}-{{component.suffix}}. The resolved name is burned into each instance at first creation and does not change afterward."
@@ -7076,7 +8276,7 @@ type OrganizationSettings {
   "Liquid template that names every provisioned cloud resource, e.g. `{{attrs.team}}-{{instance.id}}`. `null` means the default convention `{{instance.id}}-{{component.suffix}}`. The resolved name is burned into each instance when it is first created and does not change afterward."
   namingConvention: String
 
-  "Attribute keys whose values are sent to deployments as default tags. `managed-by` and `md-instance` are always sent."
+  "Attribute keys whose values are sent to deployments as default tags. `managed-by` and `md-instance` are always sent. Add `md-organization` to send the organization's identifier, which tells apart resources from organizations that deploy to the same cloud account."
   defaultTags: [String!]
 }
 
@@ -7603,6 +8803,26 @@ type AvatarViewerPayload {
   result: AvatarViewer
 }
 
+type AccountViewerPayload {
+  "Indicates if the mutation completed successfully or not."
+  successful: Boolean!
+
+  "A list of failed validations. May be blank or null if mutation succeeded."
+  messages: [ValidationMessage]
+
+  "The object created\/updated\/deleted by the mutation. May be null if mutation failed."
+  result: AccountViewer
+}
+
+"Update your name. Accounts provisioned through SCIM get their name from the identity provider and cannot change it here."
+input UpdateAccountInput {
+  "Your first name. Up to 255 characters."
+  firstName: String
+
+  "Your last name. Up to 255 characters."
+  lastName: String
+}
+
 """
 The authenticated human user (account).
 
@@ -7799,7 +9019,7 @@ query {
       id
       email
       firstName
-      organizations { data { id name } }
+      organizations { items { id name } }
     }
     ... on ServiceAccountViewer {
       id
@@ -8135,6 +9355,245 @@ type ComponentPayload {
   result: Component
 }
 
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+What an attestation records.
+"""
+enum AlphaAttestationKind {
+  "How the deployment was made: its bundle and inputs. SLSA provenance v1, about the whole deployment."
+  PROVENANCE
+
+  "The results of the security and compliance scans that ran on one step's plan."
+  COMPLIANCE
+
+  "The cloud resources one step made."
+  INVENTORY
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Filter by attestation kind.
+"""
+input AlphaAttestationKindFilter {
+  "Return only attestations of this kind."
+  eq: AlphaAttestationKind
+
+  "Return attestations of any kind in this list."
+  in: [AlphaAttestationKind!]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Narrows a deployment's attestations. All filters are combined with AND.
+"""
+input AlphaAttestationsFilter {
+  "Return only attestations of these kinds."
+  kind: AlphaAttestationKindFilter
+
+  "Return only attestations about these steps. A step is named by its `path` in the bundle's `massdriver.yaml` `steps`, for example `src`."
+  step: StringFilter
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+Narrows the results of a compliance scan.
+"""
+input AlphaAttestationFindingsFilter {
+  "Return only results that failed (`true`) or only results that did not (`false`). A result failed when its `kind` is `fail` and it is not `suppressed`."
+  failing: BooleanFilter
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The signature on an attestation.
+"""
+type AlphaAttestationSignature {
+  "True when Massdriver has verified the signature against a trusted key."
+  verified: Boolean!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A file or artifact, named and identified by its digest.
+"""
+type AlphaAttestationArtifact {
+  "The name of the input, for example `connections\/database`."
+  name: String!
+
+  "The SHA-256 digest, for example `sha256:0a4f91…`. Null when none was recorded."
+  digest: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The bundle version a deployment ran, as recorded in its provenance.
+"""
+type AlphaAttestationBundle {
+  "The bundle's repo, for example `aws-rds`."
+  repo: String!
+
+  "The bundle version, for example `1.4.0`. Null when none was recorded."
+  version: String
+
+  "The digest of the bundle's OCI manifest, for example `sha256:81f3aa…`. Null when none was recorded."
+  digest: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+How a deployment was made, read from its SLSA provenance.
+"""
+type AlphaAttestationProvenance {
+  "The bundle version the deployment ran. Null when the provenance does not record one."
+  bundle: AlphaAttestationBundle
+
+  "The other inputs of the deployment, such as its connections and secrets, each by digest."
+  inputs: [AlphaAttestationArtifact!]!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+One finding from a compliance scan, from its SARIF report.
+"""
+type AlphaAttestationFinding {
+  "The scanner's rule, for example `CKV_AWS_157`."
+  ruleId: String
+
+  "The SARIF level: `error`, `warning`, `note` or `none`. A failure the report gives no level is a `warning`."
+  level: String
+
+  "The SARIF kind: `fail`, `pass`, `notApplicable`, `informational`, `review` or `open`. `fail` when the report gives none."
+  kind: String!
+
+  "Whether the finding was suppressed, for example accepted as a known risk, and so did not fail."
+  suppressed: Boolean!
+
+  "The file the finding is in, relative to the bundle root, for example `src\/main.tf`. Null when the report gives no file."
+  file: String
+
+  "The line the finding starts on. Null when the report gives no line."
+  line: Int
+
+  "The line the finding ends on. Null when the report gives none."
+  endLine: Int
+
+  "The address of the resource the finding is about, for example `aws_s3_bucket.main`. Null when the report names no resource."
+  resource: String
+
+  "An http or https link to the scanner's guide for the rule, with how to fix it. Null when the report has none."
+  guideUrl: String
+
+  "What the scanner found."
+  message: String
+
+  "The plan text at the finding's location, from the SARIF region snippet. Null when the report has none."
+  planValue: String
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaAttestationFinding items.
+"""
+type AlphaAttestationFindingsPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type attestation_finding."
+  items: [AlphaAttestationFinding]
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+The results of the compliance scans that ran on one step's plan.
+"""
+type AlphaAttestationCompliance {
+  "The scanner that ran, for example `checkov`."
+  tool: String
+
+  "Checks that passed."
+  passed: Int!
+
+  "Checks that failed."
+  failed: Int!
+
+  "Checks that were skipped."
+  skipped: Int!
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  The results in the SARIF report, in report order. Only failures by default.
+  """
+  findings(
+    "Narrows the results. Defaults to `{ failing: { eq: true } }`. Pass `{}` or `null` to list every result."
+    filter: AlphaAttestationFindingsFilter
+
+    "Cursor from a previous page's `cursor.next` or `cursor.previous`."
+    cursor: Cursor
+  ): AlphaAttestationFindingsPage!
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A statement about a deployment or one of its steps, stored as an OCI referrer of the deployment. Massdriver
+generates the provenance when the deployment completes; the provisioner pushes compliance and inventory
+attestations about each step. The same attestation can be pulled with any OCI client from
+`<org>/<deployment id>` or `<org>/<deployment id>/<step>`.
+"""
+type AlphaAttestation {
+  "The digest of the attestation's OCI manifest."
+  digest: String!
+
+  "What the attestation records."
+  kind: AlphaAttestationKind!
+
+  "The step the attestation is about, for example `src`. Null when it is about the whole deployment."
+  step: String
+
+  "The in-toto predicate type, for example `https:\/\/slsa.dev\/provenance\/v1`."
+  predicateType: String!
+
+  "The full in-toto statement."
+  statement: Map!
+
+  "When the attestation was pushed (UTC)."
+  createdAt: DateTime!
+
+  "The attestation's signature."
+  signature: AlphaAttestationSignature!
+
+  "The provenance details. Null unless `kind` is `PROVENANCE`."
+  provenance: AlphaAttestationProvenance
+
+  "The scan results. Null unless `kind` is `COMPLIANCE`."
+  compliance: AlphaAttestationCompliance
+}
+
+"""
+Alpha: this API can change or be removed at any time, without notice.
+
+A page of AlphaAttestation items.
+"""
+type AlphaAttestationsPage {
+  "Pagination cursors for navigating between pages."
+  cursor: PaginationCursor!
+
+  "A list of type attestation."
+  items: [AlphaAttestation]
+}
+
 "Deploy an instance with configuration parameters. Params are validated against the bundle's params schema, cached on the instance, and snapshotted into the deployment."
 input CreateDeploymentInput {
   "The operation to perform: PROVISION to apply changes, PLAN to preview them, or DECOMMISSION to tear down infrastructure"
@@ -8287,6 +9746,42 @@ input DeploymentsFilter {
 
   "Return only deployments stamped with a specific bundle version (`name@version`) or release channel (`name@~1`, `name@latest`). Each deployment carries the version it ran, so this surfaces the audit log of deploys of that exact release — even after the underlying instance has moved on."
   bundleId: BundleIdFilter
+
+  "Return only deployments with the specified ID(s) or ID prefix."
+  id: DeploymentIdFilter
+
+  "Return only deployments created in this time range (UTC). Combine `gte` and `lte` for a range, or use `gt`\/`lt` for open-ended bounds."
+  createdAt: DatetimeFilter
+
+  "Return only deployments whose compliance scans match."
+  compliance: DeploymentComplianceFilter
+}
+
+"Narrows deployments by the results of their compliance scans."
+input DeploymentComplianceFilter {
+  "Return only deployments whose compliance scans found failures that were not suppressed (`true`) or found none (`false`)."
+  hasFailures: Boolean
+}
+
+"""
+Filter by deployment ID.
+
+Supports exact match, set membership, and prefix matching. Prefix matching finds a
+deployment from the first few characters of its ID.
+
+```graphql
+{ "id": { "startsWith": "3a0b" } }
+```
+"""
+input DeploymentIdFilter {
+  "Return only the deployment with this ID."
+  eq: UUID
+
+  "Return deployments whose ID matches any value in this list."
+  in: [UUID!]
+
+  "Return deployments whose ID begins with this prefix, ignoring case, e.g. `\"3a0b\"` matches `\"3a0b9c1e-...\"`. An empty string skips this filter."
+  startsWith: String
 }
 
 """
@@ -8300,6 +9795,30 @@ Use the `status` field to monitor progress and `elapsed_time` to track duration.
 The `deployed_by` field identifies the user or service account that initiated the operation.
 """
 type Deployment {
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  The attestations about this deployment and its steps, newest first.
+
+  ```graphql
+  query {
+    deployment(organizationId: "my-org", id: "7f3c9a2e-5b1d-4c8e-9a0f-2d6e8b4c1a37") {
+      alphaAttestations(filter: { kind: { in: [COMPLIANCE] }, step: { eq: "src" } }) {
+        items { digest kind step compliance { passed failed } }
+        cursor { next }
+      }
+    }
+  }
+  ```
+  """
+  alphaAttestations(
+    "Optional filters to narrow the results."
+    filter: AlphaAttestationsFilter
+
+    "Cursor from a previous page to fetch the next set of results."
+    cursor: Cursor
+  ): AlphaAttestationsPage!
+
   "Unique identifier for this deployment."
   id: ID!
 
@@ -8797,6 +10316,20 @@ input InstancesFilter {
   "Match by a specific bundle version (`name@version`) or release channel (`name@~1`, `name@latest`). Use `ociRepoName` instead to match every version of a bundle."
   bundleId: BundleIdFilter
 
+  "Match by instance ID, a list of IDs, or an ID prefix."
+  id: InstanceIdFilter
+
+  """
+  Match instances with at least one deployment that matches this filter, for
+  example every instance that has deployed a bundle version, even if it has
+  since moved to another version:
+
+  ```graphql
+  { "deployments": { "bundleId": { "eq": "aws-rds@1.2.0" } } }
+  ```
+  """
+  deployments: DeploymentsFilter
+
   """
   Match instances whose infrastructure runs on a runtime: the application bundle
   from the instance's latest completed provision was built on a runtime version
@@ -8812,6 +10345,27 @@ input InstancesFilter {
 
   "Match by effective attributes — the instance's own attributes plus those inherited from its component, environment, and project. Each entry targets one attribute key; multiple entries are combined with AND."
   attributes: [AttributeFilter!]
+}
+
+"""
+Filter by instance ID.
+
+Supports exact match, set membership, and prefix matching. Prefix matching finds an
+instance from the first few characters of its ID.
+
+```graphql
+{ "id": { "startsWith": "ecomm-prod" } }
+```
+"""
+input InstanceIdFilter {
+  "Return only the instance with this ID."
+  eq: ID
+
+  "Return instances whose ID matches any value in this list."
+  in: [ID!]
+
+  "Return instances whose ID begins with this prefix, ignoring case, e.g. `\"ecomm-prod\"` matches `\"ecomm-prod-db\"`. An empty string skips this filter."
+  startsWith: String
 }
 
 """
@@ -8982,8 +10536,11 @@ Where a dependency wire-in comes from.
 - `EnvironmentDefault` — no explicit wire was set, so the slot is filled
   from the environment's default for this resource type.
 
-Per-instance `RemoteReference` overrides take priority over blueprint
-`Connection`s, which take priority over `EnvironmentDefault`s.
+For a dependency that takes one resource, per-instance `RemoteReference`
+overrides take priority over blueprint `Connection`s, which take priority over
+`EnvironmentDefault`s. A dependency that takes many resources gets a resource
+from every `RemoteReference` and `Connection` into it, and never from an
+`EnvironmentDefault`.
 """
 union InstanceDependencySource = Connection | RemoteReference | EnvironmentDefault
 
@@ -8993,6 +10550,9 @@ An input dependency consumed by an instance, keyed by the field handle that rece
 Dependencies are resources wired into this instance's bundle slots — either
 through a blueprint connection, a per-instance remote-reference override, or
 the environment's default for the resource type.
+
+A dependency with cardinality `MANY` takes a set of resources. It has one entry
+for each resource in the set, and every entry has the same `field`.
 """
 type InstanceDependency {
   "The input handle name that consumes this resource (e.g., `database`)."
@@ -9157,6 +10717,23 @@ type Instance {
   """
   effectiveAttributes: Map!
 
+  """
+  The `project:*`, `environment:*`, and `instance:*` actions that the given
+  group's policies allow on this instance, as `entity:verb` ids sorted
+  alphabetically. `environment:*` actions are decided against the instance's
+  environment.
+
+  Only that group's policies count, as they would for an account in no other
+  group, and a matching deny policy removes the action. Returns a `NOT_FOUND`
+  error when the group is not in this organization.
+
+  Requires the `organization:manageGroups` action.
+  """
+  groupAllowedActions(
+    "The group whose policies are evaluated."
+    groupId: UUID!
+  ): [String!]!
+
   "The version constraint controlling which bundle releases are eligible for deployment. Accepts any value accepted by the `VersionConstraint` scalar: a pinned semver (e.g., `1.2.3`) or a release channel name as listed by `ociRepo.releaseChannels` (e.g., `latest`, `~1.2`, `~1.2+dev`). Round-trips: the value returned here is valid input for the next `updateInstance` mutation."
   version: VersionConstraint!
 
@@ -9180,10 +10757,24 @@ type Instance {
   """
   The bundle version that was last successfully deployed to infrastructure.
 
-  May differ from `resolvedVersion` if the version constraint has been updated
-  but no deployment has occurred yet. Null if the instance has never been deployed.
+  Plans, proposals, and deployments that have not finished or did not succeed
+  do not change this value. May differ from `resolvedVersion` if the version
+  constraint has been updated but no deployment has completed yet. Null if the
+  instance has never been deployed or its infrastructure has been decommissioned.
   """
   deployedVersion: String
+
+  """
+  The bundle version of the last provision that ran, even if it failed, was
+  aborted, or is still running.
+
+  A provision that fails or is aborted can still change the infrastructure, so
+  use this version to match the instance's current state. `deployedVersion` is
+  the version of the last provision that completed. Plans and proposals that
+  have not run do not change this value. Null if no provision has run or the
+  infrastructure has been decommissioned.
+  """
+  lastAppliedVersion: String
 
   """
   The newest bundle version available that satisfies the version constraint
@@ -9288,10 +10879,11 @@ type Instance {
   """
   Dependencies wired into this instance's bundle slots, sorted alphabetically by field.
 
-  Each entry is one filled slot from the bundle's `connections_schema` along
-  with the source object that filled it — a blueprint `Connection`, a
+  Each entry is one resource wired into a slot from the bundle's dependencies,
+  along with the source object that wired it — a blueprint `Connection`, a
   per-instance `RemoteReference`, or an `EnvironmentDefault` from the
-  environment. Unfilled slots are not included.
+  environment. A slot with cardinality `MANY` has one entry for each resource
+  in its set, sorted by resource ID. Unfilled slots are not included.
   """
   dependencies: [InstanceDependency!]!
 
@@ -9595,6 +11187,21 @@ type Environment {
   """
   effectiveAttributes: Map!
 
+  """
+  The `project:*` and `environment:*` actions that the given group's policies
+  allow on this environment, as `entity:verb` ids sorted alphabetically.
+
+  Only that group's policies count, as they would for an account in no other
+  group, and a matching deny policy removes the action. Returns a `NOT_FOUND`
+  error when the group is not in this organization.
+
+  Requires the `organization:manageGroups` action.
+  """
+  groupAllowedActions(
+    "The group whose policies are evaluated."
+    groupId: UUID!
+  ): [String!]!
+
   "When this environment was created (UTC)."
   createdAt: DateTime!
 
@@ -9729,6 +11336,20 @@ type EnvironmentDefaultResource {
     "Pagination cursor returned from a previous response to fetch the next page."
     cursor: Cursor
   ): GroupsPage
+
+  """
+  Alpha: this API can change or be removed at any time, without notice.
+
+  The people on call for the environment that contains the instance that produced this resource. The value is
+  that environment's `md/v1/oncall` stash entry, in the shape of the `environment.oncall` widget in
+  `alphaWidgetCatalog`: an optional `title` and a list of `entries`, each with an optional `name`, `image_url`,
+  `email`, and `handles`.
+
+  Null for **imported** resources and when the environment has no current on-call list. Anyone with
+  `resource:view` on this resource can read this field, even without access to the project that contains the
+  instance, so they know whom to contact.
+  """
+  alphaInstanceOncall: Map
 }
 
 """
@@ -10556,9 +12177,25 @@ type Bundle {
 
   """
   The runtime version this application bundle was built from. `null` when the
-  bundle is not an application.
+  bundle is not an application, or when you cannot view the runtime's
+  repository. `runtimeAccessGroups` then lists the groups that can.
+  `inherited` on each field still says which fields come from the runtime.
   """
   runtime: Bundle
+
+  """
+  The groups whose members can view the repository of the runtime this
+  version was built from. You can read this field even when you cannot view
+  the runtime. When `runtime` is null for you, ask a member of one of these
+  groups for access. Empty when the bundle is not an application.
+  """
+  runtimeAccessGroups(
+    "Sort field and direction. Defaults to name ascending."
+    sort: GroupsSort
+
+    "Pagination cursor returned from a previous response to fetch the next page."
+    cursor: Cursor
+  ): GroupsPage!
 
   "The environment variables and secrets this bundle passes to its workload."
   app: BundleApp!
@@ -11138,7 +12775,30 @@ type CostSample {
 }
 
 """
-Aggregated cloud-provider cost metrics for a project or environment.
+Cloud-provider cost metrics in one currency.
+
+Amounts in different currencies are never converted or added together. Each sample's
+`currency` matches this entry's `currency`, or is null when that sample has no billing data.
+"""
+type CostCurrencySummary {
+  "ISO 4217 currency code for every sample in this entry (e.g., `USD`)."
+  currency: String!
+
+  "Total cost in this currency for the most recent complete billing cycle."
+  lastMonth: CostSample!
+
+  "Average monthly cost in this currency across all available billing cycles."
+  monthlyAverage: CostSample!
+
+  "Total cost in this currency for the most recent 24-hour period."
+  lastDay: CostSample!
+
+  "Average daily cost in this currency over the last 7 days."
+  dailyAverage: CostSample!
+}
+
+"""
+Aggregated cloud-provider cost metrics for a project, environment, or instance.
 
 Cost data is sourced from your cloud provider's billing APIs and refreshed periodically.
 Each metric is a `CostSample` containing an amount and currency. All four metrics are
@@ -11149,19 +12809,26 @@ not yet been ingested.
 - **monthly_average** -- Average monthly spend across all available billing cycles.
 - **last_day** -- Total spend for the most recent 24-hour period.
 - **daily_average** -- Average daily spend over the last 7 days.
+
+Spend in different currencies is never converted or added together. `byCurrency` lists the
+metrics for each currency. The four top-level metrics are the first `byCurrency` entry: the
+currency with the largest last month total.
 """
 type CostSummary {
-  "Total cost for the most recent complete billing cycle."
+  "Total cost for the most recent complete billing cycle, in the currency with the largest last month total."
   lastMonth: CostSample!
 
-  "Average monthly cost across all available billing cycles."
+  "Average monthly cost across all available billing cycles, in the currency with the largest last month total."
   monthlyAverage: CostSample!
 
-  "Total cost for the most recent 24-hour period."
+  "Total cost for the most recent 24-hour period, in the currency with the largest last month total."
   lastDay: CostSample!
 
-  "Average daily cost over the last 7 days."
+  "Average daily cost over the last 7 days, in the currency with the largest last month total."
   dailyAverage: CostSample!
+
+  "Cost metrics for each currency this spend is billed in. Sorted by the largest last month total first, then by currency code. A currency with no last month total sorts after those that have one. Empty when no billing data is available."
+  byCurrency: [CostCurrencySummary!]!
 }
 
 """
@@ -11360,6 +13027,19 @@ input AttributeFilter {
 
   "Return resources whose value for this key matches any string in this list."
   in: [String!]
+}
+
+"""
+Filter by a boolean field.
+
+```graphql
+# Only resources where the field is true
+{ "isPublic": { "eq": true } }
+```
+"""
+input BooleanFilter {
+  "Return only results where this field equals the given boolean value."
+  eq: Boolean
 }
 
 """

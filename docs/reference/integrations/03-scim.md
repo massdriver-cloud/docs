@@ -8,89 +8,86 @@ image: /img/og/integration-scim.png
 
 # SCIM
 
-SCIM (System for Cross-domain Identity Management) is an open standard for automating the exchange of user identity information between identity providers (IdPs) and service providers. It enables your organization to automatically provision, update, and deprovision user accounts in Massdriver based on changes made in your identity provider.
+The SCIM 2.0 integration lets your identity provider (IdP) create, update, and deactivate Massdriver users and groups in your organization.
 
 ## Prerequisites
 
-- An active Massdriver organization
-- An identity provider that supports SCIM 2.0 (e.g., Okta, Azure AD, OneLogin, JumpCloud)
+- An IdP that supports SCIM 2.0, such as Okta, Microsoft Entra ID, OneLogin, or JumpCloud
+- The `organization:manageIntegrations` action
 
 ## Setup
 
-### Step 1: Create the SCIM Integration
+### Step 1: Create the SCIM integration
 
-1. Navigate to your organization's **Integrations** page in Massdriver
-2. Click **Integrate** on the SCIM integration
-3. Select **Token** in the Authentication Type dropdown
+1. Open **Organization settings → Integrations**.
+2. Click **Integrate** on **SCIM**.
+3. Leave **Authentication Type** set to `token`, then click **Add Integration**.
 
-Massdriver provisions a SCIM endpoint and generates a bearer token for authentication.
+Massdriver shows the SCIM base URL (`/scim/v2/orgs/<organization-uuid>` on your Massdriver API host) and a bearer token. The token is shown once. To issue a new token, disable and re-enable the integration.
 
-### Step 2: Configure Your Identity Provider
+### Step 2: Configure your identity provider
 
-Using the values provided by Massdriver, configure SCIM provisioning in your IdP:
+Enter the values in your IdP's SCIM provisioning settings:
 
-| Field | Description | Source |
-| --- | --- | --- |
-| SCIM Endpoint URL | The URL your IdP sends provisioning requests to | Provided after integration creation |
-| Bearer Token | Authentication token for SCIM requests | Provided after integration creation |
+| IdP field | Value |
+| --- | --- |
+| SCIM base URL / tenant URL | The SCIM base URL from step 1 |
+| Bearer token / secret token | The bearer token from step 1 |
 
-Refer to your identity provider's documentation for specific setup instructions:
+Vendor instructions:
 
 - **Okta**: [SCIM Provisioning](https://help.okta.com/en-us/content/topics/apps/apps_app_integration_wizard_scim.htm)
-- **Azure AD**: [SCIM Provisioning](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/use-scim-to-provision-users-and-groups)
+- **Microsoft Entra ID**: [SCIM Provisioning](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/use-scim-to-provision-users-and-groups)
 - **OneLogin**: [SCIM Provisioning](https://onelogin.service-now.com/support?id=kb_article&sys_id=912c3ea0db5b20d0d86e305e0b961932)
 - **JumpCloud**: [SCIM Provisioning](https://support.jumpcloud.com/s/article/getting-started-scim-integration)
 
-### Step 3: Test the Connection
+### Step 3: Test the connection
 
-Most identity providers include a **Test Connection** button in their SCIM configuration. Use this to verify that your IdP can reach the Massdriver SCIM endpoint and authenticate successfully.
+Use your IdP's **Test Connection** button to confirm it can reach the endpoint and authenticate.
 
-## Controlling Which Users Are Provisioned
+## Controlling which users are provisioned
 
-By default, most identity providers will attempt to provision all assigned users to Massdriver. If you only want a subset of your directory to have access, each IdP offers its own mechanism for scoping which users are synced.
+Each IdP has its own way to limit which users it provisions.
 
-### Microsoft Entra ID (Azure AD): Scoping Filters
+### Microsoft Entra ID: scoping filters
 
-Entra ID supports **attribute-based scoping filters** that let you define rules for which users are provisioned. For example, you can provision only users whose `department` equals `Engineering` or whose `userPrincipalName` matches a specific domain.
+Scoping filters provision only users whose attributes match, for example `department` equals `Engineering`, or `userPrincipalName` matches a domain. Configure them under **Provisioning > Mappings** in the enterprise application. Clauses within a filter are ANDed. Filters are ORed: a user who matches any filter is provisioned.
 
-Scoping filters are configured in the **Provisioning > Mappings** section of your enterprise application. Each filter consists of one or more clauses evaluated with AND logic. Multiple filters are evaluated with OR logic — a user matching any filter is provisioned.
+For instructions, see [Scoping users or groups with scoping filters](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts).
 
-Common examples include filtering by department, email domain (via regex on `userPrincipalName`), or employee ID range.
+### Okta: user and group assignments
 
-For full instructions, see [Scoping users or groups with scoping filters](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts).
-
-### Okta: User and Group Assignments
-
-Okta controls provisioning scope through **application assignments**. Only users or groups explicitly assigned to the Massdriver application in Okta will be provisioned.
-
-To scope provisioning, navigate to your Massdriver application in the Okta Admin Console and use the **Assignments** tab to add specific users or groups. Members of assigned groups are automatically provisioned when they are added and deprovisioned when they are removed.
+Okta provisions only users and groups assigned to the Massdriver application on its **Assignments** tab. Members of an assigned group are provisioned when they join it and deprovisioned when they leave it.
 
 For details, see [SCIM app integrations](https://help.okta.com/en-us/content/topics/apps/apps-about-scim.htm).
 
-### OneLogin: Roles and Provisioning Rules
+### OneLogin: roles and provisioning rules
 
-OneLogin controls which users are provisioned based on **application assignments and roles**. Only users assigned to the Massdriver application (directly or via a OneLogin role) are provisioned.
-
-For more granular control, you can use **Rules** under the application's Rules tab. Rules let you filter users by attribute values (e.g., department, role name) and control which subset of users is provisioned or how they are mapped to groups.
+OneLogin provisions users assigned to the Massdriver application directly or through a role. **Rules** on the application's Rules tab filter users by attribute, such as department or role name, and map them to groups.
 
 For details, see [Introduction to User Provisioning](https://onelogin.service-now.com/kb_view_customer.do?sysparm_article=KB0010298).
 
-### JumpCloud: User Group Assignments
+### JumpCloud: user group assignments
 
-JumpCloud scopes SCIM provisioning through **user groups**. Rather than assigning individual users, you assign user groups to the Massdriver application. Only users who are members of the assigned groups will be provisioned.
-
-To configure scoping, navigate to your Massdriver application in the JumpCloud Admin Console, select the **User Groups** tab, and select the groups you want to sync. Users added to or removed from those groups will be provisioned or deprovisioned automatically.
+JumpCloud provisions members of the user groups selected on the Massdriver application's **User Groups** tab. Users added to or removed from those groups are provisioned or deprovisioned.
 
 For details, see [Get Started: SCIM Identity Management](https://jumpcloud.com/support/get-started-identity-management-connectors).
 
-## Supported Operations
+## Supported operations
 
-Once configured, your identity provider can automatically:
+**Users**
 
-- **Create** users in Massdriver when they are assigned in your IdP
-- **Update** user attributes when changes are made in your IdP
-- **Deactivate** users in Massdriver when they are unassigned or deprovisioned in your IdP
-  (see [Seats](#seats))
+- **Create**: adds the user to the organization. An existing Massdriver account with the same identity is reused. The user is not added to any group.
+- **Update**: changes the user's attributes and `active` state.
+- **Deactivate** (`active: false`): releases the user's seat. See [Seats](#seats).
+- **Delete**: removes the user's seat, provisioning record, group memberships, and notes in the organization. The account itself is kept.
+
+**Groups**
+
+- SCIM groups become Massdriver [groups](/platform-operations/security/access-control). Your IdP can create, update, rename, and delete them and change their members.
+- The built-in organization admin group is not exposed over SCIM.
+
+Group membership is what gives a provisioned user access. Grant each group the access it needs in Massdriver.
 
 Massdriver never refuses a SCIM request because the organization has no free seats.
 
@@ -108,12 +105,12 @@ does not.
   must also match it.
 - A user who wants a seat gets one if the organization has a free seat. If every seat is in
   use, the user waits. When a seat becomes free, or when you add seats to your plan, the
-  user who has waited longest gets it. Organization owners get one email each day while
-  users wait.
+  user who has waited longest gets it. When a user has to wait, the organization owner gets
+  an email, at most one every 24 hours.
 - `active: false` releases the user's seat. Their group memberships stay, so when your IdP
   sets `active: true` again, they get their groups back with their seat.
-- A `DELETE` removes the user's seat, provisioning record, and group memberships in that
-  organization. The account itself is retained.
+- A `DELETE` removes the user's seat, provisioning record, group memberships, and notes in
+  that organization. The account itself is retained.
 - If your IdP does not send `active` when it creates a user, the user starts active.
 
 Groups decide what a user can do. A user who holds a seat but is in no group has no access,
@@ -123,7 +120,8 @@ and still uses a seat.
 
 - An invitation does not hold a seat. The invited person gets a seat when they accept, if
   the organization has a free seat. If it does not, the accept fails with a message to
-  contact the organization owner, and the invitation stays so they can accept it later.
+  contact the organization owner, and the invitation stays so they can accept it later. The
+  owner gets the same email as when an identity provider user has to wait.
 - Single sign-on autojoin also needs a free seat.
 - A member who leaves their last group releases their seat. Deleting a group releases the
   seats of members it leaves in no group.
@@ -245,18 +243,21 @@ configuration.
 
 ### Test connection fails
 
-- Verify the SCIM Endpoint URL is entered correctly in your IdP
-- Confirm the Bearer Token has not been modified or truncated
-- Check that your IdP can reach the Massdriver SCIM endpoint (no firewall or network restrictions)
+- Verify the SCIM base URL in your IdP.
+- Confirm the bearer token was not truncated. If it was lost, disable and re-enable the integration to issue a new one.
+- Check that your IdP can reach the endpoint through any firewall.
 
-### Users are not being provisioned
+### Users are not provisioned
 
-- Confirm that users or groups are assigned to the Massdriver application in your IdP
-- Check your IdP's provisioning logs for errors
-- Verify that SCIM provisioning is enabled (not just SSO)
+- Confirm the users or groups are assigned to the Massdriver application in your IdP.
+- Check your IdP's provisioning logs.
+- Confirm SCIM provisioning is turned on in the IdP, not only SSO.
 
-### Too many users are being provisioned
+### Users are provisioned but have no access
 
-- Review the scoping configuration for your identity provider (see [Controlling Which Users Are Provisioned](#controlling-which-users-are-provisioned) above)
-- For Entra ID, add a scoping filter to restrict provisioning to specific departments, domains, or user attributes
-- For Okta, OneLogin, and JumpCloud, verify that only the intended users or groups are assigned to the Massdriver application
+- Users get access only through groups. Confirm your IdP pushes groups, and that those groups have grants in Massdriver.
+- Check that the user holds a seat (`holdsSeat`). See [Seats](#seats).
+
+### Too many users are provisioned
+
+Review your IdP's [scoping](#controlling-which-users-are-provisioned). In Entra ID, add a scoping filter. In Okta, OneLogin, and JumpCloud, assign only the intended users or groups to the application.

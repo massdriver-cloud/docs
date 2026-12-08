@@ -47,6 +47,7 @@ For the fields that every event has, refer to [Event Reference](/platform-operat
 | `environment.created` | An environment was created in a project. |
 | `environment.updated` | The name, description, or settings of an environment changed. |
 | `environment.deleted` | An environment was deleted. |
+| `environment.forked` | An environment was forked from a parent environment, or a fork was forked again to re-apply the parent's values. Each instance got its parent instance's params (except fields the bundle marks not copyable), version, and release strategy, and the parent's environment defaults, secrets, and remote references when the fork asked to copy them. A new fork also sends `environment.created` and `instance.created` for each instance. |
 
 ### `data.entity`
 
@@ -63,6 +64,8 @@ For the fields that every event has, refer to [Event Reference](/platform-operat
 | `attributes` | map | The custom attributes set on the environment. |
 | `project_id` | UUID | The ID of the project. |
 | `created_at`, `updated_at` | time | |
+| `parent_environment` | object | On `environment.forked` only. The parent environment, with the same fields. |
+| `copy_env_defaults`, `copy_secrets`, `copy_remote_references` | boolean | On `environment.forked` only. Whether the fork copied the parent's environment defaults, secrets, and remote references. |
 
 ### `data.attributes`
 
@@ -230,7 +233,7 @@ Secret events have no attributes. To select one instance, use `instance_id`.
 
 ## Stash entry
 
-A [stash](/guides/stash) entry is a key and a value on a project, environment, component, instance, or deployment.
+A [stash](/guides/stash) entry is a key and a value on a project, environment, instance, or deployment.
 
 | Event type | Occurs when |
 |---|---|
@@ -248,7 +251,7 @@ A [stash](/guides/stash) entry is a key and a value on a project, environment, c
 | `immutable` | boolean | `true` when the key cannot be set again until the entry expires or is deleted. |
 | `sensitive` | boolean | `true` when the value is encrypted. |
 | `expires_at` | time or null | When the entry expires. `null` when it has no TTL. |
-| `scope` | object | The entity that holds the entry. `kind` is `project`, `environment`, `component`, `instance`, or `deployment`. `id` is its identifier, or its ID for a deployment. |
+| `scope` | object | The entity that holds the entry. `kind` is `project`, `environment`, `instance`, or `deployment`. `id` is its identifier, or its ID for a deployment. |
 | `value` | string or null | The value. `null` when the entry is sensitive. |
 | `data` | object or null | The value parsed as JSON, for a `json` entry. `null` when the entry is sensitive. |
 | `updated_at` | time | |
@@ -267,14 +270,14 @@ The attributes of the entity that holds the entry. For a deployment's entry, the
       "id": "9e4c2a7b-1d3f-4b6e-8a0c-5f2d7b9e1c34",
       "key": "md/v1/health",
       "label": "Health",
-      "format": "text",
+      "format": "json",
       "immutable": false,
       "sensitive": false,
       "expires_at": "2026-11-24T06:54:03Z",
       "updated_at": "2026-11-24T06:44:03Z",
       "scope": { "kind": "instance", "id": "api-prod-database" },
-      "value": "degraded",
-      "data": null
+      "value": "{\"state\": \"degraded\"}",
+      "data": { "state": "degraded" }
     },
     "actor": {
       "service_account_id": "c3e9a7b2-5d1f-4a8e-b6c0-9f2d4e7a1b85",
@@ -299,6 +302,6 @@ The attributes of the entity that holds the entry. For a deployment's entry, the
 
 | To send | Events | Condition |
 |---|---|---|
-| Health changes to `down` | `stash_entry.set` | `.data.entity.key == "md/v1/health" and .data.entity.value == "down"` |
+| Health changes to `down` | `stash_entry.set` | `.data.entity.key == "md/v1/health" and .data.entity.data.state == "down"` |
 | Banners in production | `stash_entry.set` | `.data.entity.key == "md/v1/banner" and .data.attributes["md-environment"] == "prod"` |
 | Entries deleted by a person | `stash_entry.deleted` | `.data.actor.account_id != null` |

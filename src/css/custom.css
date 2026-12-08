@@ -118,9 +118,103 @@
   color: var(--ifm-font-color-base);
 }
 
-/* Code blocks */
-[data-theme='dark'] .prism-code {
-  background-color: #1e1e1e;
+/* Code blocks: framed like the diagrams, with a header strip for the title or language */
+:root {
+  --md-code-bg: #f6f8f7;
+  --md-code-header-bg: #eef1ef;
+  --md-code-border: var(--ifm-color-emphasis-300);
+  --md-code-label: var(--ifm-color-emphasis-600);
+  --docusaurus-highlighted-code-line-bg: rgba(46, 133, 85, 0.1);
+}
+
+[data-theme='dark'] {
+  --md-code-bg: #141517;
+  --md-code-header-bg: #1c1d20;
+  --md-code-border: #34363a;
+  --md-code-label: #8b929b;
+  --docusaurus-highlighted-code-line-bg: rgba(37, 194, 160, 0.12);
+}
+
+.theme-code-block {
+  position: relative;
+  border: 1px solid var(--md-code-border);
+  border-radius: 8px;
+  box-shadow: none;
+  overflow: hidden;
+  --ifm-pre-background: var(--md-code-bg);
+}
+
+.theme-code-block .prism-code {
+  background-color: var(--md-code-bg) !important;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.theme-code-block pre {
+  border-radius: 0;
+}
+
+/* Header strip: file name on the left, language on the right */
+.theme-code-block > div[class*='codeBlockTitle'] {
+  background: var(--md-code-header-bg);
+  border-bottom: 1px solid var(--md-code-border);
+  padding: 0.4rem 0.9rem 0.4rem 1rem;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--ifm-font-family-monospace);
+  min-height: 1.1rem;
+}
+
+.code-header__file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ifm-font-color-base);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.code-header__lang {
+  color: var(--ifm-color-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Highlighted lines get a primary rule on the left */
+.theme-code-block-highlighted-line {
+  box-shadow: inset 3px 0 0 var(--ifm-color-primary);
+}
+
+/* Copy and wrap buttons */
+.theme-code-block button[class*='copyButton'],
+.theme-code-block button[class*='wordWrapButton'] {
+  background: var(--md-code-header-bg);
+  border: 1px solid var(--md-code-border);
+  border-radius: 6px;
+  color: var(--md-code-label);
+}
+
+.theme-code-block button[class*='copyButton']:hover,
+.theme-code-block button[class*='wordWrapButton']:hover {
+  color: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+}
+
+/* Inline code */
+:not(pre) > code {
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background-color: var(--ifm-color-emphasis-100);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 88%;
 }
 
 /* Tables */

@@ -9,23 +9,21 @@ sidebar_label: Custom Resource Type
 
 # Crafting Custom Resource Types
 
-This guide walks through creating your own resource type in Massdriver, for when the existing types do not cover what you need. For a primer on what resources and resource types are, see the [Resources & Resource Types](/concepts/resources-and-types) concepts page.
+Create a resource type when no existing type describes the data your bundles exchange. See [Resources & Resource Types](/concepts/resources-and-types) for the concepts.
 
-A resource type is authored as a `massdriver.yaml` in its own directory, published to your organization's catalog as a versioned OCI artifact, and referenced from bundles by name and version.
+A resource type is a `massdriver.yaml` in its own directory. It is published to a repository in your organization as a versioned OCI artifact, and bundles reference it by name and version.
 
 ## Step 1: Check whether one already exists
 
-Look through the Massdriver [resource types GitHub repo](https://github.com/massdriver-cloud/artifact-definitions/tree/main/definitions/artifacts) first. For Massdriver service accounts, Kubernetes clusters, WireGuard tunnels, and event destinations, install the [Massdriver resource types](/bundle-development/dependencies-resources/massdriver-resource-types). If nothing there fits, write your own.
+Check these first:
 
-:::tip Bootstrap Your Resource Types
-
-If you're setting up a self-hosted Massdriver instance, check out the **[Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog)**. It includes example resource types for common infrastructure patterns (networks, databases, storage) that you can customize for your organization. This is a great starting point for designing your platform's resource type contracts before implementing infrastructure code.
-
-:::
+- [Massdriver resource types](/bundle-development/dependencies-resources/massdriver-resource-types): Massdriver service accounts, Kubernetes clusters, WireGuard tunnels, and event destinations.
+- The [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog/tree/main/resource-types): networks, databases, object storage, and workloads, to customize for your organization.
+- The [cloud resource types](https://github.com/massdriver-cloud/artifact-definitions/tree/main/definitions/artifacts), such as `aws-iam-role`, in raw JSON schema format. Convert them with `mass resource-type convert`.
 
 ## Step 2: Create the resource type
 
-Use the [Massdriver CLI](/reference/cli/overview) to create the repository in your catalog:
+Create the repository with the [Massdriver CLI](/reference/cli/overview):
 
 ```bash
 mass resource-type create my-resource-type
@@ -70,11 +68,11 @@ If you already have a resource type as a raw JSON schema, convert it rather than
 mass resource-type convert ./my-resource-type.json
 ```
 
-`convert` writes a `massdriver.yaml` alongside the schema and pulls any inlined instruction and export content back out into referenced files. It writes a placeholder `version` — set a real one before you publish.
+`convert` writes a `massdriver.yaml` next to the schema and moves inlined instruction and export content into referenced files. It writes a placeholder `version`; set a real one before you publish.
 
 ## Step 3: Shape the schema
 
-Structure the schema to match your infrastructure abstraction. Group related properties, and mark secrets with `$md.sensitive: true` so their values are masked in API responses and the UI.
+Group related properties, and mark secrets with `$md.sensitive: true` so their values are masked in API responses and the UI.
 
 ```yaml massdriver.yaml
 name: my-resource-type
@@ -163,9 +161,9 @@ schema:
 mass resource-type publish ./my-resource-type
 ```
 
-Publishing is immutable. Once `1.0.0` exists it cannot be overwritten, so anything pinned to it keeps resolving to what it resolved to the first time. Bump `version` in `massdriver.yaml` for each change, following [semantic versioning](/bundle-development/publishing/versioning) — adding a required field to the payload is a breaking change for every bundle that consumes it, so it needs a major bump.
+A published version cannot be overwritten. Once `1.0.0` exists, anything pinned to it keeps resolving to the same document. Bump `version` in `massdriver.yaml` for each change, following [semantic versioning](/bundle-development/publishing/versioning). Adding a required field to the payload breaks every bundle that consumes the type, so it needs a major version. To iterate without a new version, publish a development release with `--development`.
 
-The published artifact carries the `massdriver.yaml`, the readme, the changelog, the icon, and the instruction and export files the `massdriver.yaml` references. A referenced file that does not exist, or that resolves outside the directory, fails the publish.
+The published artifact holds the `massdriver.yaml`, the readme, the changelog, the icon, and the instruction and export files that `massdriver.yaml` references. A referenced file that does not exist, or that resolves outside the directory, fails the publish.
 
 ## Step 5: Confirm it published
 
@@ -176,17 +174,11 @@ mass resource-type pull my-resource-type@1.0.0
 
 ## Step 6: Use it in a bundle
 
-Name the resource type and the versions you accept in the bundle's `massdriver.yaml`. `resources` is what the bundle produces; `dependencies` is what it consumes.
-
-:::tip Recommended: Omit Organization Prefix
-When referencing resource types from your own organization, you can omit the organization prefix. Massdriver will automatically use your organization's resource types. This keeps your bundle configuration cleaner and more portable.
-:::
+Name the resource type and the versions you accept in the bundle's `massdriver.yaml`. `resources` is what the bundle produces; `dependencies` is what it consumes. Resource types resolve within your organization, so omit the organization prefix.
 
 ```yaml massdriver.yaml
 resources:
   my_resource:
-    # Recommended: omit the org prefix for your own resource types
-    # Also valid: acme/my-resource-type@1.0.0
     resource_type: my-resource-type@1.0.0
     required: true
 ```
@@ -202,14 +194,13 @@ dependencies:
 
 See [Version Resolution](/bundle-development/dependencies-resources/version-resolution) for the accepted range forms and how a range is matched at deploy time.
 
-Produce the resource from your OpenTofu module:
+Produce the resource from your OpenTofu module with the provider's [`massdriver_resource`](https://registry.terraform.io/providers/massdriver-cloud/massdriver/latest/docs/resources/resource):
 
-```hcl src/_artifacts.tf
-resource "massdriver_artifact" "my_resource" {
-  field                = "my_resource"
-  provider_resource_id = my_dummy_resource.main.id
-  name                 = "My Resource ${var.md_metadata.name_prefix}"
-  artifact = jsonencode(
+```hcl src/resources.tf
+resource "massdriver_resource" "my_resource" {
+  field = "my_resource"
+  name  = "My Resource ${var.md_metadata.name_prefix}"
+  resource = jsonencode(
     {
       infrastructure = {
         foo = my_dummy_resource.main.foo
@@ -232,17 +223,13 @@ resource "massdriver_artifact" "my_resource" {
 }
 ```
 
-> The OpenTofu provider resource is named `massdriver_artifact` for backwards compatibility. It produces a Massdriver resource.
-
 Run `mass bundle lint` and `mass bundle build` to check the bundle, then `mass bundle publish` to publish it.
 
 ## Customizing Massdriver
 
 ### Customizing Onboarding
 
-Massdriver lets you customize the onboarding experience for cloud credentials and other resource types. Onboarding instructions, UI labels, and icons are declared in the `massdriver.yaml`, so you can give users step-by-step guidance when they add a new credential.
-
-The onboarding panel on the right side of the **Import Resource** dialog — shown below for the `aws-iam-role` type — is rendered from the `ui.instructions` array. Each instruction has a `label` and a `path` to a markdown file, so you can walk users through CLI commands, console clicks, or a one-click flow.
+The instructions panel in the **Import Resource** dialog, shown below for `aws-iam-role`, is rendered from `ui.instructions`. Each instruction has a `label` and a `path` to a markdown file.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/importing-resources.webm" type="video/webm" />
@@ -274,9 +261,7 @@ schema:
   properties: {}
 ```
 
-Instruction content and icons are files in the resource type's directory. They are packaged into the published artifact by `mass resource-type publish`, so nothing has to be base64-encoded or inlined into the schema.
-
-See a real-world example of onboarding instructions in the [aws-iam-role resource type](https://github.com/massdriver-cloud/artifact-definitions/blob/main/definitions/artifacts/aws-iam-role.json#L20).
+`mass resource-type publish` packages the instruction files into the published artifact. For a full example, see the [`massdriver-kubernetes-cluster` resource type](https://github.com/massdriver-cloud/massdriver-resource-types/tree/main/massdriver-kubernetes-cluster).
 
 ### Customizing the import form
 
@@ -311,7 +296,7 @@ Massdriver stores `ui.schema` as-is and returns it from the `uiSchema` field on 
 
 ### Offering a downloadable file
 
-`exports` gives users a download button on the resource, rendering a [Liquid](https://shopify.github.io/liquid/) template against the resource's data:
+`exports` adds a download button to the resource. The file is a [Liquid](https://shopify.github.io/liquid/) template rendered with `artifact.id` and `artifact.payload`, the resource's data:
 
 ```yaml massdriver.yaml
 exports:
@@ -322,15 +307,15 @@ exports:
 ```
 
 ```liquid exports/dotenv.liquid
-DATABASE_HOST={{ artifact.authentication.hostname }}
-DATABASE_PORT={{ artifact.authentication.port }}
-DATABASE_USER={{ artifact.authentication.username }}
-DATABASE_PASSWORD={{ artifact.authentication.password }}
+DATABASE_HOST={{ artifact.payload.authentication.hostname }}
+DATABASE_PORT={{ artifact.payload.authentication.port }}
+DATABASE_USER={{ artifact.payload.authentication.username }}
+DATABASE_PASSWORD={{ artifact.payload.authentication.password }}
 ```
 
-### Customizing the resource types that can be defaulted in an environment
+### Environment defaults and canvas display
 
-Massdriver environments support environment default resources — credentials, networks, or DNS zones that are shared across multiple bundles. Any resource type appears as a selectable **Resource Type** in the **Environment Defaults** dialog, so users can pin a default for that type without wiring it into every bundle. The recording below shows a Kubernetes Cluster default being set for an environment.
+An [environment default](/guides/sharing-infrastructure#using-environment-defaults) fills a resource type for every instance in an environment. Any resource type can be chosen in the **Environment Defaults** dialog. The recording shows a Kubernetes cluster default being set.
 
 <video controls loop muted playsInline width="100%">
   <source src="/img/screenshots/set-env-default-kubernetes.webm" type="video/webm" />
@@ -338,17 +323,17 @@ Massdriver environments support environment default resources — credentials, n
 
 **Relevant fields:**
 
-- `ui.connectionOrientation`: How resources of this type appear on the canvas. `link` lets users draw lines to connect bundles to the resource. `environmentDefault` shows the resource only as a default, not as a connectable box. For example, SREs might draw lines to a shared Kubernetes cluster while developers only see it as a default.
-- `ui.environmentDefaultGroup`: Groups the type with others in the environment defaults panel. The group named `credentials` holds cloud credential types, which the UI separates from the rest.
+- `ui.connectionOrientation`: `link` lets users draw links to the resource on the canvas. `environmentDefault` shows it only as an environment default.
+- `ui.environmentDefaultGroup`: Groups the type with others in the environment defaults panel. Types in the `credentials` group are cloud credentials, which the UI lists separately.
 
 **References:**
 
 - [Resource Type Spec](/bundle-development/dependencies-resources/resource-type-spec) — the complete `massdriver.yaml` field reference
 - [Version Resolution](/bundle-development/dependencies-resources/version-resolution) — how a version range picks a resource at deploy time
-- [Open source resource types](https://github.com/massdriver-cloud/artifact-definitions)
+- [Massdriver resource types](https://github.com/massdriver-cloud/massdriver-resource-types)
 
 ## Publishing a raw JSON schema
 
-`mass resource-type publish` still accepts a raw JSON or YAML schema file, the format that predates `massdriver.yaml`, and prints a deprecation warning. That path will be removed in a future release.
+`mass resource-type publish` still accepts a raw JSON or YAML schema file, the format before `massdriver.yaml`, and prints a deprecation warning. Support will be removed.
 
 A raw schema carries no version of its own. It is stored as the resource type's unversioned `0.0.0` document, cannot be pinned by version, and cannot be pulled back down. Run `mass resource-type convert` to move one to `massdriver.yaml`.

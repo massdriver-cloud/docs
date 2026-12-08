@@ -5,14 +5,14 @@ title: Customizing Cloud Support
 sidebar_label: Customizing Cloud Support
 ---
 
-To enable cloud deployments in Massdriver—whether self-hosted or managed—you’ll need resource types that represent your cloud credentials.
+Deploying to a cloud requires a [resource type](/concepts/resources-and-types) for that cloud's credentials. Users import credentials of that type and set them as [environment defaults](/guides/sharing-infrastructure#using-environment-defaults), and bundles declare the type as a dependency.
 
-In self-hosted environments, you must publish these definitions yourself to onboard each cloud provider. In the managed version of Massdriver, we pre-install the core definitions (AWS, Azure, GCP) for you. However, you can still customize your authentication strategy or extend support to additional providers like Oracle, OVH, or other internal platforms.
+On Massdriver Cloud, the AWS, Azure, and GCP credential types are installed for you. On a self-hosted installation, publish them yourself. Either way, you can publish your own types to change how a cloud authenticates or to add providers such as Oracle, OVH, or internal platforms.
 
-## 🔍 What Are Resource Types?
+A credential type's `massdriver.yaml` sets:
 
-[Resource types](/concepts/resources-and-types) are schema files that describe how structured data—like a cloud credential, Kubernetes configuration, or an ETL pipeline—should be validated, visualized in the UI, and connected to provisioning workflows. These definitions power the resource system, enabling teams to plug and play infrastructure building blocks securely and consistently.
+- the schema of the credential, which generates the **Import Resource** form
+- the import instructions shown next to the form (`ui.instructions`)
+- how the type appears on the canvas and in the environment defaults dialog (`ui.connectionOrientation`, `ui.environmentDefaultGroup`; the `credentials` group is listed separately)
 
-In both managed and self-hosted environments, resource types shape the Massdriver experience: they define how cloud credentials are onboarded, how services are linked, and how deployment data is standardized across environments. When a Massdriver instance starts up, these definitions populate the cloud onboarind flows, canvas defaults sidebar, and the connections between infrastructure bundles on your canvs.
-
-Check out the [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog?tab=readme-ov-file#-platforms) for quick start platform configurations.
+See [Custom Resource Types](/guides/custom-resource-type) for the format. The [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog/tree/main/platforms) has credential types for AWS, Azure, GCP, DigitalOcean, Kubernetes, OVH, Scaleway, Snowflake, UpCloud, and Vercel.

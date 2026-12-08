@@ -5,7 +5,7 @@ title: Self-Hosted Deployment Identity Tokens
 sidebar_label: Deployment Identity Tokens
 ---
 
-A self-hosted Massdriver server can sign [deployment identity tokens](/platform-operations/security/deployment-identity-tokens) for your deployments. This page shows how to turn them on in the Helm chart and how cloud trust setup differs from Massdriver Cloud. For the token format, levels, and bundle configuration, see [Deployment Identity Tokens](/platform-operations/security/deployment-identity-tokens).
+A self-hosted Massdriver server can sign [deployment identity tokens](/platform-operations/security/deployment-identity-tokens) for your deployments. Turn them on in the Helm chart, then set up cloud trust with your own issuer. The token format, levels, and bundle configuration are the same as on Massdriver Cloud.
 
 Identity tokens are off until you give the chart a signing key. Without a signing key, deployments get no token files and the discovery paths return `404`.
 

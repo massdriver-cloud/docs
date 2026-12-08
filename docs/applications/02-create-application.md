@@ -10,14 +10,14 @@ image: /img/og/applications-create.png
 
 Before getting started you'll need:
 
-* [Massdriver CLI](https://github.com/massdriver-cloud/mass/releases)
-* [Service Account key](/platform-operations/security/service-accounts)
+* The [Mass CLI](/reference/cli/overview), configured with your organization ID and an access token
+* `repo:pull` on the runtime's repository
 * A containerized application. Quick start application examples are available [here](https://github.com/massdriver-cloud/application-examples#source-code-for-example-applications).
 * A runtime in your organization. This guide uses a runtime named `kubernetes-deployment`. Use the name of a runtime that your organization publishes.
 
 :::
 
-You'll write one `massdriver.yaml`, publish it, and have a bundle your teammates can drop onto any project. The [runtime](/applications) your platform team publishes already holds the IaC. Your application bundle holds only what is specific to your service: the databases and queues it uses, its environment variables, and its secrets.
+You write one `massdriver.yaml`, publish it, and get a bundle that can be added to any project. The [runtime](/applications) your platform team publishes already holds the IaC. Your application bundle holds only what is specific to your service: the databases and queues it uses, its environment variables, and its secrets.
 
 First, make a directory for the application bundle and add a `massdriver.yaml`:
 
@@ -77,7 +77,7 @@ The `app` block of an application bundle accepts three keys:
 
 The runtime can also have its own envs and secrets. The application inherits them and cannot change them. Your envs and secrets are added to the runtime's. Each name must be new. If you use the name of a runtime env or secret, the build fails.
 
-`app.envs` takes [jq](https://jqlang.github.io/jq/manual/) expressions that read from `.params` and `.dependencies`.
+`app.envs` takes [jq](https://jqlang.github.io/jq/manual/) expressions that read from `.params` and `.dependencies`. `.connections` is a deprecated alias for `.dependencies`.
 
 ### Environment Variable Examples
 
@@ -102,7 +102,7 @@ Secrets are automatically converted to environment variables. More on secrets [b
 
 :::info
 
-The structure of each resource type is documented [in the artifact-definitions repo](https://github.com/massdriver-cloud/artifact-definitions/tree/main/definitions/artifacts) (the GitHub repository name retains its legacy form).
+`mass resource-type get <name>` prints a resource type's schema, which shows the paths you can read from a dependency.
 
 :::
 
@@ -116,7 +116,7 @@ app:
 
 ### Secret Examples
 
-Each secret you declare gets a field in the instance's configuration, where someone sets it. At deploy time it becomes an environment variable with the same name. `app.envs` expressions cannot read secrets.
+Each secret you declare gets a field on the instance's **Secrets** tab, where someone sets it. At deploy time it becomes an environment variable with the same name. `app.envs` expressions cannot read secrets.
 
 Set `required: true` to block deployments until the secret is set.
 
@@ -163,17 +163,18 @@ mass bundle build
 
 The merged bundle is in `.massdriver/build/`.
 
-Publish it:
+Create the application's repository once, then publish:
 
 ```shell
+mass bundle create k8s-phoenix-chat-example
 mass bundle publish
 ```
 
-You should see a success message. On any project canvas, open the **Bundles** panel and search for the bundle name — `k8s-phoenix-chat-example` — and it'll be in the results.
+On a project canvas, open the bundles drawer and search for `k8s-phoenix-chat-example`.
 
-Click the bundle to add it to the project. Give the component a friendly **Component Name** (e.g. `Checkout Service`) and a short **Component ID** (the first segment of every instance identifier the bundle creates). Connect it to the Kubernetes cluster and PostgreSQL instances it depends on, configure the **Config** tab, and click **Provision** — or follow [Deploy](/applications/deploy) for the full walk-through.
+Drag the bundle onto the canvas. Give the component a **Component Name** (for example `Checkout Service`) and a short **Component ID**, which becomes part of every instance ID, such as `<project>-<environment>-<component ID>`. Link it to the Kubernetes cluster and PostgreSQL components it depends on, fill in the **Config** tab, and click **Deploy**. [Deploy an Application](/applications/deploy) walks through it.
 
-If you would like to automatically publish your application bundle in CI/CD, see the [GitHub Actions guide](/platform-operations/ci-cd/github-action).
+To publish the application from CI/CD, see the [GitHub Actions guide](/platform-operations/ci-cd/github-action).
 
 :::info
 

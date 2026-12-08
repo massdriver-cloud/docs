@@ -7,13 +7,10 @@ sidebar_label: Changing Attributes
 
 # Changing Custom Attributes
 
-Your attribute structure changes as your organization does. A team is renamed, a
-domain is retired, a tier is added. This page covers what happens to your
-policies, your grants, and your naming convention when you add a value, remove a
-value, delete an attribute, or change whether one is required.
-
-See [Access Control](/platform-operations/security/access-control) for what
-custom attributes are and how they cascade.
+What happens to policies, grants, and the naming convention when you add or
+remove a custom attribute value, delete an attribute, or make one required. See
+[Access Control](/platform-operations/security/access-control) for how custom
+attributes cascade.
 
 ## Changes never change who has access
 
@@ -61,7 +58,7 @@ the removal is accepted.
 Once removed:
 
 - The value disappears from the dropdown. Nobody can set it on anything new.
-- Projects, environments, components, and bundles **already tagged with it keep
+- Projects, environments, components, and repositories **already tagged with it keep
   the value**. They stay editable, and everything else about them can be changed
   without touching the attribute.
 - To clear an old value, set the attribute to one of the current values, or
@@ -104,7 +101,7 @@ the policy, or the policy grants nothing.
 later edit repeats.
 
 Marking an attribute required does not block edits to projects, environments,
-components, or bundles that already exist without it, and it does not backfill
+components, or repositories that already exist without it, and it does not backfill
 them. If you need every existing entity tagged, tag them — marking the attribute
 required will not do it, and a policy conditioned on it will not match them
 until you do.

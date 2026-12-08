@@ -6,189 +6,127 @@ sidebar_label: Creating Your Own Bundle
 image: /img/og/getting-started-creating-bundles.png
 ---
 
-Welcome to part 3 of the Massdriver getting started guide! In the previous guides, you learned how to [deploy bundles](01-deploying-first-bundle.md) (part 1) and [connect them together](02-connecting-bundles.md) (part 2). Now you'll learn how to create your own Massdriver bundle from an existing OpenTofu/Terraform module - a common workflow when adopting Massdriver with existing infrastructure code.
+This guide turns an existing OpenTofu module into a bundle, then improves its params schema so the form validates input and needs fewer fields.
 
-## What You'll Learn
+You will learn:
 
-By the end of this guide, you'll understand:
+- How to create a bundle from a template and an existing module
+- How `mass bundle import` turns module variables into params
+- How to replace naming params with `md_metadata.name_prefix`
+- How to constrain params with `enum`, `minimum`, `maximum`, and `$md.immutable`
 
-✅ **Creating bundles from existing IaC** - Converting Terraform modules to Massdriver bundles  
-✅ **Parameter generation** - How module variables become bundle parameters  
-✅ **Rich UI configuration** - Adding validation, enums, and user-friendly forms  
-✅ **Massdriver metadata** - Using injected context instead of manual parameters  
-✅ **Advanced validation** - Creating robust parameter schemas with constraints  
-✅ **Bundle refinement** - Improving the user experience through better configuration  
+The example module demonstrates common patterns:
 
-## Understanding the Existing Module
+- Resource naming from project, environment, and application names
+- Password generation with configurable complexity
+- Encryption key creation
+- Port assignment within a range
+- Availability zone selection by region
 
-Before creating a bundle, let's examine the Terraform module in the `module` directory. This module demonstrates common infrastructure patterns:
+## Step 1: Get the example module
 
-- **Resource naming** with project and environment context and uniqueness
-- **Password generation** with configurable complexity
-- **Encryption key creation** for security
-- **Port assignment** within specified ranges
-- **Availability zone selection** based on region
+The example module is in the [`getting-started`](https://github.com/massdriver-cloud/getting-started) repository. Clone it next to the catalog:
 
-Now let's see how this module can become a Massdriver bundle.
+```bash
+git clone https://github.com/massdriver-cloud/getting-started.git
+```
 
-## Step 1: Bundle Creation
+The module is in `getting-started/03-creating/module`. It has `main.tf`, `variables.tf`, and `outputs.tf`, and creates only `random` resources.
 
-Let's create a new bundle from the existing module using the Massdriver CLI.
+## Step 2: Create the bundle
 
-### Navigate to the Directory
+From the catalog root, point the CLI at the catalog's bundle templates and create a bundle from the `opentofu` template. `-p` copies the module's files into the bundle's `src/` directory in place of the template's `main.tf`:
 
-1. Change to the `03-creating` directory:
+```bash
+export MASSDRIVER_TEMPLATES_PATH="$PWD/templates"
 
-    ```bash
-    cd 03-creating
-    ```
+mass bundle new \
+  --name my-first-bundle \
+  --description "Part 3 of the getting started guide" \
+  --template-name opentofu \
+  --output-directory my-first-bundle \
+  --params-directory ../getting-started/03-creating/module
+```
 
-### Start the Bundle Creation Wizard
+The bundle has this layout:
 
-1. Run the bundle creation command:
+```
+my-first-bundle/
+├── massdriver.yaml   # Bundle configuration
+├── operator.md       # Runbook shown in the UI
+├── icon.svg
+└── src/
+    ├── main.tf       # From the module
+    ├── variables.tf  # From the module
+    ├── outputs.tf    # From the module
+    ├── providers.tf  # From the template
+    └── resources.tf  # From the template, for massdriver_resource
+```
 
-    ```bash
-    mass bundle new
-    ```
+### Replace the template's params with the module's variables
 
-2. The wizard will guide you through the setup process. Provide these responses:
+The template's `massdriver.yaml` has example params (`instance_name`, `instance_count`, and others) that the module does not use. Open `my-first-bundle/massdriver.yaml` and replace the `params` and `ui` blocks with:
 
-    **Bundle Name:**
-    ```
-    ✔ Name: my-first-bundle
-    ```
+```yaml
+params:
+  required: []
+  properties: {}
 
-    **Description:**
-    ```
-    ✔ Description: Step 3 of Massdriver's getting started guide
-    ```
+ui:
+  ui:order:
+    - "*"
+```
 
-    **Template Selection:**
-    Use the arrow keys to select `opentofu-module`:
-    ```
-    ✔ opentofu-module
-    ```
+Then import the module's variables as params:
 
-    **Existing Module Path:**
-    This will copy the module files into the bundle, and convert the `variable` declarations into `params`. Point to the `module` directory:
-    ```
-    ✔ Path to an existing Terraform/OpenTofu module to generate a bundle from, leave blank to skip: module
-    ```
+```bash
+mass bundle import --all my-first-bundle
+```
 
-    **Connections:**
-    To keep things simple we won't add any connections to this bundle, so just press Enter:
-    ```
-    ✔ Connection (leave blank to finish): 
-    ```
+`mass bundle import` reads the variables declared in each step's IaC and adds each one that is not already a param to `params`. Without `--all` it asks about each variable.
 
-    **Output Directory:**
-    Accept the default:
-    ```
-    ✔ Output directory: massdriver
-    ```
+## Step 3: Build and publish
 
-3. The CLI will process the module and create your bundle:
+```bash
+mass bundle build my-first-bundle
+```
 
-    ```
-    Importing params from module...
-    Params schema imported successfully.
-    Bundle "my-first-bundle" created successfully at path "massdriver"
-    ```
-
-### Examine the Generated Bundle
-
-1. Look at the directory structure that was created:
-
-    ```
-    massdriver/
-    ├── massdriver.yaml          # Bundle configuration with generated params
-    ├── src/                     # Your module code
-    │   ├── main.tf             # Copied from module/main.tf
-    │   ├── variables.tf        # Copied from module/variables.tf
-    │   ├── outputs.tf          # Copied from module/outputs.tf
-    │   ├── _artifacts.tf       # Generated artifact stub (not needed for this example)
-    │   └── _providers.tf       # Generated provider configuration
-    └── operator.md             # Bundle documentation template
-    ```
-
-2. **Notice**: Your module files have been copied to the `src` directory
-3. **Examine**: The `massdriver.yaml` file contains auto-generated parameters matching your module variables
-
-## Step 2: Build and Examine the Bundle
-
-### Generate Massdriver Variables
-
-1. From the `massdriver` directory, build the bundle:
-
-    ```bash
-    cd massdriver
-    mass bundle build
-    ```
-
-2. **Notice**: A new file `src/_massdriver_variables.tf` was created
-3. **Important**: This file contains the `md_metadata` variable that Massdriver injects into every deployment. It contains useful, contextual information about the bundle at deployment time. We'll use some of these values later in the guide.
-
-:::tip Variable Generation
-
-Running `mass bundle build` will actually generate variables for **all** the params in the `massdriver.yaml` file if they don't exist. The reason `_massdriver_variables.tf` only contains `md_metadata` is because variable declarations already exist for all of the other params. If you delete a variable declaration from `variables.tf` (but not from params) and run `mass bundle build` again, you'll see the deleted variable generated in `_massdriver_variables.tf`.
-
-:::
-
-### Examine the Metadata Variable
-
-Look at `src/_massdriver_variables.tf`:
+`mass bundle build` writes `src/_massdriver_variables.tf`. It declares a variable for each param and dependency that the IaC does not already declare. The module declares all of its variables in `variables.tf`, so the generated file holds only `md_metadata`, the deployment metadata Massdriver passes to every deployment:
 
 ```hcl
 variable "md_metadata" {
   type = object({
-    default_tags = object({...})
-    deployment = object({...})
-    name_prefix = string      # This is key for our improvements!
-    observability = object({...})
-    # ... other metadata fields
+    default_tags = map(string)
+    deployment = object({ ... })
+    name_prefix = string
+    observability = object({ ... })
+    # ...
   })
 }
 ```
 
-The `name_prefix` field contains `<project>-<environment>-<package>-<random-suffix>` - perfect for resource naming!
+`name_prefix` is the instance's name prefix. With the default naming convention it is `<project>-<environment>-<component>-<suffix>`. See [Naming convention](/concepts/organization-settings#naming-convention).
 
-### Publish and Test the Initial Bundle
+Create the bundle's repository and publish it:
 
-1. Publish the bundle to see the auto-generated form:
+```bash
+mass bundle create my-first-bundle
+mass bundle publish my-first-bundle
+```
 
-    ```bash
-    mass bundle publish
-    ```
+Add the bundle to your environment's canvas and open its **Config** tab. Every module variable is a form field.
 
-2. In the Massdriver UI:
-   - Drag the bundle onto the canvas and give it a name
-   - Click on the bundle to view the configuration form
-   - **Notice**: All module variables became form fields
+## Step 4: Improve the params
 
-You now have a working bundle that will deploy the OpenTofu module we provided earlier. However, there are a number of small improvements we can make to improve the user experience of configuring and deploying this bundle.
+Edit `my-first-bundle/massdriver.yaml` and the files in `my-first-bundle/src`.
 
-## Step 3: Improve the Bundle Configuration
+### Replace the naming variables
 
-Let's had back into the code and modify the bundle to improve usability.
+The module names resources from `app_name`, `environment`, and `project_name`. `md_metadata.name_prefix` already carries the project, environment, and component, so these params only add form fields and room for inconsistent names.
 
-### Remove Redundant Naming Variables
-
-The module uses the variables `app_name`, `environment`, and `project_name` for resource naming, but Massdriver provides this automatically through `md_metadata.name_prefix`. Swapping to `md_metadata.name_prefix` has numerous benefits:
-
-* Remove fields from the UI form, reducing configuration requirements
-* Prevent misconfigurations by users specifying improper values
-* Enforce consistent naming patterns
-
-Let's remove these unnecessary variables and swap to `md_metadata.name_prefix`.
-
-1. **Open** `massdriver.yaml`
-2. **Remove** these three parameters from the `params`:
-   - `app_name`
-   - `environment`
-   - `project_name`
-3. **Remove** them from the `required` array at the bottom of the `params`
-4. **Remove** them from the `variables.tf` file
-5. **Update** `src/main.tf` to use the metadata instead:
+1. Remove `app_name`, `environment`, and `project_name` from `params.properties` and from `params.required`.
+2. Remove them from `src/variables.tf`.
+3. Use the name prefix in `src/main.tf`:
 
     ```hcl
     resource "random_id" "server_id" {
@@ -197,9 +135,9 @@ Let's remove these unnecessary variables and swap to `md_metadata.name_prefix`.
     }
     ```
 
-### Add Enum Validation for Encryption Key
+### Restrict the encryption key length
 
-Let's say our system only supports specific key lengths for encryption - in this case 16, 32 and 64 bytes. Let's use an `enum` to make sure the user can't use an invalid length. Let's also clean up the `title` field in all these examples to be more human readable:
+Allow only 16, 32, and 64 byte keys with an `enum`, and give the field a readable `title`:
 
 ```yaml
 encryption_key_length:
@@ -207,12 +145,12 @@ encryption_key_length:
   description: Length of encryption key in bytes
   title: Encryption Key Length
   type: number
-  enum: [16, 32, 64]  # Only allow valid values
+  enum: [16, 32, 64]
 ```
 
-### Improve Password Configuration
+### Make the password secure by default
 
-Booleans default to `false` unless specified otherwise, which means all these password options will default to `false`. We don't want our users to have to "opt-in" to a secure password, we want to make it safe by default. Let's make it so all of the password options default to `true`. Let's also enforce a `minimum` and `maximum` length to make sure the password is secure and valid.
+Without a `default`, the form leaves the boolean options unchecked. Default each to `true`, and bound the length with `minimum` and `maximum`:
 
 ```yaml
 password_config:
@@ -221,7 +159,7 @@ password_config:
     include_lower:
       title: Include Lowercase
       type: boolean
-      default: true  # Default to secure
+      default: true
     include_numeric:
       title: Include Numeric
       type: boolean
@@ -237,8 +175,8 @@ password_config:
     length:
       title: Length
       type: number
-      minimum: 8    # Enforce minimum security
-      maximum: 64   # Reasonable maximum
+      minimum: 8
+      maximum: 64
       default: 16
   required:
   - include_lower
@@ -250,9 +188,9 @@ password_config:
   type: object
 ```
 
-### Constrain Port Range
+### Constrain the port range
 
-Let's make it so we have a specific port range for our application by setting `minimum` and `maximum` contraints. Let's also set the `default` so users don't have to guess the appropriate ranges:
+Bound both ports to 8000–9000 and set defaults:
 
 ```yaml
 port_range:
@@ -277,9 +215,9 @@ port_range:
   type: object
 ```
 
-### Add Region Validation
+### Restrict the region
 
-If you check the `main.tf` file, you'll see in the `locals` block that `var.region` is used to look up valid availability zones.
+`main.tf` looks up availability zones by region:
 
 ```hcl
 locals {
@@ -290,7 +228,7 @@ locals {
 }
 ```
 
-This means that there are only 2 acceptable values for the region: `us-east-1` and `us-west-2`. Let's make `region` an enum to make sure our users can't specify a bad region. Let's also mark this field as `immutable` since changing regions in the cloud is always a destructive action.
+Only `us-east-1` and `us-west-2` work, so make `region` an `enum`. Changing a region replaces the infrastructure, so also mark it `$md.immutable`:
 
 ```yaml
 region:
@@ -299,12 +237,12 @@ region:
   title: AWS Region
   type: string
   enum: ["us-east-1", "us-west-2"]
-  $md.immutable: true  # Prevent changes after deployment
+  $md.immutable: true
 ```
 
-### Validate Zone Count
+### Bound the zone count
 
-The availability zone arrays in the `locals` block were of lengths 4 and 6. This means we should set a `maximum` on the `zone_count` to 4, to make sure users can't choose a value larger than the length of the shortest array. We should also set a `minimum` of 2, to make sure there is always high availability.
+The shorter zone list has 4 entries, so set `maximum: 4`. Set `minimum: 2` to keep the deployment highly available:
 
 ```yaml
 zone_count:
@@ -312,13 +250,13 @@ zone_count:
   description: Number of zones to select
   title: Zone Count
   type: number
-  minimum: 2  # Require high availability
-  maximum: 4  # Safe maximum
+  minimum: 2
+  maximum: 4
 ```
 
-### Final Parameter Schema
+### Final params
 
-Your completed `params` section should look like this:
+The finished `params` block:
 
 ```yaml
 params:
@@ -404,57 +342,23 @@ params:
   - zone_count
 ```
 
-## Step 4: Test the Improved Bundle
+## Step 5: Test the improved bundle
 
-### Republish and Deploy
+Publish again. The bundle's version is `0.0.0`, which can be republished:
 
-1. Publish the improved bundle:
+```bash
+mass bundle publish my-first-bundle
+```
 
-    ```bash
-    mass bundle publish
-    ```
+Reopen the instance's **Config** tab:
 
-### Examine the Enhanced UI
+- The naming fields are gone.
+- **Encryption Key Length** and **AWS Region** are dropdowns.
+- Fields have readable titles and safe defaults.
+- A maximum port of 9500 or a password length of 4 fails validation.
 
-1. In the Massdriver UI, reopen the configuration panel on the bundle to view the changes
-2. **Notice the improvements:**
-   - **Cleaner form** - Naming fields are removed
-   - **Dropdown menus** - Enum fields become select boxes
-   - **Better titles** - User-friendly field names
-   - **Default values** - Form pre-populated with safe defaults
-   - **Validation** - Invalid configurations are prevented
+Click **Deploy**. The `random_id` prefix comes from `md_metadata.name_prefix`.
 
-### Test Validation
+## Next
 
-Try these scenarios to see validation in action:
-
-- **Invalid port range**: Set max port to 9500 - you'll see an error
-- **Weak password**: Try setting password length to 4 - validation prevents it
-- **Invalid key length**: The dropdown only shows valid encryption key sizes
-- **Region constraints**: Only supported regions appear in the dropdown
-
-### Deploy Successfully
-
-1. Configure the bundle with valid settings
-2. Click **Deploy**
-3. **Notice**: The deployment uses `md_metadata.name_prefix` for consistent naming
-
-## Key Takeaways
-
-⚡ **Existing modules convert easily** - The CLI automates most of the conversion process  
-✨ **Parameter refinement improves UX** - Better titles, validation, and defaults create user-friendly forms  
-🏷️ **Massdriver metadata reduces complexity** - Use injected context instead of manual parameters  
-🛡️ **Validation prevents errors** - JSON Schema constraints catch configuration mistakes early  
-🔒 **Immutable fields prevent accidents** - Critical settings can be locked after deployment  
-
-## What's Next?
-
-Congratulations! You've successfully created a Massdriver bundle from an existing Terraform module and enhanced it with rich validation and user experience improvements.
-
-Check out some of our other guides for more advanced topics.
-
-## Need Help?
-
-- 📄 [Documentation](https://docs.massdriver.cloud)
-- 💬 [Community Slack](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA)
-- 🐛 [Report Issues](https://github.com/massdriver-cloud/getting-started/issues)
+[Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata) covers the rest of `md_metadata`.

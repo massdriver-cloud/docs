@@ -21,6 +21,12 @@ Resources represent infrastructure outputs and connections in Massdriver. They c
   -h, --help   help for resource
 ```
 
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
+```
+
 ### SEE ALSO
 
 * [mass](/cli/commands/mass)	 - Massdriver Cloud CLI
@@ -28,5 +34,6 @@ Resources represent infrastructure outputs and connections in Massdriver. They c
 * [mass resource delete](/cli/commands/mass_resource_delete)	 - Delete a resource
 * [mass resource download](/cli/commands/mass_resource_download)	 - Download an resource in the specified format
 * [mass resource get](/cli/commands/mass_resource_get)	 - Get an resource from Massdriver
+* [mass resource grant](/cli/commands/mass_resource_grant)	 - Manage sharing grants on a resource
 * [mass resource list](/cli/commands/mass_resource_list)	 - List resources
 * [mass resource update](/cli/commands/mass_resource_update)	 - Update an imported resource

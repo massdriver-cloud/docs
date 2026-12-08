@@ -8,32 +8,21 @@ image: /img/og/integrations.png
 
 # Integrations
 
-Massdriver integrations connect your cloud accounts to enable cost tracking, resource monitoring, and other platform features.
+Integrations connect Massdriver to your cloud accounts and identity provider.
 
-## Available Integrations
+| Integration | Provider | Purpose |
+|-------------|----------|---------|
+| [AWS Cost and Usage Reports](./aws-cost-and-usage-reports) | AWS | Cost per instance from Cost and Usage Reports |
+| [Azure Cost Management Exports](./azure-cost-management-exports) | Azure | Cost per instance from Cost Management exports |
+| [SCIM](./scim) | Okta, Microsoft Entra ID, any SCIM 2.0 client | Provision users and groups from your identity provider |
 
-### Cost Management
+An organization has at most one integration of each type. Managing integrations requires the `organization:manageIntegrations` action.
 
-| Integration | Cloud Provider | Description |
-|-------------|----------------|-------------|
-| [AWS Cost and Usage Reports](./aws-cost-and-usage-reports) | AWS | Collect detailed billing data from AWS using Cost and Usage Reports |
-| [Azure Cost Management Exports](./azure-cost-management-exports) | Azure | Collect cost data from Azure using Cost Management Exports |
+## Cost integrations
 
-## How Integrations Work
+1. Apply the OpenTofu module for the integration from the [integrations repository](https://github.com/massdriver-cloud/integrations). It creates the storage, the report or export, and a least-privilege identity for Massdriver.
+2. Enter the module's outputs under **Organization settings → Integrations**, or pass them to the `createIntegration` mutation.
+3. Massdriver checks that it can reach the storage and enables the integration.
+4. Massdriver collects cost data every 24 hours and attributes each cost to an instance by its `md-instance` tag.
 
-1. **Provision Cloud Resources** - Run the OpenTofu module provided for each integration to create the necessary cloud resources (storage, reports, IAM roles)
-2. **Configure Integration** - Provide the outputs from OpenTofu to Massdriver via the API or UI
-3. **Enable Integration** - Massdriver validates access to your resources and begins collecting data
-4. **Automated Collection** - Data is collected automatically on a daily schedule
-
-## Prerequisites
-
-All integrations require:
-
-- An active Massdriver organization
-- Access to your cloud provider account with permissions to create resources
-- [OpenTofu](https://opentofu.org/) or Terraform installed locally
-
-## OpenTofu Modules
-
-Each integration has an OpenTofu module available in the [Massdriver Integrations repository](https://github.com/massdriver-cloud/integrations). These modules create all necessary cloud resources with minimal permissions following the principle of least privilege.
+The cost modules need an account that can create the resources, and [OpenTofu](https://opentofu.org/) or Terraform.

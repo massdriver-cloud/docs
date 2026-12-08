@@ -47,18 +47,18 @@ mass deployment compare 1111... 2222... -o json
 mass deployment compare <source-deployment-id> <target-deployment-id> [flags]
 ```
 
-### Examples
-
-```
-mass deployment compare 1111... 2222...
-```
-
 ### Options
 
 ```
       --all             Show unchanged params too (default shows only differences)
   -h, --help            help for compare
   -o, --output string   Output format (text or json) (default "text")
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

@@ -41,18 +41,18 @@ mass instance orphan api-prod-db --delete-state
 mass instance orphan <project>-<env>-<manifest> [flags]
 ```
 
-### Examples
-
-```
-mass instance orphan api-prod-db --force
-```
-
 ### Options
 
 ```
       --delete-state   Also delete the remote Terraform/OpenTofu state files (irreversible)
   -f, --force          Skip confirmation prompt
   -h, --help           help for orphan
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

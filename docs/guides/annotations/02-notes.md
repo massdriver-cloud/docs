@@ -11,16 +11,20 @@ sidebar_label: Notes
 This feature is alpha. Names, fields, and behavior can change or be removed at any time without notice.
 :::
 
-A note is text that you write in [Liquid](https://shopify.github.io/liquid/). Massdriver puts stash values into the text, then shows the result as markdown.
+A note is text that you write in [Liquid](https://shopify.github.io/liquid/). Massdriver puts [stash](/guides/stash) values into the text, then shows the result as markdown. Only you can see your notes. For a step-by-step example, see [Pin a note](/guides/annotations#pin-a-note).
 
 ## Where a note shows
 
-| Pinned to | Shows on |
-|---|---|
-| A project | The project header, next to the project name |
-| An environment | The canvas legend |
-| An instance | The instance's node on the canvas |
-| A line between two instances | The line on the canvas |
+| Pinned to | How to pin it | Shows on |
+|---|---|---|
+| A project | On the project page, click **+** next to the project name | The project header, as a pin |
+| An environment | Right-click an empty part of the canvas and choose **Pin note** | The canvas legend, as a card |
+| An instance | Right-click the instance node and choose **Pin note** | The instance node, as a pin |
+| A line between two instances | Right-click the line and choose **Pin note** | The line, as a pin |
+
+The note editor has a **Show on** checkbox for the place in the table, a **Note** field, a **Preview** of the result, and a list of stash keys. Click **Pin** to save the note. To change a note, open it with its edit button and click **Save**.
+
+A note's text is at most 4,096 bytes. The server rejects a longer note.
 
 ## Stash values
 
@@ -38,7 +42,7 @@ The namespaces you can use depend on where the note is pinned.
 |---|---|
 | A project | `project` |
 | An environment | `project`, `environment` |
-| An instance | `project`, `environment`, `component`, `instance` |
+| An instance | `project`, `environment`, `instance` |
 | A line | `project`, `environment`, `source`, `destination` |
 
 On a line, `source` is the instance at the start of the line and `destination` is the instance at the end.
@@ -47,7 +51,7 @@ Each namespace also has an `id`, such as `{{ instance.id }}`.
 
 ### Insert a value from the editor
 
-The note editor lists the keys in each stash. Choose a stash in the **Stash** list, for example **Instance**, **Component**, **Environment**, or **Project**. Click a key to insert its value tag. A JSON entry also shows a button for each top-level field. Click a field to insert a tag for that field, such as `{{ instance.stash["md/v1/traffic"].rps }}`.
+The note editor lists the keys in each stash. Choose a stash in the **Stash** list, for example **Instance**, **Environment**, or **Project**. Click a key to insert its value tag. A JSON entry also shows a button for each top-level field. Click a field to insert a tag for that field, such as `{{ instance.stash["md/v1/traffic"].rps }}`. A field whose name is not a plain identifier uses bracket access, such as `{{ instance.stash["stats"]["p95-ms"] }}`.
 
 ### Text and JSON entries
 
@@ -138,10 +142,33 @@ The `--ttl 300` flag deletes the entry after 5 minutes. When the writer stops, t
 
 Pin to an environment.
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing-dev.oncall "Dana Smith"
 mass alpha stash set billing-dev.runbook "https://wiki.example.com/billing/runbook"
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "oncall" {
+  environment = "billing-dev"
+  key         = "oncall"
+  value       = "Dana Smith"
+}
+
+resource "massdriver_stash_entry" "runbook" {
+  environment = "billing-dev"
+  key         = "runbook"
+  value       = "https://wiki.example.com/billing/runbook"
+}
+```
+
+</TabItem>
+</Tabs>
 
 ```liquid
 ### billing dev
@@ -153,9 +180,31 @@ mass alpha stash set billing-dev.runbook "https://wiki.example.com/billing/runbo
 
 Pin to a project.
 
+<Tabs groupId="interface" defaultValue="cli">
+<TabItem value="cli" label="CLI">
+
 ```bash
 mass alpha stash set billing.release/train '{"name": "2026.48", "cutoff": "2026-11-28T17:00:00Z", "captain": "Lee"}' --format json
 ```
+
+</TabItem>
+<TabItem value="terraform" label="Terraform">
+
+```hcl
+resource "massdriver_stash_entry" "release_train" {
+  project = "billing"
+  key     = "release/train"
+  format  = "JSON"
+  value = jsonencode({
+    name    = "2026.48"
+    cutoff  = "2026-11-28T17:00:00Z"
+    captain = "Lee"
+  })
+}
+```
+
+</TabItem>
+</Tabs>
 
 ```liquid
 {% assign train = project.stash["release/train"] %}

@@ -6,80 +6,67 @@ sidebar_label: Bundles
 image: /img/og/concepts-bundles.png
 ---
 
-A **bundle** is a reusable, versioned definition of cloud infrastructure or application components. It encapsulates infrastructure-as-code (IaC) modules, their configuration schemas, dependencies, outputs, deployment logic, and policy-as-code into a single, composable unit.
+A **bundle** is a reusable, versioned definition of cloud infrastructure or an application component. It packages infrastructure-as-code (IaC), the schema of its configuration, the resources it consumes and produces, its deployment steps, and its policy-as-code into one unit.
 
-Bundles solve a fundamental problem in cloud infrastructure management: how to create, share, and compose infrastructure components while maintaining type safety, security, and operational best practices. Instead of managing raw IaC code and ad-hoc configuration, bundles provide a structured contract that defines:
+A bundle's `massdriver.yaml` declares:
 
-- **What inputs are required** (parameters and connections)
-- **What outputs are produced** (resources)
-- **How to deploy** (provisioning steps)
-- **How to configure applications** (secrets, environment variables, IAM policies)
-- **What policies are enforced** (policy-as-code validations)
+- **Inputs**: params, and the dependencies it takes from other bundles
+- **Outputs**: the resources it produces
+- **Deployment**: the provisioning steps
+- **Application configuration**: environment variables and secrets
+- **Policies**: policy-as-code validations
 
-## Bundles make Infrastructure-as-Code adoption scalable
+Operations teams encode architecture, security policy, and best practice into bundles. Developers configure and deploy them from a form, without writing IaC or waiting on a CI pipeline.
 
-Modern teams struggle with complex cloud setups, slow provisioning, and DevOps bottlenecks. Traditional IaC workflows require developers to author Terraform, Helm, or other infrastructure code, push to Git, and wait for CI pipelines to execute—a process that leads to long code review cycles and a steep learning curve for those not deeply familiar with cloud internals. This slows down innovation and creates friction between fast-moving development needs and the safeguards of operations.
+## Principles
 
-Many organizations attempt to implement self-service infrastructure via ad-hoc scripts or internal platforms, but these typically demand significant engineering effort (e.g., building custom frontends and backends) or still rely on heavy gatekeeping in CI/CD. The result is inconsistent practices, misconfigurations, and "shadow IT" where developers bypass official processes, causing configuration drift and compliance issues.
+### Validation before deployment
 
-Bundles address these challenges by providing a safe self-service framework that lets operations teams encode best practices, security policies, and cloud architecture patterns into ready-to-use modules, while developers get a simple interface to deploy what they need. This means developers can move fast without breaking things, because guardrails are built-in. By eliminating unnecessary red tape and providing an easier interface than even cloud consoles, bundles make the compliant path the path of least resistance—preventing configuration drift and errors at the source.
+The bundle's params schema validates every input before a deployment starts.
 
-## Bundle Principles
+### Typed composition
 
-### Bundle-Centric Architecture
+Resource types are the contract between bundles. A component that expects a Redis resource cannot be linked to one that produces PostgreSQL. Compatibility is checked when the link is drawn, before anything deploys.
 
-Bundles encapsulate best practices, validations, policies, and resource contracts so mistakes can't propagate downstream. When you use a bundle, you're not just deploying code—you're deploying a complete, validated configuration that has been tested and proven.
+### No standing pipelines
 
-### Proactive Guardrails
+Each deployment is an ephemeral run of the bundle. There is no per-module CI pipeline to maintain.
 
-Invalid, insecure, or out-of-policy configurations are impossible to express. Issues are prevented up front rather than caught in review. The bundle schema validates all inputs before deployment begins.
+### Consistent environments
 
-### Pipeline-Free Automation
+Every environment in a project is built from the same bundles and the same validation rules. Environments differ in param values and can run different bundle versions.
 
-Ephemeral, on-demand workflows replace permanent IaC pipelines, eliminating pipeline sprawl and the maintenance burden that comes with it. Each deployment is a fresh execution based on the bundle definition.
+### Single purpose
 
-### Type-Safe Infrastructure Composition
+A bundle serves one use case, not a whole cloud service. Prefer `AWS RDS MySQL` to `AWS RDS`, and `S3 Logging Bucket` or `CDN` (S3 and CloudFront) to `S3 Bucket`. Single-purpose bundles compose better and are easier to maintain.
 
-Resource type schemas and connection contracts ensure components are compatible before they're ever deployed. You can't connect a PostgreSQL database to a component expecting a Redis connection—the system validates compatibility at design time.
+### Bring your own IaC
 
-### The Compliant Path is the Easiest Path
+Use OpenTofu, Terraform, Helm, Bicep, or another IaC tool. The IaC stays in your repositories.
 
-Developers get a simple, visual, self-service workflow that naturally adheres to ops policies and standards. The bundle enforces compliance by design.
+### No lock-in
 
-### Environment Consistency by Design
+Infrastructure runs in your cloud accounts. You own the IaC and its state. Bundles are published as OCI artifacts.
 
-Every environment is created from the same validated bundle definitions conceptually, eliminating drift and configuration divergence. While environments may use different bundle versions, they all follow the same bundle structure and validation rules, with environment-specific parameter values.
+## Lifecycle
 
-### Single-Purpose Design
+### Develop
 
-A Massdriver bundle typically serves a single purpose rather than abstracting an entire cloud service. Instead of generic modules like `AWS RDS`, bundles are designed around the use case a software engineer is looking for, like `AWS RDS MySQL`. In Massdriver, we advise against bundles like 'S3 Bundle' and instead suggest bundles like 'S3 Logging Bucket' or 'CDN' (using S3 & CloudFront). This approach ensures bundles are composable, maintainable, and aligned with actual engineering needs.
+1. Create the bundle with `mass bundle new`, from a template or from scratch. See [Bundle Templates](/bundle-development/publishing/bundle-templates).
+2. Write the `massdriver.yaml`: params, dependencies, resources, and steps.
+3. Publish a development release with `mass bundle publish --development` and deploy it to a test environment.
 
-### Bring Your Own IaC
+### Publish
 
-Use Terraform, OpenTofu, Helm, Bicep, or any other IaC tool. Massdriver adds guardrails, validation, and orchestration without locking you into a DSL. Your IaC code remains in your repositories, under your control.
+Each bundle has its own OCI repository in your organization's catalog. Create it once with `mass bundle create <name>`, then publish versions to it with `mass bundle publish`. Published versions are immutable. See [Versioning](/bundle-development/publishing/versioning).
 
-### No Lock-In
+An instance can pin an exact version or follow a release channel such as `~1` or `latest`. An instance on a release channel picks up the newest matching release on its next deployment.
 
-Infrastructure runs in your cloud accounts, bundles are open specifications, and you retain full ownership of IaC code and state. Bundles are stored in OCI-compatible registries and can be used independently of the platform.
+### Deploy
 
-## Bundle Lifecycle
-
-### Development
-
-1. **Create** a bundle repository with your IaC code using the Massdriver CLI, or start from a template in the [Bundle Template Library](https://www.massdriver.cloud/templates)
-2. **Define** the `massdriver.yaml` file with schemas and configuration
-3. **Test** using Development Releases: publish to a development release and test against ephemeral infrastructure
-
-### Publishing
-
-1. **Publish** a versioned bundle to the Massdriver registry. Stable semantic version releases automatically upgrade all active infrastructure modules when they pass plans and scans.
-
-### Deployment
-
-1. **Add** the bundle to an environment canvas from the bundle sidebar
-2. **Configure** parameters and connections with proactive guardrails
-3. **Deploy** to an environment
-4. **Get back to writing software** - Your infrastructure is provisioned in minutes, not days
+1. Add the bundle to a project as a component.
+2. Configure its params and link its dependencies.
+3. Deploy it to an environment.
 
 ## Related Documentation
 

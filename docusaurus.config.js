@@ -24,7 +24,7 @@ module.exports = {
     announcementBar: {
       id: 'agentic_infra',
       content:
-        "🤖 &nbsp;New post! <a target='_blank' rel='noopener noreferrer' href='https://www.massdriver.cloud/blogs/development-environments-for-agentic-infrastructure'>Development Environments for Agentic Infrastructure</a>",
+        "🤖 &nbsp;New post! <a target='_blank' rel='noopener noreferrer' href='https://www.massdriver.cloud/blogs/development-environments-for-agentic-infrastructure'>Development Environments for Agentic Infrastructure</a> &nbsp;·&nbsp; ▶️ &nbsp;<a target='_blank' rel='noopener noreferrer' href='https://youtu.be/nsqf4TMQ2-E'>Topology builder demo</a>",
       // backgroundColor: 'var(--ifm-color-primary-lightest)',
       // textColor: '#091E42',
       isCloseable: false
@@ -37,7 +37,9 @@ module.exports = {
       }
     ],
     prism: {
-      additionalLanguages: ['yaml', 'hcl', 'shell-session']
+      theme: require('./src/theme/prismThemes').light,
+      darkTheme: require('./src/theme/prismThemes').dark,
+      additionalLanguages: ['yaml', 'hcl', 'shell-session', 'docker', 'ini', 'bicep']
     },
     navbar: {
       title: '',

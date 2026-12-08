@@ -31,16 +31,16 @@ mass component unlink ecomm-db.authentication ecomm-app.database
 mass component unlink <from-component>.<from-field> <to-component>.<to-field> [flags]
 ```
 
-### Examples
-
-```
-mass component unlink ecomm-db.authentication ecomm-app.database
-```
-
 ### Options
 
 ```
   -h, --help   help for unlink
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

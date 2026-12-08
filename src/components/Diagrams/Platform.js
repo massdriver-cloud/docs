@@ -230,3 +230,76 @@ export function ProvisionerIdentityChain() {
     </Figure>
   );
 }
+
+export function DataFlow() {
+  const rows = [30, 106, 182, 258];
+  const inputs = [
+    ["STASH", "mass alpha stash set", "API, Terraform provider"],
+    ["IMPORTED RESOURCES", "mass resource create", "UI, API, Terraform"],
+    ["CONFIG & DEPLOYMENTS", "mass instance deploy", "UI, API, CI pipelines"],
+    ["ALARM STATES", "alarm webhook URL", "CloudWatch, Alertmanager"],
+  ];
+  const outputs = [
+    ["EVENT DESTINATIONS", "HTTP  Slack", "ServiceNow  PagerDuty"],
+    ["SUBSCRIPTIONS", "GraphQL over WebSocket", "the UI updates live"],
+    ["API & CLI READS", "queries, mass get/list", "auditLogs"],
+    ["RESOURCE EXPORTS", "mass resource download", "exportResource"],
+  ];
+  return (
+    <Figure
+      uid="data-flow"
+      width={720}
+      height={440}
+      label="Into Massdriver: stash entries, imported resources, instance configuration and deployments, and alarm states from cloud monitoring. Massdriver records every change as an event, resolves dependencies, and queues deployments. A deployment receives params, dependencies, secrets, and a token, and sends back resources, stash entries, status, and logs. Out of Massdriver: event destinations, GraphQL subscriptions, API and CLI reads, and resource exports."
+    >
+      <Label x={8} y={18} kind="heading" anchor="start">IN</Label>
+      <Label x={262} y={18} kind="heading" anchor="start">MASSDRIVER</Label>
+      <Label x={512} y={18} kind="heading" anchor="start">OUT</Label>
+
+      {inputs.map(([h, b, m], i) => (
+        <g key={h}>
+          <Box x={8} y={rows[i]} w={200} h={64} lines={[["heading", h], ["body", b], ["muted", m]]} />
+          <Arrow tone="Accent" d={`M 208 ${rows[i] + 32} L 260 ${rows[i] + 32}`} />
+        </g>
+      ))}
+
+      <Box
+        x={262}
+        y={30}
+        w={196}
+        h={292}
+        tone="well"
+        top={40}
+        lines={[
+          ["name", "records"],
+          ["muted", "every change as one event"],
+          ["muted", "in the audit log"],
+          ["body", " "],
+          ["name", "resolves"],
+          ["muted", "dependencies from links,"],
+          ["muted", "defaults, remote refs"],
+          ["body", " "],
+          ["name", "queues"],
+          ["muted", "one running deployment"],
+          ["muted", "per instance"],
+        ]}
+      />
+
+      {outputs.map(([h, b, m], i) => (
+        <g key={h}>
+          <Arrow tone="Accent" d={`M 458 ${rows[i] + 32} L 510 ${rows[i] + 32}`} />
+          <Box x={512} y={rows[i]} w={200} h={64} tone={i === 0 ? "accent" : "surface"} lines={[["heading", h], ["body", b], ["muted", m]]} />
+        </g>
+      ))}
+
+      <Arrow tone="Accent" d="M 320 322 L 320 366" />
+      <Label x={312} y={342} kind="accentSmall" anchor="end">params, dependencies,</Label>
+      <Label x={312} y={356} kind="accentSmall" anchor="end">secrets, token</Label>
+      <Arrow tone="Accent" d="M 400 368 L 400 324" />
+      <Label x={408} y={342} kind="accentSmall" anchor="start">resources, stash,</Label>
+      <Label x={408} y={356} kind="accentSmall" anchor="start">status, logs</Label>
+
+      <Box x={262} y={368} w={196} h={64} tone="accent" lines={[["heading", "DEPLOYMENT"], ["body", "your bundle's IaC"], ["muted", "in the provisioner"]]} />
+    </Figure>
+  );
+}

@@ -47,12 +47,12 @@
     },
     {
       "source": "/getting-started/onboarding",
-      "destination": "/getting-started/prerequisites",
+      "destination": "/getting-started/overview",
       "permanent": true
     },
     {
       "source": "/guides/self-hosted-install",
-      "destination": "/self-hosted/install",
+      "destination": "/platform-operations/self-hosted/install",
       "permanent": true
     },
     {
@@ -62,12 +62,12 @@
     },
     {
       "source": "/integrations/aws-cost-and-usage-reports",
-      "destination": "/reference/integrations/aws-cost-reports",
+      "destination": "/reference/integrations/aws-cost-and-usage-reports",
       "permanent": true
     },
     {
       "source": "/integrations/azure-cost-management-exports",
-      "destination": "/reference/integrations/azure-cost-management",
+      "destination": "/reference/integrations/azure-cost-management-exports",
       "permanent": true
     },
     {
@@ -78,6 +78,21 @@
     {
       "source": "/guides/custom-artifact-definition",
       "destination": "/guides/custom-resource-type",
+      "permanent": true
+    },
+    {
+      "source": "/guides/bundle-templates",
+      "destination": "/bundle-development/publishing/bundle-templates",
+      "permanent": true
+    },
+    {
+      "source": "/guides/bundle-yaml-spec",
+      "destination": "/bundle-development/bundle-yaml-spec",
+      "permanent": true
+    },
+    {
+      "source": "/guides/module-patterns",
+      "destination": "/bundle-development/publishing/module-patterns",
       "permanent": true
     },
     {
@@ -113,6 +128,121 @@
     {
       "source": "/workflows/:path*",
       "destination": "/continuous-delivery/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/artifacts",
+      "destination": "/concepts/resources-and-types",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/artifact-definitions",
+      "destination": "/concepts/resources-and-types",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/artifacts-and-definitions",
+      "destination": "/concepts/resources-and-types",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/manifests",
+      "destination": "/concepts/components-instances-deployments",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/packages",
+      "destination": "/concepts/components-instances-deployments",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/manifests-packages-deployments",
+      "destination": "/concepts/components-instances-deployments",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/targets",
+      "destination": "/concepts/projects-and-environments",
+      "permanent": true
+    },
+    {
+      "source": "/guides/import-artifact",
+      "destination": "/guides/import-resource",
+      "permanent": true
+    },
+    {
+      "source": "/guides/artifacts",
+      "destination": "/concepts/resources-and-types",
+      "permanent": true
+    },
+    {
+      "source": "/guides/artifact-definition-yaml-spec",
+      "destination": "/bundle-development/dependencies-resources/resource-type-spec",
+      "permanent": true
+    },
+    {
+      "source": "/guides/artifact-definitions/understanding-artifact-definitions",
+      "destination": "/concepts/resources-and-types",
+      "permanent": true
+    },
+    {
+      "source": "/guides/artifacts/custom-artifact-definition",
+      "destination": "/guides/custom-resource-type",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_artifact",
+      "destination": "/cli/commands/mass_resource",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_artifact_import",
+      "destination": "/cli/commands/mass_resource_create",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package",
+      "destination": "/cli/commands/mass_instance",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_configure",
+      "destination": "/cli/commands/mass_instance_deploy",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_create",
+      "destination": "/cli/commands/mass_instance",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_deploy",
+      "destination": "/cli/commands/mass_instance_deploy",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_destroy",
+      "destination": "/cli/commands/mass_instance_destroy",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_export",
+      "destination": "/cli/commands/mass_instance_export",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_get",
+      "destination": "/cli/commands/mass_instance_get",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_patch",
+      "destination": "/cli/commands/mass_instance_deploy",
+      "permanent": true
+    },
+    {
+      "source": "/cli/commands/mass_package_version",
+      "destination": "/cli/commands/mass_instance_version",
       "permanent": true
     }
   ]

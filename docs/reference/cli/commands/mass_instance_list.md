@@ -32,12 +32,6 @@ mass instance list ecomm-prod
 mass instance list <project>-<env> [flags]
 ```
 
-### Examples
-
-```
-mass instance list ecomm-prod
-```
-
 ### Options
 
 ```
@@ -46,6 +40,12 @@ mass instance list ecomm-prod
   -o, --output string   Output format (table, json) (default "table")
       --repo string     Filter by OCI repo name (matches all versions of a bundle)
       --status string   Filter by lifecycle status (initialized, provisioned, decommissioned, failed)
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

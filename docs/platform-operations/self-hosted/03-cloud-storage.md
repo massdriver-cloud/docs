@@ -11,7 +11,7 @@ Massdriver requires blob storage for several key functions:
 
 Argo Workflows also requires blob storage, but only for [**workflow artifact storage**](https://argo-workflows.readthedocs.io/en/latest/walk-through/artifacts/) (not to be confused with [Massdriver resources](/concepts/resources-and-types)).
 
-By default, Massdriver installs and configures [MinIO](https://www.min.io/) for all these use cases. However for **production** Massdriver installations, we strongly recommend using **cloud object storage** instead of the included MinIO instance. Cloud object storage provides higher durability, richer configuration options and easier data browsing and inspection.
+By default, the chart installs [MinIO](https://www.min.io/) for all of these. For production, use cloud object storage instead: it is more durable, more configurable, and easier to inspect.
 
 :::warning Data Migration
 
@@ -87,7 +87,7 @@ massdriver:
 
 ### Configuring S3Proxy with EKS IRSA
 
-S3 Proxy also supports using dynamic role binding via service accounts
+S3Proxy can also use an IAM role through the service account:
 
 ```yaml
 massdriver:
@@ -265,7 +265,7 @@ After migrating your data and updating your Helm configuration, verify the migra
 
 1. **Test Massdriver access:**
    - Deploy the updated Helm chart
-     - `helm upgrade massdriver massdriver/massdriver -n massdriver -f custom-values.yaml`
+     - `helm upgrade massdriver massdriver/massdriver -n massdriver -f values-custom.yaml`
    - Check s3proxy logs for successful connections
      - `kubectl logs -n massdriver deployment/massdriver-s3proxy`
    - Verify no authentication or permission errors in the logs
@@ -293,7 +293,7 @@ massdriver:
 
 Then upgrade your Helm release:
 ```bash
-helm upgrade massdriver massdriver/massdriver -n massdriver -f custom-values.yaml
+helm upgrade massdriver massdriver/massdriver -n massdriver -f values-custom.yaml
 ```
 
 Your original MinIO data will still be available if you haven't deleted the MinIO PVCs.
@@ -318,7 +318,7 @@ Your original MinIO data will still be available if you haven't deleted the MinI
 
 :::warning Argo Workflows
 
-Argo Workflows depends on MinIO for artifact storage by default. [If you wish to remove MinIO entirely, **make sure you update Argo Workflows to use another solution for artifact storage!!!**](https://argo-workflows.readthedocs.io/en/latest/configure-artifact-repository/)
+Argo Workflows depends on MinIO for artifact storage by default. Before you remove MinIO, [configure another artifact repository for Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/configure-artifact-repository/).
 
 :::
 
@@ -326,7 +326,7 @@ After successfully migrating to cloud storage and verifying everything works:
 
 ### Option 1: Leave MinIO Installed
 
-By default Argo Workflows uses MinIO for short term workflow storage during deployments. MinIO doesn't consume significant resources, and is well suited for this task. If you wish to continue using MinIO for Argo Workflows, you can stop here as your migration is complete!
+By default, Argo Workflows uses MinIO for short-term workflow storage during deployments. MinIO uses few resources. To keep it for Argo Workflows, stop here.
 
 ### Option 2: Disable MinIO but Keep Data
 

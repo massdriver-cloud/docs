@@ -6,269 +6,185 @@ sidebar_label: Connecting Bundles
 image: /img/og/getting-started-connecting-bundles.png
 ---
 
-Welcome to part 2 of the Massdriver getting started guide! In part 1, you learned how to publish, configure, and deploy a bundle. Now you'll learn how to connect bundles together to share information between them using **resources** - one of Massdriver's most powerful features.
+This guide publishes the catalog's `postgres` bundle, which depends on the `virtual-network` resource that the `network` bundle from [part 1](/getting-started/deploying-first-bundle) produces. You link the two on the canvas and deploy the database into the network.
 
-## What You'll Learn
+You will learn:
 
-By the end of this guide, you'll understand:
+- How a resource type defines the contract between two bundles
+- How a bundle declares the resources it produces and the dependencies it consumes
+- How `mass bundle build` turns a dependency into a typed OpenTofu variable
+- How to link components on the canvas
 
-✅ **What resources are** - How bundles share data with each other  
-✅ **Resource types** - The versioned schema contracts that ensure type safety  
-✅ **Publishing resource types** - Making reusable data contracts available  
-✅ **Producing resources** - Updating bundles to output structured resource data  
-✅ **Consuming resources** - Declaring dependencies on resources from other bundles  
-✅ **Bundle connections** - Connecting bundles visually in the UI  
+## Resources and resource types
 
-## Understanding Resources and Resource Types
+A **resource** is structured JSON that a deployed bundle produces for other bundles to consume. A **resource type** is the JSON Schema it must match:
 
-### What Are Resources?
+- A bundle that produces a resource must emit JSON that matches the resource type.
+- A bundle that depends on a resource receives JSON that matches the resource type.
 
-**Resources** are structured JSON outputs that bundles produce to share data with other bundles. Think of them as the "public API" of your infrastructure - they expose specific data that other bundles can consume. This is managed via two fields in the `massdriver.yaml` file:
+A bundle declares both in its `massdriver.yaml`:
 
-- Bundles produce the resources that are declared in the `resources` block
-- Bundles consume the resources that are declared in the `dependencies` block
+- `resources`: what the bundle produces
+- `dependencies`: what the bundle consumes
 
-### What Are Resource Types?
+Resource types are not paired one-to-one with bundles. Several bundles can produce the same resource type, for example a logging bucket, a data lake bucket, and a CDN origin bucket can all produce `object-storage`. Any of them can then fill a dependency on `object-storage`.
 
-**Resource types** are JSON Schema specifications that define the structure and type of data that resources must contain. They create an enforceable "contract" between bundles:
+## Step 1: Examine the resource types
 
-- Bundles which produce resources are guaranteed to output JSON that matches the resource type schema
-- Bundles which consume resources are guaranteed to receive JSON that matches the expected resource type schema
-
-Resource types are **versioned**. A bundle that produces a resource pins the exact version it emits, and a bundle that consumes one names the range of versions it accepts. That is how the contract can evolve without breaking the bundles already wired to it.
-
-:::tip Resource Types vs Bundles
-
-Resource types are **not** paired 1-to-1 with bundles. This is intentional. Consider:
-- You might have one `aws-s3-bucket` resource type which contains information relevant to an S3 bucket
-- But multiple bundles that create different S3 buckets (logging bucket, data lake bucket, CloudFront bucket)
-- All these bundles produce the same S3 resource type
-
-This separation allows for **reusable contracts** across your infrastructure ecosystem. Massdriver also maintains a set of resource types which are used by our own internal bundles and public bundle templates. These resource types are available to re-use in your own bundles, or modify and republish as your own.
-
-:::
-
-## Step 1: Create and Publish a Resource Type
-
-First, you'll publish a resource type that describes the data produced by the `getting-started` bundle from the previous guide.
-
-### Navigate to the Resource Types Directory
-
-1. In the `getting-started` repository, you should see a `resource-types` directory
-2. Inside, you'll find a `getting-started` directory containing a `massdriver.yaml` that defines the schema for your bundle's outputs
-
-### Examine the Resource Type
-
-Open `resource-types/getting-started/massdriver.yaml` and examine its structure:
+Open `resource-types/virtual-network/massdriver.yaml`. Abridged:
 
 ```yaml
-name: getting-started
-version: 1.0.0
-label: Getting Started
+name: virtual-network
+version: 0.0.0
+label: Virtual Network
 
 schema:
-  title: Getting Started
-  description: A basic example of a resource type, paired with the getting-started bundle from part 1.
+  title: Virtual Network
   type: object
   additionalProperties: false
   required:
-    - data
+    - id
+    - cidr
+    - subnets
   properties:
-    data:
-      title: Resource Data
-      type: object
-      required:
-        - pet-name
-        - password
-        - shuffle
-      properties:
-        pet-name:
-          title: Pet Name
-          description: The generated pet name
-          type: string
-        password:
-          title: Password
-          description: The generated password
-          type: string
-          $md.sensitive: true
-        shuffle:
-          title: Shuffle
-          description: The shuffled words
-          type: array
-          items:
-            type: string
+    id:
+      type: string
+    cidr:
+      type: string
+    region:
+      type: string
+    subnets:
+      type: array
+      items:
+        type: object
+        required: [id, cidr]
+        properties:
+          id: { type: string }
+          cidr: { type: string }
+          type: { type: string, enum: [public, private] }
 ```
 
-Some key points:
-* `name` is the identifier other bundles use to reference the resource type. Within your own organization you refer to it simply as `getting-started`.
-* `version` is the semantic version of this contract. Publishing is immutable: once `1.0.0` exists it can never be overwritten, so you bump the version to change the contract.
-* `label` is the human-friendly name shown in the Massdriver UI.
-* `schema` is a JSON Schema describing the resource payload. Here everything lives under a single `data` object with a `pet-name` string, a `password` string, and a list of strings called `shuffle`. All three are **`required`**.
-* `$md.sensitive` marks the password so it is masked in the UI and API responses.
+- `name` is how bundles refer to the resource type. Inside your organization no prefix is needed.
+- `version` is the version of the contract. A published version is immutable, except `0.0.0`, which can be republished.
+- `label` is the name shown in the UI.
+- `schema` is the JSON Schema that every `virtual-network` resource must match.
 
-The `massdriver.yaml` format also supports onboarding instructions, downloadable export templates, and UI placement. See the [Resource Type Spec](/bundle-development/dependencies-resources/resource-type-spec) for the complete reference.
+`resource-types/postgres-database/massdriver.yaml` defines the resource the `postgres` bundle produces. Its `auth.password` field sets `$md.sensitive: true`, so the value is masked in the UI and API.
 
-### Publish the Resource Type
+See the [Resource Type Specification](/bundle-development/dependencies-resources/resource-type-spec) for the full format.
 
-1. From your getting-started repository root, run:
+## Step 2: Publish the resource type and the bundle
 
-    ```bash
-    mass resource-type publish resource-types/getting-started
-    ```
+From the catalog root:
 
-2. Confirm it published by fetching it back:
+```bash
+mass resource-type create postgres-database
+mass resource-type publish resource-types/postgres-database
 
-    ```bash
-    mass resource-type get getting-started
-    ```
+mass bundle create postgres
+mass bundle publish bundles/postgres
+```
 
-Because the resource type lives in your organization, your bundles can reference it by name alone. No organization prefix is needed.
+## Step 3: Examine the dependency
 
-## Step 2: Update `getting-started` Bundle to Produce a Resource
+In `bundles/network/massdriver.yaml`, the network bundle produces one resource:
 
-Now you'll modify your `getting-started` bundle from the previous guide to produce a resource of the type you just published.
+```yaml
+resources:
+  network:
+    resource_type: virtual-network@0.0.0
+    required: true
+```
 
-### Update the Bundle Configuration
+`bundles/network/src/resources.tf` emits it with the `massdriver_resource` resource. `field` matches the key under `resources`, and the payload matches the `virtual-network` schema:
 
-1. Navigate to your `01-deploying` directory
-2. Open `massdriver.yaml`
-3. Find the commented `resources:` section and uncomment it:
+```hcl
+resource "massdriver_resource" "network" {
+  field = "network"
+  name  = "Demo Network ${var.md_metadata.name_prefix}"
+  resource = jsonencode({
+    id      = random_pet.main.id
+    cidr    = var.cidr
+    region  = "us-east-1"
+    subnets = local.subnets
+  })
+}
+```
+
+In `bundles/postgres/massdriver.yaml`, the postgres bundle depends on it:
+
+```yaml
+dependencies:
+  network:
+    resource_type: virtual-network@0.0.0
+    required: true
+```
+
+A resource pins the exact version it produces. A dependency takes a version range, such as `virtual-network@~1` for any `1.x.x` release. The catalog uses `0.0.0` on both sides. See [Version Resolution](/bundle-development/dependencies-resources/version-resolution).
+
+`required: true` blocks deployment until the dependency is filled.
+
+## Step 4: Generate the dependency variable
+
+```bash
+mass bundle build bundles/postgres
+```
+
+`mass bundle build` writes `bundles/postgres/src/_massdriver_variables.tf`. Each param and each dependency becomes a typed variable. The `network` dependency becomes:
+
+```hcl
+variable "network" {
+  type = object({
+    cidr   = string
+    id     = string
+    region = optional(string)
+    subnets = list(object({
+      availability_zone = optional(string)
+      cidr              = string
+      id                = string
+      type              = optional(string)
+    }))
+  })
+}
+```
+
+`mass bundle publish` runs the same build, so you do not need to run it before publishing.
+
+## Step 5: Link the components
+
+1. Open the environment canvas from part 1.
+2. Open the bundles drawer, drag `postgres` onto the canvas, enter a **Component Name** and **Component ID**, and click **Add**.
+3. Drag from the `network` component's output to the `postgres` component's input to draw a link.
+
+<video controls loop muted playsInline width="100%">
+  <source src="/img/screenshots/connecting-dependencies.webm" type="video/webm" />
+</video>
+
+The canvas only lets you link an output to an input of the same resource type.
+
+## Step 6: Configure and deploy
+
+1. Click the `postgres` component and open the **Config** tab.
+2. Open **Config options** and pick a preset, such as **Development (single-AZ, minimal retention)**.
+3. Open **Subnet Placement**. Its options are the subnets of the linked network. The param sets `$md.enum`, which reads `.subnets` from the `network` dependency:
 
     ```yaml
-    resources:
-      your_first_resource:
-        resource_type: getting-started@1.0.0
-        required: true
+    subnet_filter:
+      title: Subnet Placement
+      type: string
+      $md.enum:
+        connection: network
+        options: .subnets
+        value: .id
     ```
 
-The bundle pins the exact resource type version it produces, `1.0.0`. `required: true` means the bundle always creates this resource.
+4. Click **Deploy**.
 
-### Update the Resource Output
+When the deployment completes:
 
-1. Open `src/resources.tf`
-2. Uncomment the `massdriver_resource` resource:
+- The **Dependencies** tab shows the `network` dependency, its resource type and accepted version, and the instance filling it.
+- The **Resources** tab shows the `postgres-database` resource. **Show resource data** shows the payload with the password masked.
 
-    ```hcl
-    resource "massdriver_resource" "example" {
-      field = "your_first_resource"
-      name  = "A human friendly name. This is the resource for ${var.md_metadata.name_prefix}"
+## Next
 
-      resource = jsonencode({
-        data = {
-          pet-name = random_pet.name.id
-          password = random_password.password.result
-          shuffle  = random_shuffle.shuffle.result
-        }
-      })
-    }
-    ```
-
-You'll notice the structure of the `resource` field matches the schema: a top-level `data` object with `pet-name`, `password` and `shuffle` nested under it. The `field` value matches the key you declared under `resources` in `massdriver.yaml`.
-
-### Republish and Redeploy
-
-1. Publish the updated bundle:
-
-    ```bash
-    mass bundle publish
-    ```
-
-2. In the Massdriver UI, navigate to the project from the previous guide that has `getting-started` deployed.
-3. **Notice**: Your bundle now has a connection port on the right side!
-4. Click on the `getting-started` bundle, and deploy it from the config tab so it will run the OpenTofu and create the new resource.
-5. **Explore**: Click on the "Resources" tab to view and download the produced resource
-
-## Step 3: Deploy the Connecting Bundle
-
-Now you'll deploy a second bundle that consumes a `getting-started` resource.
-
-### Declare the Dependency
-
-1. Navigate to your `02-connecting` directory
-2. Open `massdriver.yaml`
-3. Scroll near the bottom of the file where the `dependencies` block is located. This is where you declare the resources the bundle needs from other bundles:
-
-    ```yaml
-    dependencies:
-      your_first_dependency:
-        resource_type: getting-started@~1
-        required: true
-    ```
-
-Where the producing bundle pinned an exact version, the consuming bundle accepts a **range**. `~1` means any `1.x.x` release of the `getting-started` resource type, so the producer can ship compatible updates without this bundle changing. See [Version Resolution](/bundle-development/dependencies-resources/version-resolution) for the range forms you can use.
-
-### Generate Variables from Dependencies
-
-1. Run the bundle build command to generate variables from your dependencies:
-
-    ```bash
-    mass bundle build
-    ```
-
-2. **Notice**: This updates `src/_massdriver_variables.tf` to create a typed variable that matches the resource type schema
-3. **Examine**: Look at how the resource type became a typed OpenTofu variable:
-
-    ```hcl
-    variable "your_first_dependency" {
-      type = object({
-        data = object({
-          password = string
-          pet-name = string
-          shuffle  = list(string)
-        })
-      })
-    }
-    ```
-
-### Publish the Connecting Bundle
-
-1. Publish the connecting bundle:
-
-    ```bash
-    mass bundle publish
-    ```
-
-### Connect the Bundles in the UI
-
-1. In the Massdriver UI, drag your `connecting-bundles` bundle onto the canvas and name it
-2. **Notice**: The left side has a connection port that matches your resource type
-3. **Connect**: Draw a line from the output port of your `getting-started` bundle to the input port of your `connecting-bundles` bundle
-4. **Deploy**: Click on `connecting-bundles` and click **Deploy** from the Config tab
-
-## Step 4: Explore the Results
-
-Once deployed, explore what the connecting bundle created:
-
-### View the Outputs
-
-1. Click on your deployed connecting bundle
-2. Check the outputs in the deployment logs to see how the connected data was used:
-   - **extended_pet_name**: A new pet name using the original as a prefix
-   - **password_based_port**: A port number derived from the password length
-   - **reshuffled_words**: A new ordering of the original shuffled words
-
-## Key Takeaways
-
-🧩 **Resources enable bundle composition** - Complex systems are built by connecting simple bundles  
-📜 **Resource types ensure contracts** - Type-safe data exchange between bundles  
-🔢 **Versions let contracts evolve** - Producers pin a version, consumers accept a range  
-🔄 **Resource types are reusable** - One resource type can be used by many bundles  
-👀 **Visual connections** - The UI makes infrastructure dependencies clear and manageable  
-🔗 **Dependency enforcement** - Required dependencies prevent incomplete deployments  
-
-## What's Next?
-
-Now that you understand bundle connections, you can:
-
-1. **Create more complex architectures** - Chain multiple bundles together
-2. **Design reusable resource types** - Create contracts for your infrastructure patterns
-3. **Build custom bundles** - Create your own infrastructure bundles with meaningful resources
-4. **Explore advanced features** - Learn about alarms, monitoring, and advanced bundle patterns
-
-Congratulations! You've mastered the fundamental concepts of Massdriver's bundle system. You're ready to build real infrastructure architectures using these powerful composability patterns.
-
-## Need Help?
-
-- 📄 [Documentation](https://docs.massdriver.cloud)
-- 💬 [Community Slack](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA)
-- 🐛 [Report Issues](https://github.com/massdriver-cloud/getting-started/issues)
+[Creating Your Own Bundle](/getting-started/creating-bundles) turns an existing OpenTofu module into a bundle.

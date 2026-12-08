@@ -12,8 +12,6 @@ A **runtime** is a bundle that defines how applications run on a cloud: a Lambda
 
 An **application** is a bundle that runs on a runtime. It adds only what is specific to that application: its name and version, the dependencies it needs, the environment variables and secrets it reads, and the resources it emits for other services to depend on. An application is a single `massdriver.yaml` with no IaC of its own.
 
-**Write the infrastructure once. Ship every service on it.**
-
 ## Quick start
 
 **1. The platform team publishes a runtime.** It is an ordinary bundle with `provides: [runtime]`:
@@ -53,9 +51,9 @@ mass bundle publish
 
 ## Why runtimes
 
-Most applications in an organization run on a handful of shapes. Without runtimes, each application either deploys a generic bundle and is wired up by hand in every environment, or carries a copy of the IaC in its own repository. Copies drift. Every developer can change what their infrastructure looks like, a security fix has to be applied to every copy, and the platform team ends up reviewing many modules that are mostly the same.
+Most applications in an organization run on a few shapes. Without runtimes, each application either deploys a generic bundle that is wired up by hand in every environment, or carries a copy of the IaC in its own repository. Copies drift, a security fix has to be applied to every copy, and the platform team reviews many modules that are mostly the same.
 
-With runtimes, the IaC exists once. Applications carry only what differs between them, and that difference is small enough to review at a glance.
+With runtimes, the IaC exists once. Applications carry only what differs between them.
 
 <LambdaApplications />
 
@@ -87,7 +85,7 @@ app:
     LOG_LEVEL: .params.log_level
 ```
 
-`runtime` is the only value `provides` accepts. A bundle that both provides `runtime` and sets `app.runtime` fails to publish. A runtime does not need `resources`; many applications, such as a migration or cleanup task, have nothing for other bundles to depend on.
+`runtime` is the only value `provides` accepts. A bundle that both provides `runtime` and sets `app.runtime` fails to publish. A runtime does not need `resources`: many applications, such as a migration or cleanup task, have nothing for other bundles to depend on.
 
 ## Writing an application
 
@@ -119,7 +117,7 @@ app:
 1. Resolve the `app.runtime` constraint to the newest matching runtime version.
 2. Pull that runtime from your organization's registry and check that its `provides` includes `runtime`.
 3. Merge the application's `massdriver.yaml` onto the runtime's.
-4. Copy the application's `README.md`, `CHANGELOG.md`, `icon.svg`, and `operator.md` over the runtime's.
+4. Copy the application's `README.md`, `CHANGELOG.md`, `icon.svg`, and `operator.md` (or `operator.mdx`) over the runtime's.
 
 `publish` then pushes the result as an ordinary bundle. Instances, deployments, and the UI treat it like any other bundle; the runtime is not consulted again after publish.
 
@@ -137,12 +135,15 @@ app:
 
 The constraint resolves each time you build, so a new runtime version reaches the application the next time the application is published. Existing application versions keep the runtime code they were built with.
 
-The published `massdriver.yaml` pins `app.runtime` to the exact runtime version it was built on:
+The published `massdriver.yaml` pins `app.runtime` to the exact runtime version it was built on, and keeps your constraint in `app.runtime_constraint`:
 
 ```yaml
 app:
   runtime: lambda@1.2.7
+  runtime_constraint: ~1.2
 ```
+
+mass writes `app.runtime_constraint`. Setting it in your own `massdriver.yaml` fails the build.
 
 The runtime must be in your organization, and you need `repo:pull` access to its repository.
 
@@ -210,7 +211,7 @@ steps:
           }
 ```
 
-The template renders after that step applies. It can read the step's IaC outputs as `.outputs` and the instance's params as `.params`.
+The template renders after that step applies. It reads the step's IaC outputs as `.outputs`, and also `.params`, `.connections`, `.envs`, and `.secrets`. Step templates work the same way in any bundle. See [Bundle YAML Specification](/bundle-development/bundle-yaml-spec).
 
 - `path` must name one of the runtime's steps. An application step can set only `path` and `resources`.
 - Each entry under a step's `resources` is a map with a `template` key holding the jq.
@@ -227,9 +228,9 @@ Build locally to inspect the merged bundle:
 mass bundle build
 ```
 
-The merged bundle is assembled in `.massdriver/build/` next to the application's `massdriver.yaml`. The `.massdriver/` directory contains its own `.gitignore`, so nothing is committed. Each build starts from a clean directory.
+The merged bundle is assembled in `.massdriver/build/` next to the application's `massdriver.yaml`. `.massdriver/` contains its own `.gitignore`, so nothing in it is committed. Each build starts from a clean directory.
 
-Publish as usual:
+Publish as usual. Each application has its own repository, created once with `mass bundle create <name>`:
 
 ```bash
 mass bundle publish --development

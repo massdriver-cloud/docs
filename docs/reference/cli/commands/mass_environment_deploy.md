@@ -45,6 +45,9 @@ mass environment deploy ecomm-staging
 # Deploy a freshly-forked preview env.
 mass environment fork ecomm-production pr42 --copy-environment-defaults
 mass environment deploy ecomm-pr42
+
+# Stream every instance's logs until the rollout finishes.
+mass environment deploy ecomm-staging --follow
 ```
 
 
@@ -52,17 +55,17 @@ mass environment deploy ecomm-pr42
 mass environment deploy [environment] [flags]
 ```
 
-### Examples
-
-```
-mass environment deploy ecomm-staging --follow
-```
-
 ### Options
 
 ```
       --follow   Stream every deployment's logs to stdout until the rollout completes. Each line is prefixed with the instance id.
   -h, --help     help for deploy
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

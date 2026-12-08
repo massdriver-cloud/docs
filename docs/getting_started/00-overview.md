@@ -6,45 +6,33 @@ sidebar_label: Overview
 image: /img/og/getting-started.png
 ---
 
-Welcome to Massdriver! This guide walks you through setting up your platform and building your first bundles.
+These guides take you from publishing your first bundle to building your own. They use the example bundles and resource types in the [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog). The catalog's IaC creates only `random` and `null` resources, so no cloud account is needed.
 
-## DevEx-First: Start with the Catalog
+:::tip Setting up an organization?
+[Onboarding](/onboarding) covers choosing a catalog, installing the official resource types, greenfield and brownfield platforms, and running automations. [Bootstrap Your Platform](/guides/bootstrap-platform) covers using the catalog as the starting point for your own platform.
+:::
 
-**[Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog)** is the foundation for your infrastructure platform. Design your developer experience before writing infrastructure code.
+## Guides
 
-The catalog includes resource types, bundle schemas, and project templates that let you:
-
-- **Model your architecture** — Design how bundles connect and what resources they produce
-- **Test the developer experience** — Add bundles to your canvas, configure parameters, iterate on abstractions
-- **Validate before implementing** — Once you've confirmed the experience works, fill in the OpenTofu/Terraform
-
-Clone the catalog, publish it to your instance, and start designing. When you're ready to implement, the guides below teach you how to build the actual infrastructure code.
-
-**→ [Bootstrap Your Platform](../guides/bootstrap-platform)**
-
-## Build Your Bundles
-
-Work through these guides using example bundles from the catalog:
-
-1. **[Deploying Your First Bundle](01-deploying-first-bundle.md)** — Publish, configure, and deploy a bundle
-2. **[Connecting Bundles](02-connecting-bundles.md)** — Pass resources between infrastructure components
-3. **[Creating Your Own Bundle](03-creating-bundles.md)** — Convert existing Terraform/OpenTofu modules into bundles
-4. **[Bundle Metadata](04-using-bundle-metadata.md)** — Use injected metadata for naming, tagging, and conditional logic
+1. **[Deploying Your First Bundle](/getting-started/deploying-first-bundle)**: publish a resource type and a bundle, then configure and deploy it
+2. **[Connecting Bundles](/getting-started/connecting-bundles)**: link one bundle's resource to another bundle's dependency
+3. **[Creating Your Own Bundle](/getting-started/creating-bundles)**: turn an existing OpenTofu module into a bundle
+4. **[Using Bundle Deployment Metadata](/getting-started/using-bundle-metadata)**: use `md_metadata` for naming, tagging, and conditional logic
 
 Each guide builds on the previous one.
 
 ## Prerequisites
 
-- **Massdriver account** — [Create one free](https://app.massdriver.cloud/register)
-- **Mass CLI** — [Installation guide](/reference/cli/overview)
+- A Massdriver account. [Create one](https://app.massdriver.cloud/register).
+- The [Mass CLI](/reference/cli/overview), version 2.0.0 or later, configured with your organization ID and an API key. `mass version` prints the CLI version.
+- Git.
 
-## Key Concepts
+## Key concepts
 
-- **Bundles** — Reusable infrastructure modules with schemas, policies, and resource contracts
-- **Resources** — Typed outputs that enable bundles to connect and share state
+- **[Bundle](/concepts/bundles)**: a versioned package of IaC, its params schema, and the resources it consumes and produces
+- **[Resource type](/concepts/resources-and-types)**: the JSON Schema contract for data that one bundle passes to another
+- **[Resource](/concepts/resources-and-types)**: data that a deployed bundle produces, validated against its resource type
 
-You'll see these in action as you work through the guides.
-
-:::tip Need Help?
-Join our [Slack community](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA) for questions and assistance.
+:::tip Need help?
+Join the [Slack community](https://join.slack.com/t/massdrivercommunity/shared_invite/zt-1smvckvdj-jVFpBG2jF5XiYzX2njDCWA).
 :::

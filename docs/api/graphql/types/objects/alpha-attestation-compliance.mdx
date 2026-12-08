@@ -1,0 +1,102 @@
+---
+pagination_next: null
+pagination_prev: null
+hide_table_of_contents: true
+id: alpha-attestation-compliance
+title: AlphaAttestationCompliance
+---
+
+
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+import { useState } from 'react';
+
+export const Details = ({ dataOpen, dataClose, children, startOpen = false }) => {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details {...(open ? { open: true } : {})} className="details" style={{ border:'none', boxShadow:'none', background:'var(--ifm-background-color)' }}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen((open) => !open);
+        }}
+        style={{ listStyle:'none' }}
+      >
+      {open ? dataOpen : dataClose}
+      </summary>
+      {open && children}
+    </details>
+  );
+};
+
+
+
+
+
+
+
+
+Alpha: this API can change or be removed at any time, without notice.
+
+The results of the compliance scans that ran on one step's plan.
+
+
+```graphql
+type AlphaAttestationCompliance {
+  tool: String
+  passed: Int!
+  failed: Int!
+  skipped: Int!
+  findings(
+    filter: AlphaAttestationFindingsFilter
+    cursor: Cursor
+  ): AlphaAttestationFindingsPage!
+}
+```
+
+
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.<b>tool</b></code>](#tool)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#tool\} 
+The scanner that ran, for example `checkov`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.<b>passed</b></code>](#passed)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/api/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#passed\} 
+Checks that passed.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.<b>failed</b></code>](#failed)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/api/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#failed\} 
+Checks that failed.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.<b>skipped</b></code>](#skipped)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/api/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#skipped\} 
+Checks that were skipped.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.<b>findings</b></code>](#findings)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationFindingsPage!</b></code>](/api/graphql/types/objects/alpha-attestation-findings-page.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#findings\} 
+Alpha: this API can change or be removed at any time, without notice.
+
+The results in the SARIF report, in report order. Only failures by default.
+##### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.findings.<b>filter</b></code>](#alpha-attestation-compliance-findings-filter)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaAttestationFindingsFilter</b></code>](/api/graphql/types/inputs/alpha-attestation-findings-filter.mdx) <Badge class="badge badge--secondary " text="input"/> \{#alpha-attestation-compliance-findings-filter\} 
+Narrows the results. Defaults to `{ failing: { eq: true } }`. Pass `{}` or `null` to list every result.
+
+
+##### [<code style={{ fontWeight: 'normal' }}>AlphaAttestationCompliance.findings.<b>cursor</b></code>](#alpha-attestation-compliance-findings-cursor)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Cursor</b></code>](/api/graphql/types/inputs/cursor.mdx) <Badge class="badge badge--secondary " text="input"/> \{#alpha-attestation-compliance-findings-cursor\} 
+Cursor from a previous page's `cursor.next` or `cursor.previous`.
+
+
+
+
+
+
+### Member Of
+
+[`AlphaAttestation`](/api/graphql/types/objects/alpha-attestation.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

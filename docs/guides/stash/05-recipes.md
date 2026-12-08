@@ -11,19 +11,7 @@ sidebar_label: Recipes
 This feature is alpha. Names, fields, and behavior can change or be removed at any time without notice.
 :::
 
-These recipes use the [`mass alpha stash` commands](/guides/stash/cli). In a provisioner, `MASSDRIVER_DEPLOYMENT_ID` holds the deployment's UUID.
-
-## Pass a value between deployment steps
-
-One step writes a value to the deployment's stash. A later step reads it.
-
-```bash
-# Step 1
-mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.db/hostname" "$DB_HOST"
-
-# Step 2
-DB_HOST=$(mass alpha stash get "$MASSDRIVER_DEPLOYMENT_ID.db/hostname")
-```
+These recipes use the [`mass alpha stash` commands](/guides/stash/cli). In a provisioner, `MASSDRIVER_DEPLOYMENT_ID` holds the deployment's UUID. For short examples, such as passing a value between steps, keeping a value for a set time, and running a step once, see [Use cases](/guides/stash#use-cases).
 
 ## Record deployment stats
 
@@ -35,30 +23,9 @@ mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.stats" \
   --format json --label "Deployment stats"
 ```
 
-## Keep a value for a set time
-
-Set a TTL in seconds. The entry is deleted when the time ends. Read it, and compute the value again when it is missing.
-
-```bash
-AMI=$(mass alpha stash get "billing-dev-app.ami-id" 2>/dev/null) || {
-  AMI=$(aws ec2 describe-images --owners self --query 'sort_by(Images,&CreationDate)[-1].ImageId' --output text)
-  mass alpha stash set "billing-dev-app.ami-id" "$AMI" --ttl 86400
-}
-```
-
-## Run a step once
-
-An immutable write fails when the key already has a value. Use it to run a step only one time for each deployment.
-
-```bash
-if mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.migrations/ran" "true" --immutable; then
-  ./run-migrations.sh
-fi
-```
-
 ## Show traffic on the canvas
 
-Write `md/v1/traffic` on the instance that sends the traffic. The [traffic widget](/guides/annotations/widgets#traffic) shows on every line that leaves the instance. Set a TTL so that the widget goes away when your job stops writing.
+Write `md/v1/traffic` on the instance that sends the traffic, once a minute, from a scheduled job. The [traffic widget](/guides/annotations/widgets#traffic) shows on every line that leaves the instance. Set a TTL so that the widget goes away when your job stops writing.
 
 ```bash
 mass alpha stash set "billing-dev-app.md/v1/traffic" \
@@ -66,15 +33,36 @@ mass alpha stash set "billing-dev-app.md/v1/traffic" \
   --format json --ttl 180
 ```
 
-Run the command on a schedule, for example once a minute.
-
 ## Sync metrics with stash-sync
 
 The [`stash-sync` automation](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/stash-sync) reads metrics on an interval and writes them to stash entries. It runs in your cloud, with your credentials.
 
 - **Sources:** AWS CloudWatch metrics and alarms, and Prometheus queries.
-- **Presets:** `aws-rds-connections`, `aws-alb-traffic`, `aws-alarm-health`, and `prometheus-traffic` each fill one `md/` key with no queries to write.
-- **Rules:** a rule writes one entry, or one field of a JSON entry, from a query or a fixed value.
+- **Metrics:** each entry of `metrics` names a resource type and a jq query for the resource's cloud ID, such as an ARN. stash-sync lists the resources of that type every 5 minutes and fills the entry for each one, so a new instance gets its widgets with no config change. `{{cloud_id}}` in a CloudWatch dimension, an alarm name, a PromQL query, or a fixed value is replaced with the cloud ID.
+- **Where it writes:** the instance that produced the resource. `stash` picks a project, an environment, an instance, or a deployment instead, each with a jq query.
 - **Simulate mode:** writes changing values from a scenario, with no cloud access. The scenarios are `steady`, `incident`, `postgres-cutover`, and `rollout`. Use it for demos and tests.
 
-Every write sets a TTL of three intervals. When the automation stops, its entries expire and their widgets go away. See the README for the configuration and the permissions that its service account needs.
+A health dot on each load balancer, from its unhealthy hosts:
+
+```yaml
+stash-sync:
+  metrics:
+    - resource_type: aws-alb@~1
+      cloud_id: .payload.arn | split(":loadbalancer/") | last
+      key: md/v1/health
+      field: state
+      cloudwatch:
+        namespace: AWS/ApplicationELB
+        metric: UnHealthyHostCount
+        dimensions: {LoadBalancer: "{{cloud_id}}"}
+        stat: Maximum
+      default: 0
+      text:
+        - {below: 1, text: healthy}
+        - {below: 2, text: degraded, color: amber}
+        - {text: down}
+```
+
+`md/v1/health` is JSON, so a health metric with `text` rules sets `field: state`. A text rule can also set `color`.
+
+Every write sets a TTL of three intervals. When the automation stops, or a resource goes away, its entries expire and their widgets go away. See the README for the configuration and the permissions that its service account needs.

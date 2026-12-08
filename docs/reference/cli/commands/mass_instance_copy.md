@@ -67,12 +67,6 @@ mass instance copy ecomm-staging-db \
 mass instance copy [source] --to [destination] [flags]
 ```
 
-### Examples
-
-```
-mass instance promote ecomm-staging-db --to ecomm-production-db --copy-secrets
-```
-
 ### Options
 
 ```
@@ -81,6 +75,12 @@ mass instance promote ecomm-staging-db --to ecomm-production-db --copy-secrets
   -h, --help                     help for copy
   -o, --overrides string         Path to a JSON or YAML file of param overrides deep-merged onto the source params
       --to string                Destination instance (required). Must be built from the same component as the source.
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO

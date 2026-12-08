@@ -41,18 +41,18 @@ mass component link ecomm-db.authentication ecomm-app.database \
 mass component link <from-component>.<from-field> <to-component>.<to-field> [flags]
 ```
 
-### Examples
-
-```
-mass component link ecomm-db.authentication ecomm-app.database --from-version ~1.0 --to-version ~2.0
-```
-
 ### Options
 
 ```
       --from-version string   Version constraint for the source component (default "latest")
   -h, --help                  help for link
       --to-version string     Version constraint for the destination component (default "latest")
+```
+
+### Options inherited from parent commands
+
+```
+      --profile string   Configuration profile to use (overrides MASSDRIVER_PROFILE and the active profile)
 ```
 
 ### SEE ALSO
