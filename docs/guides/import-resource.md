@@ -1,5 +1,5 @@
 ---
-id: import-artifact
+id: import-resource
 slug: /guides/import-resource
 title: Import a Resource
 sidebar_label: Import Resource
