@@ -149,7 +149,7 @@ Every deployment receives an `md_metadata` object. Several keys use the old noun
 | Key | Contents |
 |---|---|
 | `name_prefix` | The instance's name prefix |
-| `default_tags` | Tags to apply to cloud resources. The keys depend on the organization's [default tags](/concepts/organization-settings#default-tags) setting. The example shows `defaultTags` set to `md-project`, `md-environment`, `md-component`, `md-instance`. An organization that has never set `defaultTags` sends `managed-by`, `md-project`, `md-target`, `md-manifest`, and `md-package`. |
+| `default_tags` | Tags to apply to cloud resources. The keys depend on the organization's [default tags](/concepts/organization-settings#default-tags) setting. The example shows `defaultTags` set to `md-project`, `md-environment`, `md-component`, `md-instance`. |
 | `observability.alarm_webhook_url` | Webhook URL for the environment's alarms |
 | `target.contact_email` | Email of the account that started the deployment. Service accounts get `{id}@serviceaccounts.massdriver.internal`. |
 | `package` | Instance timestamps and the instance status before this deployment |
