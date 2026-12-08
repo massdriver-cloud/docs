@@ -237,6 +237,7 @@ module.exports = {
           ],
         },
         "reference/identifier-constraints",
+        "reference/s3-api",
         "reference/stash-keys",
         {
           type: "category",
