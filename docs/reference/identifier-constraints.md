@@ -17,7 +17,7 @@ Validation rules for the identifier of every addressable object in Massdriver. I
 | Component | `id` | `{project}-{component}`; segment `a-z`, `0-9` | segment 1–20 | Project | `ecomm-db` |
 | Instance | `id` | `{project}-{environment}-{component}` | up to 62 | Organization | `ecomm-prod-db` |
 | Repository (OCI repo) | `id` | `a-z`, `0-9`, `-`, `_` | 1–100 | Organization | `aws-aurora-postgres` |
-| Bundle `name` in `massdriver.yaml` | `name` | `^[a-z][a-z0-9-]+[a-z0-9]$` | 3–53 | Organization | `aws-aurora-postgres` |
+| Bundle `name` in `massdriver.yaml` | `name` | `^[a-z][a-z0-9-_]+[a-z0-9_]$` | 3–100 | Organization | `aws-aurora-postgres` |
 | Resource type | `$md.name` | `^[a-z0-9-]{3,100}$` | 3–100 | Organization | `aws-iam-role` |
 | Resource (provisioned) | `id` | `{instance}.{field}` | computed | Organization | `ecomm-prod-db.database` |
 | Resource (imported) | `id` | UUID | 36 | Organization | `123e4567-e89b-12d3-a456-426614174000` |
@@ -89,10 +89,10 @@ Bundles and resource types are published to OCI repositories in your organizatio
 
 `mass bundle publish` publishes a bundle to the repository named by `name` in `massdriver.yaml`. The bundle schema is stricter than the repository rule:
 
-- **Pattern:** `^[a-z][a-z0-9-]+[a-z0-9]$`: starts with a letter, ends with a letter or digit, no underscores
-- **Length:** 3–53 characters
+- **Pattern:** `^[a-z][a-z0-9-_]+[a-z0-9_]$`: starts with a letter, ends with a letter, digit, or underscore
+- **Length:** 3–100 characters
 
-Valid: `aws-aurora-postgres`, `redis-cluster`. Invalid: `Aws-Aurora` (uppercase), `redis-` (ends with a hyphen), `1redis` (starts with a digit), `re` (too short), `redis_cluster` (underscore).
+Valid: `aws-aurora-postgres`, `redis-cluster`, `redis_cluster`. Invalid: `Aws-Aurora` (uppercase), `redis-` (ends with a hyphen), `1redis` (starts with a digit), `re` (too short).
 
 ## Resource type
 

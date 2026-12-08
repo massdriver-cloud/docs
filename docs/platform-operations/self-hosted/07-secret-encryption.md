@@ -6,7 +6,7 @@ sidebar_label: Encryption at Rest
 image: /img/og/self-hosted-encryption.png
 ---
 
-Massdriver encrypts instance secrets, event destination credentials, integration credentials and resource payloads at rest. You do not need to configure anything.
+Massdriver encrypts instance secrets, event destination credentials, integration credentials, resource payloads, sensitive stash values and deployment configuration at rest. You do not need to configure anything.
 
 ## What is encrypted
 
@@ -18,8 +18,10 @@ The same per-organization keys encrypt these values:
 | Event destination credentials | Config, auth and signing secret |
 | Integration credentials | Credentials |
 | Resource payloads | Payload |
+| Sensitive [stash](/guides/stash) entries | Value |
+| Deployment configuration | Configuration |
 
-In the current release, Massdriver stores each resource payload encrypted and also as plaintext. Pods from an older version can then still read it during a rolling upgrade. A later release removes the plaintext.
+For 24 hours after the upgrade to encryption, Massdriver stores each resource payload encrypted and also as plaintext, so that pods from the older version can still read it during the rolling upgrade. After that, Massdriver clears the plaintext. Sensitive stash values and deployment configuration were never stored as plaintext.
 
 ## How keys are stored
 
@@ -54,9 +56,10 @@ massdriver:
 
 ## Rolling back to a version from before encryption
 
-A version from before encryption reads only the plaintext columns. The current version clears those columns for instance secrets, event destination credentials and integration credentials. If you roll back without a restore, the older version reads empty values:
+A version from before encryption reads only the plaintext columns. The current version clears those columns for instance secrets, event destination credentials, integration credentials and resource payloads. If you roll back without a restore, the older version reads empty values:
 
 - Deployments get empty secrets.
+- Deployments get null values for their dependencies.
 - Event destinations have no credentials.
 - Integrations have no credentials.
 

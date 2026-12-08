@@ -50,13 +50,13 @@ or replace a database whose engine version went up. Before `auto` approves a rol
 2. When the plan finishes, it reads the plan's logs with the `opentofu-changes` rule of
    [log-results](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/log-results),
    the same rule that fills the changes widget.
-3. If the plan deletes or replaces any resource, the rollback stays a proposal, and the notice lists each resource
+3. If the plan deletes any resource, or replaces a resource whose type is not in `guard.replaceable_types`, the rollback stays a proposal, and the notice lists each resource
    and its action. Otherwise the automation approves it.
 
 The rollback stays a proposal, and the notice says why, when:
 
-- the plan deletes or replaces a resource, unless `guard.allow_replace` is `true`, or the instance's
-  `guard.allow_replace_attribute` attribute is `true`.
+- the plan deletes a resource, or replaces a resource whose type is not in `guard.replaceable_types`, unless
+  `guard.allow_replace` is `true`, or the instance's `guard.allow_replace_attribute` attribute is `true`.
 - the plan fails, is aborted, or cannot start.
 - the plan's logs have no OpenTofu or Terraform plan summary, such as the logs of a Helm bundle, or cannot be read.
 - the rollback changes the bundle version, or a dependency changed since the completed deployment. Massdriver plans
@@ -108,6 +108,7 @@ of that section. The full commented file is
 | `attribute.key` | `autorollback` | The custom attribute whose value is the instance's policy. |
 | `guard.allow_replace` | `false` | `true` lets `auto` approve a rollback whose plan deletes or replaces resources, on every instance. |
 | `guard.allow_replace_attribute` | | A custom attribute key. An instance whose value for it is `true` lets `auto` approve deletes and replacements. Empty reads no attribute. |
+| `guard.replaceable_types` | `[aws_ecs_task_definition]` | Resource types whose replacement does not stop `auto` from approving. An ECS task definition is an immutable revision, and the old revision stays registered. |
 | `slack.channel` | | The channel for notices, with `SLACK_BOT_TOKEN`. Empty posts nothing. Ignored with only `SLACK_WEBHOOK_URL`. |
 | `massdriver.app_url` | `https://app.massdriver.cloud` | The Massdriver UI, for the links in notices. |
 | `results.prefix` | `md/v1` | The start of the [result](#results-in-the-stash) keys. |

@@ -32,7 +32,7 @@ Each environment has one alarm webhook URL. Deployments receive it as `md_metada
 https://api.massdriver.cloud/alarms/<environment-uuid>/<alarm-token>
 ```
 
-Point the cloud provider's alarm notifications at this URL. Massdriver matches each notification to a registered alarm by its `cloud_resource_id`. When no registered alarm matches, Massdriver registers one from the [instance tag](#instance-tags-in-alarm-notifications) in the notification.
+Point the cloud provider's alarm notifications at this URL. Massdriver matches each notification to a registered alarm by its `cloud_resource_id`. When no registered alarm matches, Massdriver registers one from the [instance tag](#instance-tags-in-alarm-notifications) in the notification. Google Cloud Monitoring, Azure Monitor and Prometheus Alertmanager notifications must have the instance tag even when the alarm is registered.
 
 Alarms that a bundle registers with `massdriver_instance_alarm` are removed when OpenTofu or Terraform destroys that resource, for example when the instance is decommissioned.
 
@@ -193,6 +193,10 @@ resource "azurerm_monitor_action_group" "webhook" {
   }
 }
 
+locals {
+  alarm_id = "${var.md_metadata.name_prefix}-cpu"
+}
+
 # Azure Metric Alert (e.g., high CPU on a VM)
 resource "azurerm_monitor_metric_alert" "cpu_alert" {
   count               = var.alarm.alarm_enabled ? 1 : 0
@@ -213,8 +217,9 @@ resource "azurerm_monitor_metric_alert" "cpu_alert" {
   }
 
   action {
-    action_group_id    = azurerm_monitor_action_group.webhook.id
-    webhook_properties = {}
+    action_group_id = azurerm_monitor_action_group.webhook.id
+    # The instance tag and alarm_id let Massdriver match the notification
+    webhook_properties = merge(var.md_metadata.default_tags, { alarm_id = local.alarm_id })
   }
 }
 
@@ -222,7 +227,7 @@ resource "azurerm_monitor_metric_alert" "cpu_alert" {
 resource "massdriver_instance_alarm" "azure_instance_alarm" {
   count             = var.alarm.alarm_enabled ? 1 : 0
   display_name      = var.alarm.massdriver_display_name
-  cloud_resource_id = azurerm_monitor_metric_alert.cpu_alert[0].id
+  cloud_resource_id = local.alarm_id
 
   comparison_operator = var.alarm.comparison_operator
   threshold           = var.alarm.threshold
@@ -332,7 +337,7 @@ JSON
 | Field | Required | Description |
 |---|---|---|
 | `displayName` | Yes | Name shown in the UI and in notifications. |
-| `cloudResourceId` | Yes | The provider's ID for the alarm: a CloudWatch alarm ARN, a GCP alert policy name (`projects/<project-id>/alertPolicies/<policy-id>`), or an Azure alert ID. Must be unique within the instance. |
+| `cloudResourceId` | Yes | The provider's ID for the alarm: a CloudWatch alarm ARN, a GCP alert policy name (`projects/<project-id>/alertPolicies/<policy-id>`), or the `alarm_id` webhook property of an Azure alert. Must be unique within the instance. |
 | `comparisonOperator` | No | `GREATER_THAN`, `LESS_THAN`, `GREATER_THAN_OR_EQUAL_TO`, or `LESS_THAN_OR_EQUAL_TO`. |
 | `threshold` | No | The value that triggers the alarm. |
 | `period` | No | Evaluation window in seconds. |

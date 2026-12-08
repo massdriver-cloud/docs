@@ -185,7 +185,7 @@ Massdriver sets these attributes on each event about a project, environment, com
 
 **Attributes** match exact values. To match every version of a resource type, use a condition, such as `.data.attributes["md-resource-type"] // "" | startswith("aws-iam-role@")`.
 
-Events about access tokens, service accounts, secrets, links, and event destinations have no attributes. A destination with **Attributes** never receives them.
+Events about access tokens, service accounts, secrets, links, event destinations, and integrations have no attributes. A destination with **Attributes** never receives them.
 
 A condition must finish within 1 second on one event. Self-hosted installations can change this time with `MD_EVENT_DESTINATIONS_CONDITION_TIMEOUT_MS`. It cannot use `import`, `include`, `module`, `modulemeta`, or `get_search_list`.
 

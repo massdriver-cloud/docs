@@ -171,4 +171,4 @@ steps:
 
 - [Creating Your Own Bundle](/getting-started/creating-bundles) - Previous guide in this series
 - [Organization Settings](/concepts/organization-settings) - Naming convention and default tags
-- [Identifier Constraints](/reference/identifier-constraints#bundle-deployment-metadata) - Reference for the `md_metadata` structure
+- [Identifier Constraints](/reference/identifier-constraints#deployment-metadata) - Reference for the `md_metadata` structure
