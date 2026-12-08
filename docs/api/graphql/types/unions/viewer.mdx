@@ -58,7 +58,7 @@ query {
       id
       email
       firstName
-      organizations { data { id name } }
+      organizations { items { id name } }
     }
     ... on ServiceAccountViewer {
       id
