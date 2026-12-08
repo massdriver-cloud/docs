@@ -72,7 +72,7 @@ Whether the run succeeded or failed.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>IntegrationRun.<b>message</b></code>](#message)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#message\} 
-The error that stopped a failed run. `null` when the run succeeded.
+For a failed run, the error that stopped it. For a successful run, how much cost was matched to instances and how many resources with cost have no `md-instance` tag.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>IntegrationRun.<b>startedAt</b></code>](#started-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/api/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#started-at\} 

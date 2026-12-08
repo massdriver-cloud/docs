@@ -596,7 +596,7 @@ type RootQueryType {
   ```graphql
   query {
     groups(organizationId: "my-org", filter: { search: "platform" }) {
-      data {
+      items {
         id
         name
         role
@@ -7182,7 +7182,7 @@ type IntegrationRun {
   "Whether the run succeeded or failed."
   status: IntegrationRunStatus!
 
-  "The error that stopped a failed run. `null` when the run succeeded."
+  "For a failed run, the error that stopped it. For a successful run, how much cost was matched to instances and how many resources with cost have no `md-instance` tag."
   message: String
 
   "When the run started (UTC)."
@@ -8978,7 +8978,7 @@ query {
       id
       email
       firstName
-      organizations { data { id name } }
+      organizations { items { id name } }
     }
     ... on ServiceAccountViewer {
       id
