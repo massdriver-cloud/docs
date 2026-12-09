@@ -45,9 +45,8 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 Remove a per-instance remote-reference override. The slot reverts to its
 blueprint Link (if any) or the environment default at the next deploy.
 
-The instance must **not** be in `PROVISIONED` or `FAILED` status — taking
-an override off a deployed instance would change the resolved connection
-map under the running deployment.
+When the field has more than one remote reference, give `resourceId` to
+select the one to remove.
 
 ```graphql
 mutation {
@@ -70,6 +69,7 @@ mutation {
 removeRemoteReference(
   organizationId: ID!
   instanceId: ID!
+  resourceId: ID
   input: RemoveRemoteReferenceInput!
 ): RemoteReferencePayload
 ```
@@ -99,6 +99,10 @@ Your organization's unique identifier.
 
 #### [<code style={{ fontWeight: 'normal' }}>removeRemoteReference.<b>instanceId</b></code>](#instance-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ID!</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#instance-id\} 
 The instance the reference belongs to.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>removeRemoteReference.<b>resourceId</b></code>](#resource-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ID</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#resource-id\} 
+The resource of the reference to remove — either a UUID for imported resources or 'instance.field' for provisioned resources. Required when the field has more than one remote reference.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>removeRemoteReference.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>RemoveRemoteReferenceInput!</b></code>](/api/graphql/types/inputs/remove-remote-reference-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> \{#input\} 

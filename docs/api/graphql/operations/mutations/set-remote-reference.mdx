@@ -45,11 +45,12 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 Override one of an instance's connection slots with a resource from another
 project (or an imported resource).
 
-The instance must **not** be in `PROVISIONED` or `FAILED` status — like
-other configuration changes, overrides cannot be set on a deployed instance.
-
 The override takes priority over any blueprint-level Link wired into the
 same slot. Removing the override reverts to the Link (or environment default).
+
+For a dependency that the instance's bundle declares `many`, each remote
+reference adds its resource to the dependency. Set a remote reference once
+for each resource. A dependency declared `one` takes one remote reference.
 
 ```graphql
 mutation {
