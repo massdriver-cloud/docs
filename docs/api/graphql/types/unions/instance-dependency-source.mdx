@@ -96,6 +96,10 @@ instance's bundle's `connectionsSchema` — to the target resource. The override
 takes priority over any blueprint-level Link on the same slot, and reverts to
 the Link (or environment default) when removed.
 
+A dependency that the instance's bundle declares `many` takes one remote
+reference per resource. Each one adds its resource to the dependency, beside
+the resources that Links connect.
+
 
 #### [<code style={{ fontWeight: 'normal' }}>InstanceDependencySource.<b>EnvironmentDefault</b></code>](/api/graphql/types/objects/environment-default.mdx) <Badge class="badge badge--secondary " text="object"/> 
 An environment default that automatically provides a resource to instances.

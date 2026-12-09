@@ -63,6 +63,7 @@ type Deployment {
   action: DeploymentAction!
   version: String!
   bundle: Bundle!
+  rollbackOf: Deployment
   params: Map
   message: String
   createdAt: DateTime!
@@ -123,6 +124,11 @@ The bundle version used for this deployment (e.g., `1.2.0`).
 #### [<code style={{ fontWeight: 'normal' }}>Deployment.<b>bundle</b></code>](#bundle)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Bundle!</b></code>](/api/graphql/types/objects/bundle.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> \{#bundle\} 
 The bundle version this deployment ran. Can differ from the instance's
 current bundle when the instance's version changed after this deployment.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>Deployment.<b>rollbackOf</b></code>](#rollback-of)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Deployment</b></code>](/api/graphql/types/objects/deployment.mdx) <Badge class="badge badge--secondary " text="object"/> \{#rollback-of\} 
+The deployment this one rolls back to. Null unless this deployment was created by
+`rollbackDeployment`.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Deployment.<b>params</b></code>](#params)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Map</b></code>](/api/graphql/types/scalars/map.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#params\} 
@@ -195,7 +201,7 @@ loading this field; the subscription fires on every subsequent append.
 
 ### Member Of
 
-[`DeploymentComparison`](/api/graphql/types/objects/deployment-comparison.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentEvent`](/api/graphql/types/objects/deployment-event.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentPayload`](/api/graphql/types/objects/deployment-payload.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentsPage`](/api/graphql/types/objects/deployments-page.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`Instance`](/api/graphql/types/objects/instance.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
+[`Deployment`](/api/graphql/types/objects/deployment.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentComparison`](/api/graphql/types/objects/deployment-comparison.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentEvent`](/api/graphql/types/objects/deployment-event.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentPayload`](/api/graphql/types/objects/deployment-payload.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`DeploymentsPage`](/api/graphql/types/objects/deployments-page.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`Instance`](/api/graphql/types/objects/instance.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
 
 ### Implemented By
 
