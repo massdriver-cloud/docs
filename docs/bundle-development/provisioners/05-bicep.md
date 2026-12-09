@@ -10,6 +10,10 @@ image: /img/og/provisioners-bicep.png
 
 Runs a step with [Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/) and [Azure deployment stacks](#deployment-stacks). Source: [provisioner-bicep](https://github.com/massdriver-cloud/provisioner-bicep).
 
+## Usage
+
+Each step deploys one Bicep template as one Azure deployment stack. The stack tracks every resource the template creates, so later deployments update those resources and decommissioning removes them. Each stack is deployed into a resource group or a subscription (see [Deployment Scope](#deployment-scope)). Params and dependencies are passed to the template as parameters.
+
 ## Structure
 
 The step's `path` holds `template.bicep`. Other files in the directory are not deployed.
@@ -18,7 +22,7 @@ The step's `path` holds `template.bicep`. Other files in the directory are not d
 
 | Action | Runs |
 |--------|------|
-| `plan` | Nothing. Azure deployment stacks have no what-if, so the step logs that it skips the plan. |
+| `plan` | Checkov, then `az deployment <scope> what-if`. At scope `group`, if the resource group doesn't exist yet, what-if is skipped, since every resource in the template will be created. |
 | `provision` | Checkov, creates the resource group (scope `group`), `az stack <scope> create`, then publishes [resources](#resources) |
 | `decommission` | `az stack <scope> delete`, deletes the resource group (scope `group`), then deletes the step's resources |
 
@@ -26,7 +30,7 @@ The stack is named `<md_metadata.name_prefix>-<path>`.
 
 ## Tooling
 
-* [Checkov](https://www.checkov.io/) scans `template.bicep` for policy and compliance violations on `provision`.
+* [Checkov](https://www.checkov.io/) scans `template.bicep` for policy and compliance violations on `plan` and `provision`.
 
 ## Configuration
 
