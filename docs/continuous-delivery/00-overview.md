@@ -36,7 +36,7 @@ What the environments of a project stand for, such as stages, regions, customers
 
 ## Primitives
 
-Each step is one CLI command or one GraphQL mutation. Each is safe to run again, so a CI job or a script does not need to track what already ran.
+Each step is one CLI command or one GraphQL mutation. Forking, setting a default, promoting, and deploying or decommissioning an environment are safe to run again, so a CI job or a script does not need to track what already ran. Deploying an instance and rolling back create a new deployment each time, and approving or rejecting works only on a proposed deployment.
 
 | Step | CLI | Mutation |
 |---|---|---|

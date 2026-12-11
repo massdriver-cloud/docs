@@ -26,7 +26,7 @@ version: 1.2.3
 
 - It must match `MAJOR.MINOR.PATCH`, such as `1.2.3`.
 - If it is omitted, the CLI warns and publishes `0.0.0`.
-- A published version cannot be republished, except `0.0.0`. `0.0.0` can be republished any number of times, so a team can iterate before its first release.
+- A published version cannot be republished, except `0.0.0`. `0.0.0` can be republished until another version is published to the repository, so a team can iterate before its first release.
 
 ## Publishing
 

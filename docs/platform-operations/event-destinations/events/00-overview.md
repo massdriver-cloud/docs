@@ -14,7 +14,7 @@ Each event has the same [CloudEvent](/platform-operations/event-destinations#the
 | [Projects and environments](/platform-operations/event-destinations/events/projects-environments) | `project`, `environment`, `environment_default`, `component`, `link`, `secret`, `stash_entry` |
 | [Resources and bundles](/platform-operations/event-destinations/events/resources-bundles) | `resource`, `resource_type`, `repo` |
 | [Alarms](/platform-operations/event-destinations/events/alarms) | `alarm`, `alarm_state` |
-| [Organization and access](/platform-operations/event-destinations/events/organization-access) | `organization`, `account`, `access_token`, `service_account`, `group`, `group_invitation`, `group_membership`, `custom_attribute`, `event_destination` |
+| [Organization and access](/platform-operations/event-destinations/events/organization-access) | `organization`, `account`, `access_token`, `service_account`, `group`, `group_invitation`, `group_membership`, `custom_attribute`, `event_destination`, `integration` |
 
 The entity is the part of the event type before the period. For example, the entity of `deployment.failed` is `deployment`.
 
