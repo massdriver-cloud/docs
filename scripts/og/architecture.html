@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="og.css" />
+    <style>
+      .frame {
+        background:
+          radial-gradient(760px 560px at 80% 50%, rgba(45, 212, 191, 0.12), transparent 62%),
+          var(--bg);
+      }
+      .rule {
+        position: absolute;
+        left: 80px;
+        top: 170px;
+        height: 300px;
+        width: 6px;
+        background: var(--accent);
+      }
+      .text {
+        position: absolute;
+        left: 80px;
+        top: 170px;
+        width: 560px;
+        padding-left: 40px;
+      }
+      .title {
+        font-size: 72px; white-space: nowrap;
+        margin-top: 16px;
+      }
+      svg.models {
+        position: absolute;
+        right: 36px;
+        top: 70px;
+        width: 560px;
+        height: 480px;
+      }
+      .lane { fill: rgba(255, 255, 255, 0.02); stroke: rgba(255, 255, 255, 0.14); stroke-width: 1.2; stroke-dasharray: 3 4; }
+      .lbl { font: 500 15px "JetBrains Mono", monospace; fill: #8b8b93; letter-spacing: 0.08em; }
+      .box { fill: #0d0d10; stroke: #3f3f46; stroke-width: 1.6; }
+      .hot { fill: rgba(199, 93, 58, 0.14); stroke: #c75d3a; stroke-width: 2.4; }
+      .ok { fill: rgba(45, 212, 191, 0.10); stroke: #2dd4bf; stroke-width: 2.4; }
+      .t { font: 700 17px "JetBrains Mono", monospace; fill: #fafafa; }
+      .s { font: 500 13px "JetBrains Mono", monospace; fill: #a1a1aa; }
+      .key { fill: #c75d3a; }
+      .w-hot { stroke: #c75d3a; stroke-width: 2.4; fill: none; }
+      .w-ok { stroke: #2dd4bf; stroke-width: 2.4; fill: none; }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="grid"></div>
+      <img class="logo" src="../../static/img/logo-white.svg" />
+      <div class="rule"></div>
+      <div class="text">
+        <div class="kicker">reference architecture</div>
+        <div class="title">Environment-Based<br />Continuous<br />Delivery</div>
+      </div>
+      <svg class="models" viewBox="0 0 560 480" aria-hidden="true">
+        <rect class="lane" x="4" y="20" width="552" height="200" rx="10" />
+        <text class="lbl" x="22" y="48">PIPELINE</text>
+        <rect class="box" x="22" y="96" width="88" height="64" rx="6" />
+        <text class="t" x="36" y="126">branch</text>
+        <text class="s" x="36" y="146">any code</text>
+        <path class="w-hot" d="M110 128 H150" />
+        <rect class="hot" x="150" y="66" width="200" height="124" rx="8" />
+        <text class="t" x="168" y="96">CI RUNNER</text>
+        <text class="s" x="168" y="118">runs branch code</text>
+        <g>
+          <rect class="key" x="168" y="134" width="44" height="18" rx="9" />
+          <rect class="key" x="220" y="134" width="44" height="18" rx="9" />
+          <rect class="key" x="272" y="134" width="44" height="18" rx="9" />
+          <rect class="key" x="168" y="158" width="64" height="18" rx="9" opacity="0.8" />
+          <rect class="key" x="240" y="158" width="64" height="18" rx="9" opacity="0.8" />
+        </g>
+        <path class="w-hot" d="M350 128 H380 V84 H412 M380 128 H412 M380 128 V172 H412" />
+        <rect class="hot" x="412" y="66" width="124" height="36" rx="6" />
+        <text class="t" x="428" y="90">dev</text>
+        <rect class="hot" x="412" y="110" width="124" height="36" rx="6" />
+        <text class="t" x="428" y="134">staging</text>
+        <rect class="hot" x="412" y="154" width="124" height="36" rx="6" />
+        <text class="t" x="428" y="178">prod</text>
+
+        <rect class="lane" x="4" y="252" width="552" height="212" rx="10" />
+        <text class="lbl" x="22" y="280">ENVIRONMENT</text>
+        <rect class="ok" x="22" y="326" width="88" height="64" rx="6" />
+        <text class="t" x="36" y="356">CI</text>
+        <text class="s" x="36" y="376">publish</text>
+        <path class="w-ok" d="M110 358 H134" />
+        <rect class="ok" x="134" y="326" width="96" height="64" rx="6" />
+        <text class="t" x="146" y="356">v1.4.0</text>
+        <text class="s" x="146" y="376">immutable</text>
+        <path class="w-ok" d="M230 358 H254" />
+        <rect class="ok" x="254" y="300" width="148" height="116" rx="8" />
+        <text class="t" x="270" y="328">ENVIRONMENT</text>
+        <text class="s" x="270" y="352">policy</text>
+        <text class="s" x="270" y="372">approval</text>
+        <text class="s" x="270" y="392">own keys</text>
+        <path class="w-ok" d="M402 358 H426" />
+        <rect class="ok" x="426" y="326" width="110" height="64" rx="6" />
+        <text class="t" x="440" y="356">prod</text>
+        <text class="s" x="440" y="376">as approved</text>
+      </svg>
+      <div class="url">docs.massdriver.cloud</div>
+      <div class="bar"></div>
+    </div>
+  </body>
+</html>

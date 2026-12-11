@@ -1,0 +1,144 @@
+<svg viewBox="0 0 720 356" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#71717A"/>
+    </marker>
+    <marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#C75D3A"/>
+    </marker>
+    <marker id="at" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2DD4BF"/>
+    </marker>
+  </defs>
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #71717A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .v10 { font-size: 10px; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .lane { fill: none; stroke: #27272A; stroke-width: 1; }
+    .life { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 3 3; }
+    .dash { fill: none; stroke: #3F3F46; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .flow { fill: none; stroke: #2DD4BF; stroke-width: 1.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+
+    .kt4 { stroke: #3F3F46; animation: kt4 18s linear infinite; }
+    @keyframes kt4 { 0%, 4% { stroke: #3F3F46 } 6%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .kt10 { stroke: #3F3F46; animation: kt10 18s linear infinite; }
+    @keyframes kt10 { 0%, 10% { stroke: #3F3F46 } 12%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .d16 { stroke-dashoffset: 100; animation: d16 18s linear infinite; }
+    @keyframes d16 { 0%, 16% { stroke-dashoffset: 100 } 20%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .s22 { opacity: 0; animation: s22 18s linear infinite; }
+    @keyframes s22 { 0%, 22% { opacity: 0 } 24%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .d30 { stroke-dashoffset: 100; animation: d30 18s linear infinite; }
+    @keyframes d30 { 0%, 30% { stroke-dashoffset: 100 } 34%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .d70 { stroke-dashoffset: 100; animation: d70 18s linear infinite; }
+    @keyframes d70 { 0%, 70% { stroke-dashoffset: 100 } 74%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .s42 { opacity: 0; animation: s42 18s linear infinite; }
+    @keyframes s42 { 0%, 42% { opacity: 0 } 44%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt36 { stroke: #3F3F46; animation: kt36 18s linear infinite; }
+    @keyframes kt36 { 0%, 36% { stroke: #3F3F46 } 38%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .h36 { opacity: 1; animation: h36 18s linear infinite; }
+    @keyframes h36 { 0%, 36% { opacity: 1 } 38%, 92% { opacity: 0 } 94%, 100% { opacity: 1 } }
+    .s36 { opacity: 0; animation: s36 18s linear infinite; }
+    @keyframes s36 { 0%, 36% { opacity: 0 } 38%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt76 { stroke: #3F3F46; animation: kt76 18s linear infinite; }
+    @keyframes kt76 { 0%, 76% { stroke: #3F3F46 } 78%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .h76 { opacity: 1; animation: h76 18s linear infinite; }
+    @keyframes h76 { 0%, 76% { opacity: 1 } 78%, 92% { opacity: 0 } 94%, 100% { opacity: 1 } }
+    .s76 { opacity: 0; animation: s76 18s linear infinite; }
+    @keyframes s76 { 0%, 76% { opacity: 0 } 78%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s62 { opacity: 0; animation: s62 18s linear infinite; }
+    @keyframes s62 { 0%, 62% { opacity: 0 } 64%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .wt { opacity: 0; animation: wt 18s linear infinite; }
+    @keyframes wt { 0%, 50% { opacity: 0 } 52%, 76% { opacity: 1 } 78%, 100% { opacity: 0 } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kt4 { stroke: #2DD4BF; animation: none; }
+      .kt10 { stroke: #2DD4BF; animation: none; }
+      .d16 { stroke-dashoffset: 0; animation: none; }
+      .s22 { opacity: 1; animation: none; }
+      .d30 { stroke-dashoffset: 0; animation: none; }
+      .d70 { stroke-dashoffset: 0; animation: none; }
+      .s42 { opacity: 1; animation: none; }
+      .kt36 { stroke: #2DD4BF; animation: none; }
+      .h36 { opacity: 0; animation: none; }
+      .s36 { opacity: 1; animation: none; }
+      .kt76 { stroke: #2DD4BF; animation: none; }
+      .h76 { opacity: 0; animation: none; }
+      .s76 { opacity: 1; animation: none; }
+      .s62 { opacity: 1; animation: none; }
+      .wt { opacity: 0; animation: none; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="348" rx="4"/>
+  <text class="col" x="24" y="30">BUILD</text>
+  <text class="col" x="372" y="30">REGISTRY</text>
+  <rect class="box kt4" x="24" y="62" width="110" height="52" rx="3"/>
+  <text class="name" x="36" y="82">source</text>
+  <text class="muted" x="36" y="98">commit a1f3c9</text>
+  <path class="wire" d="M 134 88 L 169 88" marker-end="url(#ag)"/>
+  <rect class="box kt10" x="170" y="44" width="130" height="88" rx="3"/>
+  <text class="name" x="182" y="62">CI</text>
+  <text class="label" x="182" y="80">build</text>
+  <text class="label" x="182" y="94">test</text>
+  <text class="label" x="182" y="108">scan</text>
+  <text class="muted" x="182" y="124">no cloud access</text>
+  <path class="wire" d="M 300 88 L 371 88" marker-end="url(#ag)"/>
+  <path class="flow d16" d="M 300 88 L 371 88" pathLength="100"/>
+  <text class="label" x="336" y="80" text-anchor="middle">publish</text>
+  <rect class="box" x="372" y="44" width="324" height="104" rx="3"/>
+  <text class="name" x="386" y="62">app bundle</text>
+  <text class="muted" x="682" y="62" text-anchor="end">immutable versions</text>
+  <rect class="chip-n" x="386" y="74" width="64" height="20" rx="3"/>
+  <text class="label v10" x="418" y="88" text-anchor="middle">1.4.0</text>
+  <g class="s22"><rect class="chip" x="458" y="74" width="64" height="20" rx="3"/><text class="accent v10" x="490" y="88" text-anchor="middle">1.4.1</text></g>
+  <text class="muted" x="682" y="88" text-anchor="end">stable</text>
+  <rect class="chip-n" x="386" y="106" width="132" height="20" rx="3"/>
+  <text class="label v10" x="452" y="120" text-anchor="middle">1.5.0-dev.20261211</text>
+  <text class="muted" x="682" y="120" text-anchor="end">development</text>
+  <text class="col" x="24" y="186">ENVIRONMENTS ADOPT</text>
+  <path class="dash" d="M 410 148 L 410 166 L 200 166 L 200 206"/>
+  <path class="wire" d="M 470 148 L 470 186 L 360 186 L 360 206"/>
+  <path class="flow d30" d="M 470 148 L 470 186 L 360 186 L 360 206" pathLength="100"/>
+  <path class="wire" d="M 591 148 L 591 206"/>
+  <path class="flow d70" d="M 591 148 L 591 206" pathLength="100"/>
+  <rect class="box" x="24" y="206" width="210" height="130" rx="3"/>
+  <text class="name" x="36" y="226">dev</text>
+  <text class="label" x="36" y="244">channel: development</text>
+  <text class="muted" x="36" y="258">auto, every dev build</text>
+  <rect class="chip" x="36" y="270" width="132" height="20" rx="3"/>
+  <text class="accent v10" x="102" y="284" text-anchor="middle">1.5.0-dev.20261211</text>
+  <text class="muted s42" x="36" y="312">1.4.1 not on channel</text>
+  <text class="muted s42" x="36" y="326">unaffected</text>
+  <rect class="box kt36" x="255" y="206" width="210" height="130" rx="3"/>
+  <text class="name" x="267" y="226">staging</text>
+  <text class="label" x="267" y="244">channel: ~1.4</text>
+  <text class="muted" x="267" y="258">auto on publish</text>
+  <rect class="chip-n kt36" x="267" y="270" width="64" height="20" rx="3"/>
+  <text class="label v10 h36" x="299" y="284" text-anchor="middle">1.4.0</text>
+  <text class="accent v10 s36" x="299" y="284" text-anchor="middle">1.4.1</text>
+  <text class="accent s36" x="267" y="312">updated, no rebuild</text>
+  <rect class="box kt76" x="486" y="206" width="210" height="130" rx="3"/>
+  <text class="name" x="498" y="226">prod</text>
+  <text class="label h76" x="498" y="244">pinned: 1.4.0</text>
+  <text class="label s76" x="498" y="244">pinned: 1.4.1</text>
+  <text class="muted" x="498" y="258">explicit promotion</text>
+  <rect class="chip-n kt76" x="498" y="270" width="64" height="20" rx="3"/>
+  <text class="label v10 h76" x="530" y="284" text-anchor="middle">1.4.0</text>
+  <text class="accent v10 s76" x="530" y="284" text-anchor="middle">1.4.1</text>
+  <g class="s62"><rect class="chip" x="572" y="270" width="112" height="20" rx="3"/><text class="accent" x="628" y="284" text-anchor="middle">approved: 2nd id</text></g>
+  <text class="muted wt" x="498" y="312">1.4.1 waits for</text>
+  <text class="muted wt" x="498" y="326">promotion</text>
+  <text class="accent s76" x="498" y="312">promoted, same bytes</text>
+</svg>

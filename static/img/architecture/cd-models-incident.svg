@@ -1,0 +1,208 @@
+<svg viewBox="0 0 720 366" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .lane { fill: none; stroke: #27272A; stroke-width: 1; }
+    .dash { fill: none; stroke: #3F3F46; stroke-width: 1.5; stroke-dasharray: 3 3; }
+
+    .lg0 { animation: lg0 18s linear infinite; }
+    @keyframes lg0 { 0%, 4% { stroke: #3F3F46 } 6%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lm0 { opacity: 0; animation: lm0 18s linear infinite; }
+    @keyframes lm0 { 0%, 4% { opacity: 0 } 6%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .lg1 { animation: lg1 18s linear infinite; }
+    @keyframes lg1 { 0%, 9% { stroke: #3F3F46 } 11%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lm1 { opacity: 0; animation: lm1 18s linear infinite; }
+    @keyframes lm1 { 0%, 9% { opacity: 0 } 11%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .lg2 { animation: lg2 18s linear infinite; }
+    @keyframes lg2 { 0%, 14% { stroke: #3F3F46 } 16%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lm2 { opacity: 0; animation: lm2 18s linear infinite; }
+    @keyframes lm2 { 0%, 14% { opacity: 0 } 16%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .lg3 { animation: lg3 18s linear infinite; }
+    @keyframes lg3 { 0%, 19% { stroke: #3F3F46 } 21%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lm3 { opacity: 0; animation: lm3 18s linear infinite; }
+    @keyframes lm3 { 0%, 19% { opacity: 0 } 21%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .lg4 { animation: lg4 18s linear infinite; }
+    @keyframes lg4 { 0%, 24% { stroke: #3F3F46 } 26%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lm4 { opacity: 0; animation: lm4 18s linear infinite; }
+    @keyframes lm4 { 0%, 24% { opacity: 0 } 26%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .lg5 { animation: lg5 18s linear infinite; }
+    @keyframes lg5 { 0%, 29% { stroke: #3F3F46 } 31%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lm5 { opacity: 0; animation: lm5 18s linear infinite; }
+    @keyframes lm5 { 0%, 29% { opacity: 0 } 31%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .lc0 { animation: lc0 18s linear infinite; }
+    @keyframes lc0 { 0%, 3% { stroke: #3F3F46 } 5%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lc1 { animation: lc1 18s linear infinite; }
+    @keyframes lc1 { 0%, 8% { stroke: #3F3F46 } 10%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lc2 { animation: lc2 18s linear infinite; }
+    @keyframes lc2 { 0%, 13% { stroke: #3F3F46 } 15%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lc3 { animation: lc3 18s linear infinite; }
+    @keyframes lc3 { 0%, 18% { stroke: #3F3F46 } 20%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lc4 { animation: lc4 18s linear infinite; }
+    @keyframes lc4 { 0%, 23% { stroke: #3F3F46 } 25%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lc5 { animation: lc5 18s linear infinite; }
+    @keyframes lc5 { 0%, 28% { stroke: #3F3F46 } 30%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .lc6 { animation: lc6 18s linear infinite; }
+    @keyframes lc6 { 0%, 35% { stroke: #3F3F46 } 37%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .guess { animation: guess 18s linear infinite; }
+    @keyframes guess { 0%, 36% { stroke: #3F3F46 } 38%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .gt { opacity: 0; animation: gt 18s linear infinite; }
+    @keyframes gt { 0%, 36% { opacity: 0 } 38%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .cw0 { animation: cw0 18s linear infinite; }
+    @keyframes cw0 { 0%, 47% { stroke: #3F3F46 } 49%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ch0 { animation: ch0 18s linear infinite; }
+    @keyframes ch0 { 0%, 48% { stroke: #3F3F46 } 50%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .cm0 { opacity: 0; animation: cm0 18s linear infinite; }
+    @keyframes cm0 { 0%, 48% { opacity: 0 } 50%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .cw1 { animation: cw1 18s linear infinite; }
+    @keyframes cw1 { 0%, 53% { stroke: #3F3F46 } 55%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ch1 { animation: ch1 18s linear infinite; }
+    @keyframes ch1 { 0%, 54% { stroke: #3F3F46 } 56%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .cm1 { opacity: 0; animation: cm1 18s linear infinite; }
+    @keyframes cm1 { 0%, 54% { opacity: 0 } 56%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .cw2 { animation: cw2 18s linear infinite; }
+    @keyframes cw2 { 0%, 59% { stroke: #3F3F46 } 61%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ch2 { animation: ch2 18s linear infinite; }
+    @keyframes ch2 { 0%, 60% { stroke: #3F3F46 } 62%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .cm2 { opacity: 0; animation: cm2 18s linear infinite; }
+    @keyframes cm2 { 0%, 60% { opacity: 0 } 62%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .fw { animation: fw 18s linear infinite; }
+    @keyframes fw { 0%, 65% { stroke: #3F3F46 } 67%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .dp0 { animation: dp0 18s linear infinite; }
+    @keyframes dp0 { 0%, 66% { stroke: #3F3F46 } 68%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .dm0 { opacity: 0; animation: dm0 18s linear infinite; }
+    @keyframes dm0 { 0%, 66% { opacity: 0 } 68%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .dp1 { animation: dp1 18s linear infinite; }
+    @keyframes dp1 { 0%, 68% { stroke: #3F3F46 } 70%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .dm1 { opacity: 0; animation: dm1 18s linear infinite; }
+    @keyframes dm1 { 0%, 68% { opacity: 0 } 70%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .dp2 { animation: dp2 18s linear infinite; }
+    @keyframes dp2 { 0%, 70% { stroke: #3F3F46 } 72%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .dm2 { opacity: 0; animation: dm2 18s linear infinite; }
+    @keyframes dm2 { 0%, 70% { opacity: 0 } 72%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .aw { animation: aw 18s linear infinite; }
+    @keyframes aw { 0%, 74% { stroke: #3F3F46 } 76%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ans { animation: ans 18s linear infinite; }
+    @keyframes ans { 0%, 76% { stroke: #3F3F46 } 78%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .at { opacity: 0; animation: at 18s linear infinite; }
+    @keyframes at { 0%, 76% { opacity: 0 } 78%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lg0 { stroke: #C75D3A; animation: none; }
+      .lm0 { opacity: 1; animation: none; }
+      .lg1 { stroke: #C75D3A; animation: none; }
+      .lm1 { opacity: 1; animation: none; }
+      .lg2 { stroke: #C75D3A; animation: none; }
+      .lm2 { opacity: 1; animation: none; }
+      .lg3 { stroke: #C75D3A; animation: none; }
+      .lm3 { opacity: 1; animation: none; }
+      .lg4 { stroke: #C75D3A; animation: none; }
+      .lm4 { opacity: 1; animation: none; }
+      .lg5 { stroke: #C75D3A; animation: none; }
+      .lm5 { opacity: 1; animation: none; }
+      .lc0 { stroke: #C75D3A; animation: none; }
+      .lc1 { stroke: #C75D3A; animation: none; }
+      .lc2 { stroke: #C75D3A; animation: none; }
+      .lc3 { stroke: #C75D3A; animation: none; }
+      .lc4 { stroke: #C75D3A; animation: none; }
+      .lc5 { stroke: #C75D3A; animation: none; }
+      .lc6 { stroke: #C75D3A; animation: none; }
+      .guess { stroke: #C75D3A; animation: none; }
+      .gt { opacity: 1; animation: none; }
+      .cw0 { stroke: #2DD4BF; animation: none; }
+      .ch0 { stroke: #2DD4BF; animation: none; }
+      .cm0 { opacity: 1; animation: none; }
+      .cw1 { stroke: #2DD4BF; animation: none; }
+      .ch1 { stroke: #2DD4BF; animation: none; }
+      .cm1 { opacity: 1; animation: none; }
+      .cw2 { stroke: #2DD4BF; animation: none; }
+      .ch2 { stroke: #2DD4BF; animation: none; }
+      .cm2 { opacity: 1; animation: none; }
+      .fw { stroke: #2DD4BF; animation: none; }
+      .dp0 { stroke: #2DD4BF; animation: none; }
+      .dm0 { opacity: 1; animation: none; }
+      .dp1 { stroke: #2DD4BF; animation: none; }
+      .dm1 { opacity: 1; animation: none; }
+      .dp2 { stroke: #2DD4BF; animation: none; }
+      .dm2 { opacity: 1; animation: none; }
+      .aw { stroke: #2DD4BF; animation: none; }
+      .ans { stroke: #2DD4BF; animation: none; }
+      .at { opacity: 1; animation: none; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="358" rx="4"/>
+  <text class="col" x="24" y="30">PIPELINE: FORENSICS</text>
+  <text class="col" x="372" y="30">ENVIRONMENT: A QUERY</text>
+  <path class="lane" d="M 360 20 L 360 340"/>
+  <rect class="box" x="24" y="44" width="324" height="44" rx="3"/>
+  <text class="name" x="36" y="62">what did this credential change?</text>
+  <text class="muted" x="36" y="78">and what depends on it?</text>
+  <rect class="box" x="372" y="44" width="324" height="44" rx="3"/>
+  <text class="name" x="384" y="62">what did this credential change?</text>
+  <text class="muted" x="384" y="78">and what depends on it?</text>
+  <rect class="box lg0" x="28" y="104" width="140" height="38" rx="3"/>
+  <text class="name" x="38" y="120">grep job logs</text>
+  <text class="muted lm0" x="38" y="134">api, run 4812</text>
+  <rect class="box lg1" x="196" y="114" width="140" height="38" rx="3"/>
+  <text class="name" x="206" y="130">grep job logs</text>
+  <text class="muted lm1" x="206" y="144">web, run 977</text>
+  <rect class="box lg2" x="40" y="160" width="140" height="38" rx="3"/>
+  <text class="name" x="50" y="176">rebuild IAM</text>
+  <text class="muted lm2" x="50" y="190">from policy JSON</text>
+  <rect class="box lg3" x="204" y="172" width="140" height="38" rx="3"/>
+  <text class="name" x="214" y="188">cloud audit log</text>
+  <text class="muted lm3" x="214" y="202">match by timestamp</text>
+  <rect class="box lg4" x="30" y="216" width="140" height="38" rx="3"/>
+  <text class="name" x="40" y="232">state files</text>
+  <text class="muted lm4" x="40" y="246">3 buckets, 1 locked</text>
+  <rect class="box lg5" x="188" y="228" width="140" height="38" rx="3"/>
+  <text class="name" x="198" y="244">grep job logs</text>
+  <text class="danger lm5" x="198" y="258">worker: expired</text>
+  <path class="dash lc0" d="M 92 88 L 92 104"/>
+  <path class="dash lc1" d="M 168 123 L 196 131"/>
+  <path class="dash lc2" d="M 214 152 L 176 160"/>
+  <path class="dash lc3" d="M 180 179 L 204 187"/>
+  <path class="dash lc4" d="M 216 210 L 166 216"/>
+  <path class="dash lc5" d="M 170 235 L 188 243"/>
+  <path class="dash lc6" d="M 258 266 L 258 300"/>
+  <rect class="box guess" x="24" y="300" width="324" height="36" rx="3"/>
+  <text class="danger gt" x="186" y="315" text-anchor="middle">best guess</text>
+  <text class="muted gt" x="186" y="328" text-anchor="middle">2 or 3 envs? deps unknown</text>
+  <path class="wire cw0" d="M 534 88 L 534 100"/>
+  <rect class="box ch0" x="372" y="100" width="324" height="36" rx="3"/>
+  <text class="name" x="384" y="115">environment record</text>
+  <text class="label cm0" x="384" y="128">actor = ci-deployer</text>
+  <path class="wire cw1" d="M 534 136 L 534 148"/>
+  <rect class="box ch1" x="372" y="148" width="324" height="36" rx="3"/>
+  <text class="name" x="384" y="163">deployments by identity</text>
+  <text class="accent cm1" x="384" y="176">3 deploys, 2 envs</text>
+  <path class="wire cw2" d="M 534 184 L 534 196"/>
+  <rect class="box ch2" x="372" y="196" width="324" height="36" rx="3"/>
+  <text class="name" x="384" y="211">versions and inputs</text>
+  <text class="accent cm2" x="384" y="224">app v1.4.0, db v2.1.0</text>
+  <path class="wire fw" d="M 534 232 L 534 240 M 422 248 L 422 240 L 646 240 L 646 248 M 534 240 L 534 248"/>
+  <rect class="box dp0" x="372" y="248" width="100" height="36" rx="3"/>
+  <text class="name" x="382" y="263">orders-api</text>
+  <text class="muted dm0" x="382" y="276">reads the db</text>
+  <rect class="box dp1" x="484" y="248" width="100" height="36" rx="3"/>
+  <text class="name" x="494" y="263">billing</text>
+  <text class="muted dm1" x="494" y="276">reads the db</text>
+  <rect class="box dp2" x="596" y="248" width="100" height="36" rx="3"/>
+  <text class="name" x="606" y="263">reports</text>
+  <text class="muted dm2" x="606" y="276">reads replica</text>
+  <path class="wire aw" d="M 422 284 L 422 292 L 646 292 L 646 284 M 534 284 L 534 300"/>
+  <rect class="box ans" x="372" y="300" width="324" height="36" rx="3"/>
+  <text class="accent at" x="534" y="315" text-anchor="middle">answer</text>
+  <text class="label at" x="534" y="328" text-anchor="middle">2 envs, 3 downstream services</text>
+</svg>

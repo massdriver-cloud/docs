@@ -1,0 +1,171 @@
+<svg viewBox="0 0 720 370" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #71717A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .v10 { font-size: 10px; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .lane { fill: none; stroke: #27272A; stroke-width: 1; }
+    .life { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 3 3; }
+    .dash { fill: none; stroke: #3F3F46; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .flow { fill: none; stroke: #2DD4BF; stroke-width: 1.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+
+    .kw4 { stroke: #3F3F46; animation: kw4 18s linear infinite; }
+    @keyframes kw4 { 0%, 4% { stroke: #3F3F46 } 6%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .s4 { opacity: 0; animation: s4 18s linear infinite; }
+    @keyframes s4 { 0%, 4% { opacity: 0 } 6%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s14 { opacity: 0; animation: s14 18s linear infinite; }
+    @keyframes s14 { 0%, 14% { opacity: 0 } 16%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kr26 { stroke: #3F3F46; animation: kr26 18s linear infinite; }
+    @keyframes kr26 { 0%, 26% { stroke: #3F3F46 } 28%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s26 { opacity: 0; animation: s26 18s linear infinite; }
+    @keyframes s26 { 0%, 26% { opacity: 0 } 28%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s18 { opacity: 0; animation: s18 18s linear infinite; }
+    @keyframes s18 { 0%, 18% { opacity: 0 } 20%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kr30 { stroke: #3F3F46; animation: kr30 18s linear infinite; }
+    @keyframes kr30 { 0%, 30% { stroke: #3F3F46 } 32%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s30 { opacity: 0; animation: s30 18s linear infinite; }
+    @keyframes s30 { 0%, 30% { opacity: 0 } 32%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s22 { opacity: 0; animation: s22 18s linear infinite; }
+    @keyframes s22 { 0%, 22% { opacity: 0 } 24%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kr34 { stroke: #3F3F46; animation: kr34 18s linear infinite; }
+    @keyframes kr34 { 0%, 34% { stroke: #3F3F46 } 36%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s34 { opacity: 0; animation: s34 18s linear infinite; }
+    @keyframes s34 { 0%, 34% { opacity: 0 } 36%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s40 { opacity: 0; animation: s40 18s linear infinite; }
+    @keyframes s40 { 0%, 40% { opacity: 0 } 42%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt48 { stroke: #3F3F46; animation: kt48 18s linear infinite; }
+    @keyframes kt48 { 0%, 48% { stroke: #3F3F46 } 50%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .s48 { opacity: 0; animation: s48 18s linear infinite; }
+    @keyframes s48 { 0%, 48% { opacity: 0 } 50%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .d52 { stroke-dashoffset: 100; animation: d52 18s linear infinite; }
+    @keyframes d52 { 0%, 52% { stroke-dashoffset: 100 } 56%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .kt56 { stroke: #3F3F46; animation: kt56 18s linear infinite; }
+    @keyframes kt56 { 0%, 56% { stroke: #3F3F46 } 58%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .d60 { stroke-dashoffset: 100; animation: d60 18s linear infinite; }
+    @keyframes d60 { 0%, 60% { stroke-dashoffset: 100 } 64%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .kt66 { stroke: #3F3F46; animation: kt66 18s linear infinite; }
+    @keyframes kt66 { 0%, 66% { stroke: #3F3F46 } 68%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .s66 { opacity: 0; animation: s66 18s linear infinite; }
+    @keyframes s66 { 0%, 66% { opacity: 0 } 68%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s80 { opacity: 0; animation: s80 18s linear infinite; }
+    @keyframes s80 { 0%, 80% { opacity: 0 } 82%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .d63 { stroke-dashoffset: 100; animation: d63 18s linear infinite; }
+    @keyframes d63 { 0%, 63% { stroke-dashoffset: 100 } 67%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .kt69 { stroke: #3F3F46; animation: kt69 18s linear infinite; }
+    @keyframes kt69 { 0%, 69% { stroke: #3F3F46 } 71%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .s69 { opacity: 0; animation: s69 18s linear infinite; }
+    @keyframes s69 { 0%, 69% { opacity: 0 } 71%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .d66 { stroke-dashoffset: 100; animation: d66 18s linear infinite; }
+    @keyframes d66 { 0%, 66% { stroke-dashoffset: 100 } 70%, 92% { stroke-dashoffset: 0 } 94%, 100% { stroke-dashoffset: 100 } }
+    .kt72 { stroke: #3F3F46; animation: kt72 18s linear infinite; }
+    @keyframes kt72 { 0%, 72% { stroke: #3F3F46 } 74%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .s72 { opacity: 0; animation: s72 18s linear infinite; }
+    @keyframes s72 { 0%, 72% { opacity: 0 } 74%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kw4 { stroke: #A1A1AA; animation: none; }
+      .s4 { opacity: 1; animation: none; }
+      .s14 { opacity: 1; animation: none; }
+      .kr26 { stroke: #C75D3A; animation: none; }
+      .s26 { opacity: 1; animation: none; }
+      .s18 { opacity: 1; animation: none; }
+      .kr30 { stroke: #C75D3A; animation: none; }
+      .s30 { opacity: 1; animation: none; }
+      .s22 { opacity: 1; animation: none; }
+      .kr34 { stroke: #C75D3A; animation: none; }
+      .s34 { opacity: 1; animation: none; }
+      .s40 { opacity: 1; animation: none; }
+      .kt48 { stroke: #2DD4BF; animation: none; }
+      .s48 { opacity: 1; animation: none; }
+      .d52 { stroke-dashoffset: 0; animation: none; }
+      .kt56 { stroke: #2DD4BF; animation: none; }
+      .d60 { stroke-dashoffset: 0; animation: none; }
+      .kt66 { stroke: #2DD4BF; animation: none; }
+      .s66 { opacity: 1; animation: none; }
+      .s80 { opacity: 1; animation: none; }
+      .d63 { stroke-dashoffset: 0; animation: none; }
+      .kt69 { stroke: #2DD4BF; animation: none; }
+      .s69 { opacity: 1; animation: none; }
+      .d66 { stroke-dashoffset: 0; animation: none; }
+      .kt72 { stroke: #2DD4BF; animation: none; }
+      .s72 { opacity: 1; animation: none; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="362" rx="4"/>
+  <path class="lane" d="M 360 20 L 360 350"/>
+  <text class="col" x="24" y="30">PIPELINE: SEPARATE REPOS</text>
+  <rect class="box kw4" x="96" y="48" width="160" height="52" rx="3"/>
+  <text class="name" x="108" y="68">repo A</text>
+  <text class="label" x="108" y="84">network module</text>
+  <g class="s4"><rect class="chip-n" x="196" y="56" width="52" height="18" rx="3"/><text class="label" x="222" y="69" text-anchor="middle">v2</text></g>
+  <path class="dash" d="M 176 100 L 176 130 L 72 130 L 72 200"/>
+  <g class="s14"><circle cx="72" cy="164" r="9" fill="#18181B" stroke="#C75D3A" stroke-width="1"/><text class="danger v10" x="72" y="168" text-anchor="middle">?</text></g>
+  <rect class="box kr26" x="24" y="200" width="96" height="60" rx="3"/>
+  <text class="name" x="34" y="219">api</text>
+  <text class="muted" x="34" y="233">repo B</text>
+  <text class="danger s26" x="34" y="249">unaware</text>
+  <path class="dash" d="M 176 100 L 176 130 L 176 130 L 176 200"/>
+  <g class="s18"><circle cx="176" cy="164" r="9" fill="#18181B" stroke="#C75D3A" stroke-width="1"/><text class="danger v10" x="176" y="168" text-anchor="middle">?</text></g>
+  <rect class="box kr30" x="128" y="200" width="96" height="60" rx="3"/>
+  <text class="name" x="138" y="219">worker</text>
+  <text class="muted" x="138" y="233">repo C</text>
+  <text class="danger s30" x="138" y="249">unaware</text>
+  <path class="dash" d="M 176 100 L 176 130 L 280 130 L 280 200"/>
+  <g class="s22"><circle cx="280" cy="164" r="9" fill="#18181B" stroke="#C75D3A" stroke-width="1"/><text class="danger v10" x="280" y="168" text-anchor="middle">?</text></g>
+  <rect class="box kr34" x="232" y="200" width="96" height="60" rx="3"/>
+  <text class="name" x="242" y="219">db</text>
+  <text class="muted" x="242" y="233">repo D</text>
+  <text class="danger s34" x="242" y="249">unaware</text>
+  <g class="s40"><rect class="chip-bad" x="24" y="284" width="304" height="46" rx="3"/><text class="danger" x="176" y="303" text-anchor="middle">someone notices later</text><text class="label" x="176" y="319" text-anchor="middle">drift, outage or audit</text></g>
+  <text class="col" x="384" y="30">ENVIRONMENT: CONNECTED RECORD</text>
+  <rect class="box kt48" x="446" y="48" width="180" height="52" rx="3"/>
+  <text class="name" x="458" y="68">network</text>
+  <text class="label" x="458" y="84">instance</text>
+  <g class="s48"><rect class="chip" x="534" y="56" width="84" height="18" rx="3"/><text class="accent" x="576" y="69" text-anchor="middle">v2 deployed</text></g>
+  <path class="wire" d="M 536 100 L 536 122"/>
+  <path class="flow d52" d="M 536 100 L 536 122" pathLength="100"/>
+  <rect class="box kt56" x="426" y="122" width="220" height="50" rx="3"/>
+  <text class="name" x="438" y="142">environment record</text>
+  <text class="label" x="438" y="158">3 typed connections</text>
+  <path class="wire" d="M 536 172 L 536 190 L 433 190 L 433 220"/>
+  <path class="flow d60" d="M 536 172 L 536 190 L 433 190 L 433 220" pathLength="100"/>
+  <text class="muted" x="438" y="210">vpc</text>
+  <rect class="box kt66" x="384" y="220" width="98" height="90" rx="3"/>
+  <text class="name" x="392" y="239">api</text>
+  <text class="muted" x="392" y="253">on network</text>
+  <text class="accent s66" x="392" y="272">dev: redeployed</text>
+  <text class="label s80" x="392" y="287">prod: proposal</text>
+  <text class="muted s80" x="392" y="300">awaits approval</text>
+  <path class="wire" d="M 536 172 L 536 220"/>
+  <path class="flow d63" d="M 536 172 L 536 220" pathLength="100"/>
+  <text class="muted" x="541" y="210">vpc</text>
+  <rect class="box kt69" x="487" y="220" width="98" height="90" rx="3"/>
+  <text class="name" x="495" y="239">worker</text>
+  <text class="muted" x="495" y="253">on network</text>
+  <text class="accent s69" x="495" y="272">dev: redeployed</text>
+  <text class="label s80" x="495" y="287">prod: proposal</text>
+  <text class="muted s80" x="495" y="300">awaits approval</text>
+  <path class="wire" d="M 536 172 L 536 190 L 639 190 L 639 220"/>
+  <path class="flow d66" d="M 536 172 L 536 190 L 639 190 L 639 220" pathLength="100"/>
+  <text class="muted" x="644" y="210">vpc</text>
+  <rect class="box kt72" x="590" y="220" width="98" height="90" rx="3"/>
+  <text class="name" x="598" y="239">db</text>
+  <text class="muted" x="598" y="253">on network</text>
+  <text class="accent s72" x="598" y="272">dev: redeployed</text>
+  <text class="label s80" x="598" y="287">prod: proposal</text>
+  <text class="muted s80" x="598" y="300">awaits approval</text>
+  <text class="muted" x="384" y="334">policy per environment:</text>
+  <text class="label" x="384" y="348">dev auto, prod proposal</text>
+</svg>
