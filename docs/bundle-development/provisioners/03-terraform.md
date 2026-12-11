@@ -10,6 +10,10 @@ image: /img/og/provisioners-terraform.png
 
 Runs a step with [Terraform](https://www.terraform.io/). Source: [provisioner-terraform](https://github.com/massdriver-cloud/provisioner-terraform). For new bundles, prefer the [OpenTofu provisioner](/bundle-development/provisioners/opentofu).
 
+## Usage
+
+Each step is one Terraform root module with its own state. A bundle with several Terraform steps has one module, and one state, per step. Params and dependencies arrive as the module's variables. Resources are published with the Massdriver provider or rendered from the module's outputs (see [Resources](#resources)).
+
 ## Structure
 
 The step's `path` holds a Terraform module.
@@ -28,7 +32,10 @@ State is kept in Massdriver's HTTP state backend, one state per instance and ste
 
 ## Tooling
 
+* [Terraform](https://developer.hashicorp.com/terraform/docs) runs the step.
 * [Checkov](https://www.checkov.io/) scans the plan for policy and compliance violations on `plan` and `provision`.
+
+Images are tagged by Terraform's major and minor version, plus `latest`.
 
 ## Configuration
 

@@ -10,6 +10,10 @@ image: /img/og/provisioners-opentofu.png
 
 Runs a step with [OpenTofu](https://opentofu.org/). Source: [provisioner-opentofu](https://github.com/massdriver-cloud/provisioner-opentofu).
 
+## Usage
+
+Each step is one OpenTofu root module with its own state. A bundle with several OpenTofu steps has one module, and one state, per step. Params and dependencies arrive as the module's variables. Resources are published with the Massdriver provider or rendered from the module's outputs (see [Resources](#resources)).
+
 ## Structure
 
 The step's `path` holds an OpenTofu module.
@@ -28,7 +32,10 @@ State is kept in Massdriver's HTTP state backend, one state per instance and ste
 
 ## Tooling
 
+* [OpenTofu](https://opentofu.org/docs/) runs the step.
 * [Checkov](https://www.checkov.io/) scans the plan for policy and compliance violations on `plan` and `provision`.
+
+Images are tagged by OpenTofu's major and minor version, plus `latest`.
 
 ## Configuration
 

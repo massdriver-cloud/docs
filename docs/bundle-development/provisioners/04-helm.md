@@ -10,6 +10,10 @@ image: /img/og/provisioners-helm.png
 
 Runs a step with [Helm](https://helm.sh/). Source: [provisioner-helm](https://github.com/massdriver-cloud/provisioner-helm).
 
+## Usage
+
+Each step installs one Helm chart as one release, into the Kubernetes cluster from the bundle's `kubernetes_cluster` dependency (see [Authentication](#authentication)). The chart can be a local chart in the step's `path`, a chart from a Helm repository, or a chart from an OCI registry (see [Local, Remote, and OCI Charts](#local-remote-and-oci-charts)). Params, dependencies, envs and secrets are passed to the chart as values files, layered over the chart's own `values.yaml`.
+
 ## Structure
 
 For a local chart, the step's `path` is the chart directory, with at least `Chart.yaml` and `values.yaml`. For a remote or OCI chart, `path` holds the files that reshape inputs and render resources, and optionally a `values.yaml`.
@@ -26,11 +30,14 @@ For a local chart, the step's `path` is the chart directory, with at least `Char
 
 ## Tooling
 
+* [Helm](https://helm.sh/docs/) runs the step.
 * [Checkov](https://www.checkov.io/) scans the chart for policy and compliance violations.
 
 :::warning
 Checkov scans only local charts. It needs a chart directory with a `Chart.yaml` to render, so remote and OCI charts are not scanned.
 :::
+
+Images are tagged by Helm's major and minor version, plus `latest`.
 
 ## Configuration
 
