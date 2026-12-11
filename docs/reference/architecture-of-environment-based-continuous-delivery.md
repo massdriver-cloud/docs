@@ -752,7 +752,7 @@ The permissions assigned to each compromised component determine the available o
 
 ### 7.4 Security considerations
 
-#### Can CI change production?
+#### CI access to production
 
 **Answer:** CI can request production changes within its assigned permissions. CI does not receive production execution credentials.
 
@@ -768,7 +768,7 @@ An authorized release-channel subscription can also delegate production upgrades
 - Instance version references and release-channel subscriptions.
 - Deployment and approval records.
 
-#### What can a stolen CI token do?
+#### Stolen CI credentials
 
 **Answer:** The token permits operations authorized for its associated identity.
 
@@ -788,7 +788,7 @@ The token does not provide the infrastructure execution credentials used by the 
 
 Historical policy records are necessary to establish the exact permissions available during an incident.
 
-#### Where can arbitrary code run?
+#### Execution of arbitrary code
 
 **Answer:** CI executes source code during build and validation operations. CI does not receive infrastructure execution credentials.
 
@@ -807,7 +807,7 @@ The request interface does not accept arbitrary executable instructions.
 - Authorized deployment specifications.
 - Execution identity configuration.
 
-#### Who can make a version eligible to run in production?
+#### Production eligibility of artifact versions
 
 **Answer:** An authorized publisher can register an artifact version.
 
@@ -826,7 +826,7 @@ A release-channel subscription delegates upgrade initiation to authorized publis
 - Production access policies.
 - Request and approval records.
 
-#### What is the weakest path?
+#### Weakest path
 
 **Answer:** A malicious artifact is the weakest path through the normal delivery interfaces.
 
@@ -845,7 +845,7 @@ The artifact must then reach an authorized deployment.
 - Provisioner security evaluation results.
 - Infrastructure role permissions.
 
-#### What happens if a poisoned artifact runs?
+#### Execution of a malicious artifact
 
 **Answer:** The artifact can exercise the infrastructure permissions available to its execution identity.
 
@@ -864,7 +864,7 @@ A role that trusts a broader subject can expose additional infrastructure.
 - Infrastructure role permission policy.
 - Infrastructure provider audit records.
 
-#### What evidence exists after an incident?
+#### Evidence after an incident
 
 **Answer:** The registry and deployment records associate the published artifact with its execution history.
 
