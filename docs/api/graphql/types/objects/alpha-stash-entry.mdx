@@ -82,7 +82,7 @@ A human-readable name for the entry, shown in the Massdriver UI. Null when the e
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>value</b></code>](#value)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#value\} 
-The value exactly as it was written. Null when the entry is sensitive and you cannot change this stash.
+The value exactly as it was written. Null when the entry is sensitive and you lack `stash:export` on it.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>data</b></code>](#data)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Map</b></code>](/api/graphql/types/scalars/map.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#data\} 
@@ -98,7 +98,7 @@ When true, the key cannot be set again until the entry expires or is deleted.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>sensitive</b></code>](#sensitive)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/api/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#sensitive\} 
-When true, the value is encrypted and is returned only to callers who can change this stash.
+When true, the value is encrypted and returned only to callers with `stash:export` on this stash.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashEntry.<b>origin</b></code>](#origin)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AlphaStashOrigin!</b></code>](/api/graphql/types/enums/alpha-stash-origin.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> \{#origin\} 

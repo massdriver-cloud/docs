@@ -44,8 +44,8 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 
 Remove a link between two components.
 
-Deletes the design-time dependency. Existing connections in deployed
-environments are not affected until the next deployment.
+Deletes the design-time dependency and the link's connections in every
+environment. Consumers lose the dependency on their next deployment.
 
 
 ```graphql

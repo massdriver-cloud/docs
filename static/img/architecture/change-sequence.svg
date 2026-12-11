@@ -1,0 +1,125 @@
+<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ag" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#71717A"/>
+    </marker>
+    <marker id="ar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#C75D3A"/>
+    </marker>
+    <marker id="at" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2DD4BF"/>
+    </marker>
+  </defs>
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #71717A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .v10 { font-size: 10px; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .lane { fill: none; stroke: #27272A; stroke-width: 1; }
+    .life { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 3 3; }
+    .dash { fill: none; stroke: #3F3F46; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .flow { fill: none; stroke: #2DD4BF; stroke-width: 1.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+
+    .s4 { opacity: 0; animation: s4 18s linear infinite; }
+    @keyframes s4 { 0%, 4% { opacity: 0 } 6%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s10 { opacity: 0; animation: s10 18s linear infinite; }
+    @keyframes s10 { 0%, 10% { opacity: 0 } 12%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s16 { opacity: 0; animation: s16 18s linear infinite; }
+    @keyframes s16 { 0%, 16% { opacity: 0 } 18%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s22 { opacity: 0; animation: s22 18s linear infinite; }
+    @keyframes s22 { 0%, 22% { opacity: 0 } 24%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s28 { opacity: 0; animation: s28 18s linear infinite; }
+    @keyframes s28 { 0%, 28% { opacity: 0 } 30%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s32 { opacity: 0; animation: s32 18s linear infinite; }
+    @keyframes s32 { 0%, 32% { opacity: 0 } 34%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s38 { opacity: 0; animation: s38 18s linear infinite; }
+    @keyframes s38 { 0%, 38% { opacity: 0 } 40%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s44 { opacity: 0; animation: s44 18s linear infinite; }
+    @keyframes s44 { 0%, 44% { opacity: 0 } 46%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s50 { opacity: 0; animation: s50 18s linear infinite; }
+    @keyframes s50 { 0%, 50% { opacity: 0 } 52%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s56 { opacity: 0; animation: s56 18s linear infinite; }
+    @keyframes s56 { 0%, 56% { opacity: 0 } 58%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s62 { opacity: 0; animation: s62 18s linear infinite; }
+    @keyframes s62 { 0%, 62% { opacity: 0 } 64%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s68 { opacity: 0; animation: s68 18s linear infinite; }
+    @keyframes s68 { 0%, 68% { opacity: 0 } 70%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .s76 { opacity: 0; animation: s76 18s linear infinite; }
+    @keyframes s76 { 0%, 76% { opacity: 0 } 78%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .s4 { opacity: 1; animation: none; }
+      .s10 { opacity: 1; animation: none; }
+      .s16 { opacity: 1; animation: none; }
+      .s22 { opacity: 1; animation: none; }
+      .s28 { opacity: 1; animation: none; }
+      .s32 { opacity: 1; animation: none; }
+      .s38 { opacity: 1; animation: none; }
+      .s44 { opacity: 1; animation: none; }
+      .s50 { opacity: 1; animation: none; }
+      .s56 { opacity: 1; animation: none; }
+      .s62 { opacity: 1; animation: none; }
+      .s68 { opacity: 1; animation: none; }
+      .s76 { opacity: 1; animation: none; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="392" rx="4"/>
+  <path class="lane" d="M 360 20 L 360 380"/>
+  <text class="col" x="20" y="30">PIPELINE: ONE PROD CHANGE</text>
+  <path class="life" d="M 46 80 L 46 378"/>
+  <rect class="box" x="9" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="46" y="59" text-anchor="middle">engineer</text>
+  <text class="muted" x="46" y="72" text-anchor="middle">laptop</text>
+  <path class="life" d="M 126 80 L 126 378"/>
+  <rect class="box" x="89" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="126" y="59" text-anchor="middle">repo</text>
+  <text class="muted" x="126" y="72" text-anchor="middle">git</text>
+  <path class="life" d="M 206 80 L 206 378"/>
+  <rect class="box" x="169" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="206" y="59" text-anchor="middle">runner</text>
+  <text class="muted" x="206" y="72" text-anchor="middle">CI job</text>
+  <path class="life" d="M 286 80 L 286 378"/>
+  <rect class="box" x="249" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="286" y="59" text-anchor="middle">cloud</text>
+  <text class="muted" x="286" y="72" text-anchor="middle">prod account</text>
+  <g class="s4"><path d="M 46 124 L 125 124" fill="none" stroke="#71717A" stroke-width="1.5" marker-end="url(#ag)"/><text class="label" x="52" y="118">push branch</text></g>
+  <g class="s10"><path d="M 126 162 L 205 162" fill="none" stroke="#71717A" stroke-width="1.5" marker-end="url(#ag)"/><text class="label" x="132" y="146">trigger</text><text class="label" x="132" y="156">workflow</text></g>
+  <g class="s16"><path d="M 206 186 L 220 186 L 220 200 L 207 200" fill="none" stroke="#C75D3A" stroke-width="1.5" marker-end="url(#ar)"/><text class="danger" x="226" y="191">load prod</text><text class="danger" x="226" y="202">secrets</text></g>
+  <g class="s22"><path d="M 206 238 L 285 238" fill="none" stroke="#C75D3A" stroke-width="1.5" marker-end="url(#ar)"/><text class="danger" x="212" y="222">plan/apply</text><text class="danger" x="212" y="232">branch code</text></g>
+  <g class="s28"><path d="M 286 262 L 300 262 L 300 276 L 287 276" fill="none" stroke="#C75D3A" stroke-width="1.5" marker-end="url(#ar)"/><text class="danger" x="306" y="267">prod</text><text class="danger" x="306" y="278">changed</text></g>
+  <g class="s32"><rect class="chip-bad" x="40" y="298" width="280" height="40" rx="3"/><text class="danger" x="180" y="314" text-anchor="middle">no approval identity</text><text class="danger" x="180" y="327" text-anchor="middle">no version record</text></g>
+  <text class="col" x="380" y="30">ENVIRONMENT: ONE PROD CHANGE</text>
+  <path class="life" d="M 406 80 L 406 378"/>
+  <rect class="box" x="369" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="406" y="66" text-anchor="middle">requester</text>
+  <path class="life" d="M 486 80 L 486 378"/>
+  <rect class="box" x="449" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="486" y="59" text-anchor="middle">control</text>
+  <text class="muted" x="486" y="72" text-anchor="middle">plane</text>
+  <path class="life" d="M 566 80 L 566 378"/>
+  <rect class="box" x="529" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="566" y="66" text-anchor="middle">provisioner</text>
+  <path class="life" d="M 646 80 L 646 378"/>
+  <rect class="box" x="609" y="44" width="74" height="36" rx="3"/>
+  <text class="name" x="646" y="59" text-anchor="middle">cloud</text>
+  <text class="muted" x="646" y="72" text-anchor="middle">prod account</text>
+  <g class="s38"><path d="M 406 124 L 485 124" fill="none" stroke="#2DD4BF" stroke-width="1.5" marker-end="url(#at)"/><text class="accent" x="412" y="108">request</text><text class="accent" x="412" y="118">v1.4.0 prod</text></g>
+  <g class="s44"><path d="M 486 148 L 500 148 L 500 162 L 487 162" fill="none" stroke="#2DD4BF" stroke-width="1.5" marker-end="url(#at)"/><text class="accent" x="506" y="153">check</text><text class="accent" x="506" y="164">policy</text></g>
+  <g class="s50"><path d="M 486 186 L 500 186 L 500 200 L 487 200" fill="none" stroke="#2DD4BF" stroke-width="1.5" marker-end="url(#at)"/><text class="accent" x="506" y="191">approved by</text><text class="accent" x="506" y="202">2nd identity</text></g>
+  <g class="s56"><path d="M 486 238 L 565 238" fill="none" stroke="#2DD4BF" stroke-width="1.5" marker-end="url(#at)"/><text class="accent" x="492" y="222">dispatch</text><text class="accent" x="492" y="232">env-scoped id</text></g>
+  <g class="s62"><path d="M 566 276 L 645 276" fill="none" stroke="#2DD4BF" stroke-width="1.5" marker-end="url(#at)"/><text class="accent" x="572" y="260">assume role</text><text class="accent" x="572" y="270">env subject</text></g>
+  <g class="s68"><path d="M 566 314 L 645 314" fill="none" stroke="#2DD4BF" stroke-width="1.5" marker-end="url(#at)"/><text class="accent" x="572" y="298">apply v1.4.0</text><text class="accent" x="572" y="308">registered</text></g>
+  <g class="s76"><path d="M 566 352 L 487 352" fill="none" stroke="#2DD4BF" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#at)"/><text class="accent" x="492" y="336">record</text><text class="accent" x="492" y="346">deployment</text></g>
+</svg>

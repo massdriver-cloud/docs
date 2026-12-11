@@ -596,7 +596,7 @@ type RootQueryType {
   ```graphql
   query {
     groups(organizationId: "my-org", filter: { search: "platform" }) {
-      data {
+      items {
         id
         name
         role
@@ -2433,8 +2433,8 @@ type RootMutationType {
   """
   Remove a link between two components.
 
-  Deletes the design-time dependency. Existing connections in deployed
-  environments are not affected until the next deployment.
+  Deletes the design-time dependency and the link's connections in every
+  environment. Consumers lose the dependency on their next deployment.
   """
   unlinkComponents(
     "Your organization's unique identifier."
@@ -2750,8 +2750,8 @@ type RootMutationType {
       organizationId: "my-org"
       id: "aws-cost-and-usage-reports"
       input: {
-        config: "{\"bucket\": \"my-cur-bucket\", \"region\": \"us-east-1\"}"
-        auth: "{\"roleArn\": \"arn:aws:iam::123456789012:role/MassdriverCUR\"}"
+        config: "{\"bucket_name\": \"my-cur-bucket\", \"region\": \"us-east-1\"}"
+        auth: "{\"access_key_id\": \"AKIAIOSFODNN7EXAMPLE\", \"secret_access_key\": \"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"}"
       }
     ) {
       result {
@@ -3187,11 +3187,12 @@ type RootMutationType {
   Override one of an instance's connection slots with a resource from another
   project (or an imported resource).
 
-  The instance must **not** be in `PROVISIONED` or `FAILED` status — like
-  other configuration changes, overrides cannot be set on a deployed instance.
-
   The override takes priority over any blueprint-level Link wired into the
   same slot. Removing the override reverts to the Link (or environment default).
+
+  For a dependency that the instance's bundle declares `many`, each remote
+  reference adds its resource to the dependency. Set a remote reference once
+  for each resource. A dependency declared `one` takes one remote reference.
 
   ```graphql
   mutation {
@@ -3226,9 +3227,8 @@ type RootMutationType {
   Remove a per-instance remote-reference override. The slot reverts to its
   blueprint Link (if any) or the environment default at the next deploy.
 
-  The instance must **not** be in `PROVISIONED` or `FAILED` status — taking
-  an override off a deployed instance would change the resolved connection
-  map under the running deployment.
+  When the field has more than one remote reference, give `resourceId` to
+  select the one to remove.
 
   ```graphql
   mutation {
@@ -3250,6 +3250,9 @@ type RootMutationType {
 
     "The instance the reference belongs to."
     instanceId: ID!
+
+    "The resource of the reference to remove — either a UUID for imported resources or 'instance.field' for provisioned resources. Required when the field has more than one remote reference."
+    resourceId: ID
 
     "Remove a remote reference from an instance. The reference can only be removed if no provisioned instances are connected through it."
     input: RemoveRemoteReferenceInput!
@@ -4677,7 +4680,7 @@ type AlphaStashEntry {
   "A human-readable name for the entry, shown in the Massdriver UI. Null when the entry has no label. The label is not encrypted and is returned even when the entry is sensitive, so do not put secrets in it."
   label: String
 
-  "The value exactly as it was written. Null when the entry is sensitive and you cannot change this stash."
+  "The value exactly as it was written. Null when the entry is sensitive and you lack `stash:export` on it."
   value: String
 
   "The value parsed as a JSON object when the format is `JSON`. Null for `TEXT` entries."
@@ -4689,7 +4692,7 @@ type AlphaStashEntry {
   "When true, the key cannot be set again until the entry expires or is deleted."
   immutable: Boolean!
 
-  "When true, the value is encrypted and is returned only to callers who can change this stash."
+  "When true, the value is encrypted and returned only to callers with `stash:export` on this stash."
   sensitive: Boolean!
 
   "Who wrote the entry: `MASSDRIVER` when Massdriver itself wrote it, for example a summary of an attestation that a deployment pushed, or `EXTERNAL` when a user, service account, or deployment set it. A later set by anyone else replaces the entry and makes it `EXTERNAL`. The audit log records who set an `EXTERNAL` entry."
@@ -5650,7 +5653,7 @@ type Resource {
 
   Always includes `json` (the raw payload). Additional formats come from the resource
   type's `$md.export` declarations, which can render the payload as YAML or other
-  templated outputs. Pass a returned format to `downloadArtifact` to retrieve the
+  templated outputs. Pass a returned format as `format` to `exportResource` to retrieve the
   rendered content.
   """
   formats: [String!]!
@@ -6080,6 +6083,10 @@ Each remote reference binds a specific `field` on the instance — a key in the
 instance's bundle's `connectionsSchema` — to the target resource. The override
 takes priority over any blueprint-level Link on the same slot, and reverts to
 the Link (or environment default) when removed.
+
+A dependency that the instance's bundle declares `many` takes one remote
+reference per resource. Each one adds its resource to the dependency, beside
+the resources that Links connect.
 """
 type RemoteReference {
   "Unique identifier for this remote reference."
@@ -7182,7 +7189,7 @@ type IntegrationRun {
   "Whether the run succeeded or failed."
   status: IntegrationRunStatus!
 
-  "The error that stopped a failed run. `null` when the run succeeded."
+  "For a failed run, the error that stopped it. For a successful run, how much cost was matched to instances and how many resources with cost have no `md-instance` tag."
   message: String
 
   "When the run started (UTC)."
@@ -8978,7 +8985,7 @@ query {
       id
       email
       firstName
-      organizations { data { id name } }
+      organizations { items { id name } }
     }
     ... on ServiceAccountViewer {
       id
@@ -9795,6 +9802,12 @@ type Deployment {
   current bundle when the instance's version changed after this deployment.
   """
   bundle: Bundle!
+
+  """
+  The deployment this one rolls back to. Null unless this deployment was created by
+  `rollbackDeployment`.
+  """
+  rollbackOf: Deployment
 
   "Snapshot of the instance configuration at the time this deployment was enqueued. Independent of the instance's current `params` — later edits do not mutate this record."
   params: Map
@@ -10942,7 +10955,7 @@ type Connection {
   "The destination instance that consumes the resource wired through this connection."
   toInstance: Instance
 
-  "The blueprint link that this connection realizes. Null if the link has since been removed."
+  "The blueprint link that this connection realizes. Null if the connection was not created from a link."
   link: Link
 }
 

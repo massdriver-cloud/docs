@@ -98,13 +98,7 @@ Every 24 hours, Massdriver:
 
 1. Authenticates as the service principal.
 2. Lists the blobs under `massdriver-costs/` in the container and downloads the newest.
-3. Attributes each row to an instance by its `md-instance` tag, or the legacy `md-package` tag, and totals the cost per instance.
-
-## Switching to custom default tags
-
-Organizations that use the legacy default tags send `md-package` on every resource. When an organization switches to a custom list of default tags, Massdriver stops sending `md-package` and sends `md-instance` instead. Each resource gets the new tags at the next deployment of its instance.
-
-No change to the export is necessary. Cost Management exports include all resource tags.
+3. Attributes each row to an instance by its `md-instance` tag and totals the cost per instance.
 
 ## Troubleshooting
 
@@ -118,7 +112,7 @@ Storage returned 404. Check **Storage Account Name** and **Container Name** agai
 
 ### No cost data appears
 
-- Check that resources have the `md-instance` or `md-package` tag.
+- Check that resources have the `md-instance` tag.
 - The first export can take up to 24 hours to appear.
 - Check in the Azure portal that the export is writing to the container.
 

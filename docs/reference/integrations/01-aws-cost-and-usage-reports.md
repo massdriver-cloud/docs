@@ -33,7 +33,7 @@ CUR report definitions exist only in `us-east-1`, so run the module with the AWS
 |----------|---------|-------------|
 | `name_prefix` | `massdriver-costs` | Prefix for the bucket, report, and IAM user names |
 | `bucket_region` | `us-west-2` | Region of the S3 bucket |
-| `cost_allocation_tags` | `[]` | Tag keys to activate as cost allocation tags: `md-package`, `md-instance`, or both. See [cost attribution](#cost-attribution-modes). |
+| `cost_allocation_tags` | `[]` | Tag keys to activate as cost allocation tags. The only valid key is `md-instance`. See [cost attribution](#cost-attribution-modes). |
 | `cur_report_additional_artifacts` | `[]` | Extra CUR artifacts: `REDSHIFT`, `QUICKSIGHT`, `ATHENA` |
 | `tags` | `{}` | Tags for the created resources. `managed-by = massdriver` is always set. |
 
@@ -105,7 +105,7 @@ Every 24 hours, Massdriver:
 
 ## Cost attribution modes
 
-Massdriver attributes each line item to an instance by its `md-instance` tag, which holds the instance id. Resources without `md-instance` are attributed by the legacy `md-package` tag. Massdriver chooses the mode from the report.
+Massdriver attributes each line item to an instance by its `md-instance` tag, which holds the instance id. Massdriver chooses the mode from the report.
 
 ### Resource Groups Tagging API (default)
 
@@ -113,41 +113,31 @@ Massdriver looks up each resource's current tags with the Resource Groups Taggin
 
 ### Cost allocation tag column
 
-When `md-instance` or `md-package` is an active cost allocation tag, AWS adds a `resourceTags/user:md-instance` or `resourceTags/user:md-package` column to the report. If the report has either column, Massdriver reads the tag from each line item and does not call the Tagging API. The column records the tag at the time of usage, so resources that were deleted or retagged since are still attributed.
+When `md-instance` is an active cost allocation tag, AWS adds a `resourceTags/user:md-instance` column to the report. If the report has this column, Massdriver reads the tag from each line item and does not call the Tagging API. The column records the tag at the time of usage, so resources that were deleted or retagged since are still attributed.
 
-To activate tags, list them in `cost_allocation_tags` on the OpenTofu module. Organizations on the legacy default tags activate `md-package`:
+To activate the tag, add `md-instance` to `cost_allocation_tags` on the OpenTofu module, or use the Billing and Cost Management console under **Cost allocation tags**:
 
 ```hcl
 module "massdriver_cur" {
   source               = "github.com/massdriver-cloud/integrations//aws-cost-and-usage-reports?ref=v2.0.0"
-  cost_allocation_tags = ["md-package"]
+  cost_allocation_tags = ["md-instance"]
 }
 ```
 
-Version `v1.0.0` of the module uses `activate_cost_allocation_tag = true` for `md-package`. In `v2.0.0`, use `cost_allocation_tags = ["md-package"]`. The upgrade keeps the existing activation.
+AWS can only activate a tag key after a resource in the account has that tag, and the key can take up to 24 hours to appear. Until then, `tofu apply` fails when `cost_allocation_tags` includes `md-instance`.
 
 :::note
 Activating a cost allocation tag is a billing setting that must be applied in the AWS management (payer) account. It applies going forward only and can take up to 24 hours to appear in reports. Until the column appears, Massdriver uses the Tagging API.
 :::
 
-## Switching to custom default tags
+## Reports from an AWS Organizations management account
 
-Organizations that use the legacy default tags send `md-package` on every resource. When an organization switches to a custom list of default tags, Massdriver stops sending `md-package` and sends `md-instance` instead. Each resource gets the new tags at the next deployment of its instance.
+A report from the management (payer) account of an AWS Organization includes the costs of every member account. In Tagging API mode, Massdriver reads resource tags only in the account of the integration's IAM user. Resources that run in member accounts show no cost unless `md-instance` is an active cost allocation tag.
 
-**Tagging API mode:** no change is necessary. Massdriver reads `md-instance` from each resource.
+To see costs for resources in member accounts, do one of these:
 
-**Cost allocation tag mode:** activate `md-instance` as a cost allocation tag before you switch. When the report has a cost allocation tag column, Massdriver reads the instance tag only from the report columns. Line items for resources that have only `md-instance` are not attributed until `md-instance` is active.
-
-Activate `md-instance` in the AWS management (payer) account. Add `md-instance` to `cost_allocation_tags` on the OpenTofu module, or use the Billing and Cost Management console under **Cost allocation tags**. Keep `md-package` in the list while resources still carry it.
-
-```hcl
-module "massdriver_cur" {
-  source               = "github.com/massdriver-cloud/integrations//aws-cost-and-usage-reports?ref=v2.0.0"
-  cost_allocation_tags = ["md-package", "md-instance"]
-}
-```
-
-AWS can only activate a tag key after a resource in the account has that tag, and the key can take up to 24 hours to appear. Until then, `tofu apply` fails when `cost_allocation_tags` includes `md-instance`. To activate `md-instance` before you switch, add an `md-instance` tag to one resource manually, then activate the key. If you switch first, costs for line items between the deployment and the activation are not attributed, because the resources no longer have `md-package` and the report has no `md-instance` column yet. Activation does not apply to costs from before it.
+- Set up the integration with a report from the account where the resources run.
+- Activate `md-instance` as a cost allocation tag in the management account. See [Cost allocation tag column](#cost-allocation-tag-column).
 
 ## Troubleshooting
 
@@ -161,8 +151,8 @@ S3 returned 404. Check **S3 Bucket Name** and **AWS Region**.
 
 ### No cost data appears
 
-- Check that resources have the `md-instance` or `md-package` tag.
-- If the report has a cost allocation tag column, check that the tag your resources carry is activated.
+- Check that resources have the `md-instance` tag.
+- If the resources run in a member account of an AWS Organization and the report comes from the management account, see [Reports from an AWS Organizations management account](#reports-from-an-aws-organizations-management-account).
 - The first report can take up to 24 hours to appear.
 - Check that AWS is writing the report to the bucket.
 

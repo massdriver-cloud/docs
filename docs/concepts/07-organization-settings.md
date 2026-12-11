@@ -128,27 +128,15 @@ New organizations start with `defaultTags` set to:
 ["md-project", "md-environment", "md-component", "md-repo", "md-instance", "md-bundle"]
 ```
 
-An older organization that has never set `defaultTags` sends these tags instead:
-
-| Tag | Value |
-|-----|-------|
-| `managed-by` | `massdriver` |
-| `md-project` | The project id |
-| `md-target` | The environment id without the project part (`target` is the previous name of environment) |
-| `md-manifest` | The component id without the project part (`manifest` is the previous name of component) |
-| `md-package` | The instance's name prefix (`package` is the previous name of instance) |
-
 ### Rules
 
-- **Once set, the list cannot be removed.** You can change the list, and an empty list is allowed, but you cannot return to the legacy tags above.
+- **The list cannot be removed.** You can change the list, and an empty list is allowed.
 - **Attributes in the list cannot be deleted.** Remove an attribute from `defaultTags` before you delete it.
 - **Cloud tag rules still apply.** Massdriver does not change tag values. GCP label values allow only lowercase letters, digits, `_`, and `-`, so a value such as `md-bundle` (`aws-aurora@1.2.3`) is not a valid GCP label. Bundles that provision GCP resources must convert or leave out such values. AWS and Azure limit a resource to 50 tags, and GCP to 64 labels.
 
 ### When the tags are applied
 
 The tags are sent with each deployment. An instance's resources get the new tags at its next deployment. Resources that are not deployed again keep the tags they have.
-
-Before you set `defaultTags` for the first time, read how the switch affects [AWS cost reports](/reference/integrations/aws-cost-and-usage-reports#switching-to-custom-default-tags), [Azure cost exports](/reference/integrations/azure-cost-management-exports#switching-to-custom-default-tags), and [alarms](/platform-operations/monitoring-and-alarms#switching-to-custom-default-tags). Also check cloud tag policies, cost reports, and scripts that use the legacy tags.
 
 ## Related documentation
 

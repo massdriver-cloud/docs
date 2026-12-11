@@ -1,0 +1,178 @@
+<svg viewBox="0 0 720 470" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#52525B"/>
+    </marker>
+  </defs>
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #52525B; stroke-width: 1; }
+    .zone { fill: none; stroke: #3F3F46; stroke-width: 1; stroke-dasharray: 5,4; }
+    .cell { fill: #111113; stroke: #27272A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .rowlabel { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .mid { text-anchor: middle; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; marker-end: url(#arrow); }
+    .line { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .divider { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 4,4; }
+
+    .k1 { fill: #111113; stroke: #27272A; animation: k1 18s linear infinite; }
+    @keyframes k1 { 0%, 3% { fill: #111113; stroke: #27272A } 5%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k2 { fill: #111113; stroke: #27272A; animation: k2 18s linear infinite; }
+    @keyframes k2 { 0%, 30% { fill: #111113; stroke: #27272A } 32%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k3 { fill: #111113; stroke: #27272A; animation: k3 18s linear infinite; }
+    @keyframes k3 { 0%, 5% { fill: #111113; stroke: #27272A } 7%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k4 { fill: #111113; stroke: #27272A; animation: k4 18s linear infinite; }
+    @keyframes k4 { 0%, 32% { fill: #111113; stroke: #27272A } 34%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k5 { fill: #111113; stroke: #27272A; animation: k5 18s linear infinite; }
+    @keyframes k5 { 0%, 7% { fill: #111113; stroke: #27272A } 9%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k6 { fill: #111113; stroke: #27272A; animation: k6 18s linear infinite; }
+    @keyframes k6 { 0%, 39% { fill: #111113; stroke: #27272A } 41%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k7 { fill: #111113; stroke: #27272A; animation: k7 18s linear infinite; }
+    @keyframes k7 { 0%, 48% { fill: #111113; stroke: #27272A } 50%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k8 { fill: #111113; stroke: #27272A; animation: k8 18s linear infinite; }
+    @keyframes k8 { 0%, 11% { fill: #111113; stroke: #27272A } 13%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k9 { fill: #111113; stroke: #27272A; animation: k9 18s linear infinite; }
+    @keyframes k9 { 0%, 57% { fill: #111113; stroke: #27272A } 59%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k10 { fill: #111113; stroke: #27272A; animation: k10 18s linear infinite; }
+    @keyframes k10 { 0%, 13% { fill: #111113; stroke: #27272A } 15%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k11 { fill: #111113; stroke: #27272A; animation: k11 18s linear infinite; }
+    @keyframes k11 { 0%, 59% { fill: #111113; stroke: #27272A } 61%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k12 { fill: #111113; stroke: #27272A; animation: k12 18s linear infinite; }
+    @keyframes k12 { 0%, 15% { fill: #111113; stroke: #27272A } 17%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k13 { fill: #111113; stroke: #27272A; animation: k13 18s linear infinite; }
+    @keyframes k13 { 0%, 66% { fill: #111113; stroke: #27272A } 68%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k14 { fill: #111113; stroke: #27272A; animation: k14 18s linear infinite; }
+    @keyframes k14 { 0%, 17% { fill: #111113; stroke: #27272A } 19%, 92% { fill: #C75D3A; stroke: #C75D3A } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k15 { fill: #111113; stroke: #27272A; animation: k15 18s linear infinite; }
+    @keyframes k15 { 0%, 68% { fill: #111113; stroke: #27272A } 70%, 92% { fill: #2DD4BF; stroke: #2DD4BF } 95%, 100% { fill: #111113; stroke: #27272A } }
+    .k16 { opacity: 0; animation: k16 18s linear infinite; }
+    @keyframes k16 { 0%, 20% { opacity: 0 } 22%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k17 { opacity: 0; animation: k17 18s linear infinite; }
+    @keyframes k17 { 0%, 32% { opacity: 0 } 34%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k18 { opacity: 0; animation: k18 18s linear infinite; }
+    @keyframes k18 { 0%, 41% { opacity: 0 } 43%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k19 { opacity: 0; animation: k19 18s linear infinite; }
+    @keyframes k19 { 0%, 50% { opacity: 0 } 52%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k20 { opacity: 0; animation: k20 18s linear infinite; }
+    @keyframes k20 { 0%, 59% { opacity: 0 } 61%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k21 { opacity: 0; animation: k21 18s linear infinite; }
+    @keyframes k21 { 0%, 68% { opacity: 0 } 70%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) {
+      .k1 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k2 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k3 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k4 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k5 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k6 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k7 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k8 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k9 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k10 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k11 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k12 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k13 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k14 { animation: none; fill: #C75D3A; stroke: #C75D3A; }
+      .k15 { animation: none; fill: #2DD4BF; stroke: #2DD4BF; }
+      .k16 { animation: none; opacity: 1; }
+      .k17 { animation: none; opacity: 1; }
+      .k18 { animation: none; opacity: 1; }
+      .k19 { animation: none; opacity: 1; }
+      .k20 { animation: none; opacity: 1; }
+      .k21 { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="462" rx="4"/>
+  <text class="col" x="24" y="34">RESPONSIBILITY MATRIX</text>
+  <text class="col" x="212" y="62">PIPELINE</text>
+  <path class="divider" d="M 212 70 L 296 70"/>
+  <text class="col" x="330" y="62">ENVIRONMENT</text>
+  <path class="divider" d="M 330 70 L 694 70"/>
+  <text class="name mid" x="254.0" y="88">runner</text>
+  <text class="name mid" x="364.0" y="88">CI</text>
+  <text class="name mid" x="438.0" y="88">requester</text>
+  <text class="name mid" x="512.0" y="88">approver</text>
+  <text class="name mid" x="586.0" y="88">provisioner</text>
+  <text class="name mid" x="660.0" y="82">environment</text>
+  <text class="name mid" x="660.0" y="94">record</text>
+  <text class="rowlabel" x="24" y="124.5">build</text>
+  <path class="divider" d="M 24 141 L 696 141"/>
+  <rect class="cell k1" x="212" y="104" width="84" height="34" rx="3"/>
+  <rect class="cell k2" x="330" y="104" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="104" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="104" width="68" height="34" rx="3"/>
+  <rect class="cell" x="552" y="104" width="68" height="34" rx="3"/>
+  <rect class="cell" x="626" y="104" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="164.5">publish artifact</text>
+  <path class="divider" d="M 24 181 L 696 181"/>
+  <rect class="cell k3" x="212" y="144" width="84" height="34" rx="3"/>
+  <rect class="cell k4" x="330" y="144" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="144" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="144" width="68" height="34" rx="3"/>
+  <rect class="cell" x="552" y="144" width="68" height="34" rx="3"/>
+  <rect class="cell" x="626" y="144" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="204.5">request change</text>
+  <path class="divider" d="M 24 221 L 696 221"/>
+  <rect class="cell k5" x="212" y="184" width="84" height="34" rx="3"/>
+  <rect class="cell" x="330" y="184" width="68" height="34" rx="3"/>
+  <rect class="cell k6" x="404" y="184" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="184" width="68" height="34" rx="3"/>
+  <rect class="cell" x="552" y="184" width="68" height="34" rx="3"/>
+  <rect class="cell" x="626" y="184" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="244.5">approve production</text>
+  <path class="divider" d="M 24 261 L 696 261"/>
+  <rect class="cell" x="212" y="224" width="84" height="34" rx="3"/>
+  <rect class="cell" x="330" y="224" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="224" width="68" height="34" rx="3"/>
+  <rect class="cell k7" x="478" y="224" width="68" height="34" rx="3"/>
+  <rect class="cell" x="552" y="224" width="68" height="34" rx="3"/>
+  <rect class="cell" x="626" y="224" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="284.5">execute change</text>
+  <path class="divider" d="M 24 301 L 696 301"/>
+  <rect class="cell k8" x="212" y="264" width="84" height="34" rx="3"/>
+  <rect class="cell" x="330" y="264" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="264" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="264" width="68" height="34" rx="3"/>
+  <rect class="cell k9" x="552" y="264" width="68" height="34" rx="3"/>
+  <rect class="cell" x="626" y="264" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="324.5">hold cloud credentials</text>
+  <path class="divider" d="M 24 341 L 696 341"/>
+  <rect class="cell k10" x="212" y="304" width="84" height="34" rx="3"/>
+  <rect class="cell" x="330" y="304" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="304" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="304" width="68" height="34" rx="3"/>
+  <rect class="cell k11" x="552" y="304" width="68" height="34" rx="3"/>
+  <rect class="cell" x="626" y="304" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="364.5">read state</text>
+  <path class="divider" d="M 24 381 L 696 381"/>
+  <rect class="cell k12" x="212" y="344" width="84" height="34" rx="3"/>
+  <rect class="cell" x="330" y="344" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="344" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="344" width="68" height="34" rx="3"/>
+  <rect class="cell" x="552" y="344" width="68" height="34" rx="3"/>
+  <rect class="cell k13" x="626" y="344" width="68" height="34" rx="3"/>
+  <text class="rowlabel" x="24" y="404.5">record history</text>
+  <rect class="cell k14" x="212" y="384" width="84" height="34" rx="3"/>
+  <rect class="cell" x="330" y="384" width="68" height="34" rx="3"/>
+  <rect class="cell" x="404" y="384" width="68" height="34" rx="3"/>
+  <rect class="cell" x="478" y="384" width="68" height="34" rx="3"/>
+  <rect class="cell" x="552" y="384" width="68" height="34" rx="3"/>
+  <rect class="cell k15" x="626" y="384" width="68" height="34" rx="3"/>
+  <text class="danger mid k16" x="254.0" y="434">7 of 8</text>
+  <text class="accent mid k17" x="364.0" y="434">2 of 8</text>
+  <text class="accent mid k18" x="438.0" y="434">1 of 8</text>
+  <text class="accent mid k19" x="512.0" y="434">1 of 8</text>
+  <text class="accent mid k20" x="586.0" y="434">2 of 8</text>
+  <text class="accent mid k21" x="660.0" y="434">2 of 8</text>
+</svg>

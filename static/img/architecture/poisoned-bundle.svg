@@ -1,0 +1,161 @@
+<svg viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .gt { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .v10 { font-size: 10px; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .life { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 3 3; }
+
+    .g0 { stroke: #3F3F46; animation: g0 20s linear infinite; }
+    @keyframes g0 { 0%, 3% { stroke: #3F3F46 } 4%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .c0 { stroke: #3F3F46; animation: c0 20s linear infinite; }
+    @keyframes c0 { 0%, 3% { stroke: #3F3F46 } 4%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .n0 { fill: #52525B; animation: n0 20s linear infinite; }
+    @keyframes n0 { 0%, 3% { fill: #52525B } 4%, 94% { fill: #C75D3A } 96%, 100% { fill: #52525B } }
+    .g1 { stroke: #3F3F46; animation: g1 20s linear infinite; }
+    @keyframes g1 { 0%, 11% { stroke: #3F3F46 } 12%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .c1 { stroke: #3F3F46; animation: c1 20s linear infinite; }
+    @keyframes c1 { 0%, 11% { stroke: #3F3F46 } 12%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .n1 { fill: #52525B; animation: n1 20s linear infinite; }
+    @keyframes n1 { 0%, 11% { fill: #52525B } 12%, 94% { fill: #C75D3A } 96%, 100% { fill: #52525B } }
+    .g2 { stroke: #3F3F46; animation: g2 20s linear infinite; }
+    @keyframes g2 { 0%, 19% { stroke: #3F3F46 } 20%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .c2 { stroke: #3F3F46; animation: c2 20s linear infinite; }
+    @keyframes c2 { 0%, 19% { stroke: #3F3F46 } 20%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .n2 { fill: #52525B; animation: n2 20s linear infinite; }
+    @keyframes n2 { 0%, 19% { fill: #52525B } 20%, 94% { fill: #C75D3A } 96%, 100% { fill: #52525B } }
+    .g3 { stroke: #3F3F46; animation: g3 20s linear infinite; }
+    @keyframes g3 { 0%, 27% { stroke: #3F3F46 } 28%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .c3 { stroke: #3F3F46; animation: c3 20s linear infinite; }
+    @keyframes c3 { 0%, 27% { stroke: #3F3F46 } 28%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .n3 { fill: #52525B; animation: n3 20s linear infinite; }
+    @keyframes n3 { 0%, 27% { fill: #52525B } 28%, 94% { fill: #C75D3A } 96%, 100% { fill: #52525B } }
+    .g4 { stroke: #3F3F46; animation: g4 20s linear infinite; }
+    @keyframes g4 { 0%, 35% { stroke: #3F3F46 } 36%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .c4 { stroke: #3F3F46; animation: c4 20s linear infinite; }
+    @keyframes c4 { 0%, 35% { stroke: #3F3F46 } 36%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .n4 { fill: #52525B; animation: n4 20s linear infinite; }
+    @keyframes n4 { 0%, 35% { fill: #52525B } 36%, 94% { fill: #C75D3A } 96%, 100% { fill: #52525B } }
+    .g5 { stroke: #3F3F46; animation: g5 20s linear infinite; }
+    @keyframes g5 { 0%, 43% { stroke: #3F3F46 } 44%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .c5 { stroke: #3F3F46; animation: c5 20s linear infinite; }
+    @keyframes c5 { 0%, 43% { stroke: #3F3F46 } 44%, 94% { stroke: #C75D3A } 96%, 100% { stroke: #3F3F46 } }
+    .n5 { fill: #52525B; animation: n5 20s linear infinite; }
+    @keyframes n5 { 0%, 43% { fill: #52525B } 44%, 94% { fill: #C75D3A } 96%, 100% { fill: #52525B } }
+    .e0 { opacity: 0; animation: e0 20s linear infinite; }
+    @keyframes e0 { 0%, 51% { opacity: 0 } 52%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e1 { opacity: 0; animation: e1 20s linear infinite; }
+    @keyframes e1 { 0%, 56% { opacity: 0 } 57%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e2 { opacity: 0; animation: e2 20s linear infinite; }
+    @keyframes e2 { 0%, 61% { opacity: 0 } 62%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e3 { opacity: 0; animation: e3 20s linear infinite; }
+    @keyframes e3 { 0%, 66% { opacity: 0 } 67%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e4 { opacity: 0; animation: e4 20s linear infinite; }
+    @keyframes e4 { 0%, 71% { opacity: 0 } 72%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e5 { opacity: 0; animation: e5 20s linear infinite; }
+    @keyframes e5 { 0%, 76% { opacity: 0 } 77%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e6 { opacity: 0; animation: e6 20s linear infinite; }
+    @keyframes e6 { 0%, 81% { opacity: 0 } 82%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .e7 { opacity: 0; animation: e7 20s linear infinite; }
+    @keyframes e7 { 0%, 87% { opacity: 0 } 88%, 94% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    .mover { animation: mover 20s ease-in-out infinite; }
+    @keyframes mover { 0% { transform: translateY(0px); opacity: 0 } 2% { transform: translateY(0px); opacity: 1 } 4%, 8% { transform: translateY(0px); opacity: 1 } 12%, 16% { transform: translateY(76px); opacity: 1 } 20%, 24% { transform: translateY(152px); opacity: 1 } 28%, 32% { transform: translateY(228px); opacity: 1 } 36%, 40% { transform: translateY(304px); opacity: 1 } 44%, 94% { transform: translateY(380px); opacity: 1 } 96%, 100% { transform: translateY(380px); opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) {
+      .g0 { stroke: #C75D3A; animation: none; }
+      .c0 { stroke: #C75D3A; animation: none; }
+      .n0 { fill: #C75D3A; animation: none; }
+      .g1 { stroke: #C75D3A; animation: none; }
+      .c1 { stroke: #C75D3A; animation: none; }
+      .n1 { fill: #C75D3A; animation: none; }
+      .g2 { stroke: #C75D3A; animation: none; }
+      .c2 { stroke: #C75D3A; animation: none; }
+      .n2 { fill: #C75D3A; animation: none; }
+      .g3 { stroke: #C75D3A; animation: none; }
+      .c3 { stroke: #C75D3A; animation: none; }
+      .n3 { fill: #C75D3A; animation: none; }
+      .g4 { stroke: #C75D3A; animation: none; }
+      .c4 { stroke: #C75D3A; animation: none; }
+      .n4 { fill: #C75D3A; animation: none; }
+      .g5 { stroke: #C75D3A; animation: none; }
+      .c5 { stroke: #C75D3A; animation: none; }
+      .n5 { fill: #C75D3A; animation: none; }
+      .e0 { opacity: 1; animation: none; }
+      .e1 { opacity: 1; animation: none; }
+      .e2 { opacity: 1; animation: none; }
+      .e3 { opacity: 1; animation: none; }
+      .e4 { opacity: 1; animation: none; }
+      .e5 { opacity: 1; animation: none; }
+      .e6 { opacity: 1; animation: none; }
+      .e7 { opacity: 1; animation: none; }
+      .mover { transform: translateY(380px); opacity: 1; animation: none; }
+    }
+  </style>
+  <rect class="outer" x="4" y="4" width="712" height="512" rx="4"/>
+  <text class="col" x="24" y="36">ATTACK PATH</text>
+  <text class="col" x="436" y="36">EVIDENCE</text>
+  <line class="life" x1="373.0" y1="82.0" x2="373.0" y2="462.0"/>
+  <line class="wire" x1="167.0" y1="114" x2="167.0" y2="126"/>
+  <line class="wire c0" x1="310" y1="82.0" x2="320" y2="82.0"/>
+  <rect class="box g0" x="24" y="50" width="286" height="64" rx="3"/>
+  <rect class="chip-n c0" x="262" y="58" width="36" height="14" rx="7"/>
+  <text class="gt n0" x="280" y="68" text-anchor="middle">gate</text>
+  <text class="name" x="36" y="68">provisioner published</text>
+  <text class="muted" x="36" y="82">platform team</text>
+  <line class="wire" x1="167.0" y1="190" x2="167.0" y2="202"/>
+  <line class="wire c1" x1="310" y1="158.0" x2="320" y2="158.0"/>
+  <rect class="box g1" x="24" y="126" width="286" height="64" rx="3"/>
+  <rect class="chip-n c1" x="262" y="134" width="36" height="14" rx="7"/>
+  <text class="gt n1" x="280" y="144" text-anchor="middle">gate</text>
+  <text class="name" x="36" y="144">bundle v1.4.1 published</text>
+  <text class="muted" x="36" y="158">publisher identity</text>
+  <line class="wire" x1="167.0" y1="266" x2="167.0" y2="278"/>
+  <line class="wire c2" x1="310" y1="234.0" x2="320" y2="234.0"/>
+  <rect class="box g2" x="24" y="202" width="286" height="64" rx="3"/>
+  <rect class="chip-n c2" x="262" y="210" width="36" height="14" rx="7"/>
+  <text class="gt n2" x="280" y="220" text-anchor="middle">gate</text>
+  <text class="name" x="36" y="220">request: apply v1.4.1 to prod</text>
+  <text class="muted" x="36" y="234">requester identity</text>
+  <line class="wire" x1="167.0" y1="342" x2="167.0" y2="354"/>
+  <line class="wire c3" x1="310" y1="310.0" x2="320" y2="310.0"/>
+  <rect class="box g3" x="24" y="278" width="286" height="64" rx="3"/>
+  <rect class="chip-n c3" x="262" y="286" width="36" height="14" rx="7"/>
+  <text class="gt n3" x="280" y="296" text-anchor="middle">gate</text>
+  <text class="name" x="36" y="296">policy + approval</text>
+  <text class="muted" x="36" y="310">approver identity</text>
+  <text class="label" x="36" y="323">separation of duty</text>
+  <line class="wire" x1="167.0" y1="418" x2="167.0" y2="430"/>
+  <line class="wire c4" x1="310" y1="386.0" x2="320" y2="386.0"/>
+  <rect class="box g4" x="24" y="354" width="286" height="64" rx="3"/>
+  <rect class="chip-n c4" x="262" y="362" width="36" height="14" rx="7"/>
+  <text class="gt n4" x="280" y="372" text-anchor="middle">gate</text>
+  <text class="name" x="36" y="372">provisioner runs v1.4.1</text>
+  <text class="muted" x="36" y="386">Checkov can halt before apply</text>
+  <text class="danger" x="36" y="399">only place arbitrary code runs</text>
+  <line class="wire c5" x1="310" y1="462.0" x2="320" y2="462.0"/>
+  <rect class="box g5" x="24" y="430" width="286" height="64" rx="3"/>
+  <rect class="chip-n c5" x="262" y="438" width="36" height="14" rx="7"/>
+  <text class="gt n5" x="280" y="448" text-anchor="middle">gate</text>
+  <text class="name" x="36" y="448">cloud role</text>
+  <text class="muted" x="36" y="462">trusts env or instance subject</text>
+  <text class="accent" x="36" y="475">narrow blast radius</text>
+  <text class="danger" x="36" y="488">if trust was broad: wider</text>
+  <g class="mover"><rect class="chip-bad" x="320" y="72.0" width="106" height="20" rx="10" style="stroke-width: 1.5"/><text class="danger" x="373.0" y="85.5" text-anchor="middle">poisoned v1.4.1</text></g>
+  <g class="e0"><rect class="chip" x="436" y="50" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="68">audit log</text><text class="label" x="448" y="83">published by  09:12:04</text></g>
+  <g class="e1"><rect class="chip" x="436" y="103" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="121">audit log</text><text class="label" x="448" y="136">requested by  09:31:17</text></g>
+  <g class="e2"><rect class="chip" x="436" y="156" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="174">audit log</text><text class="label" x="448" y="189">approved by   09:40:52</text></g>
+  <g class="e3"><rect class="chip" x="436" y="209" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="227">deployment record</text><text class="label" x="448" y="242">version, params, logs</text></g>
+  <g class="e4"><rect class="chip" x="436" y="262" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="280">provenance</text><text class="label" x="448" y="295">bundle + image + input digests</text></g>
+  <g class="e5"><rect class="chip" x="436" y="315" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="333">checkov result</text><text class="label" x="448" y="348">findings before apply</text></g>
+  <g class="e6"><rect class="chip" x="436" y="368" width="260" height="44" rx="3"/><text class="accent v10" x="448" y="386">cloud audit log</text><text class="label" x="448" y="401">joined on deploy subject</text></g>
+  <g class="e7"><rect class="chip" x="436" y="466" width="260" height="28" rx="14" style="stroke-width: 1.5"/><text class="accent v10" x="566.0" y="484" text-anchor="middle">forensics available immediately</text></g>
+</svg>

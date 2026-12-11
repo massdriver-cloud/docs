@@ -1,0 +1,140 @@
+<svg viewBox="0 0 720 396" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #71717A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .v10 { font-size: 10px; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .lane { fill: none; stroke: #27272A; stroke-width: 1; }
+    .life { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 3 3; }
+    .dash { fill: none; stroke: #3F3F46; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .flow { fill: none; stroke: #2DD4BF; stroke-width: 1.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+
+    .kl6 { stroke: #3F3F46; animation: kl6 18s linear infinite; }
+    @keyframes kl6 { 0%, 6% { stroke: #3F3F46 } 8%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .kr6 { stroke: #3F3F46; animation: kr6 18s linear infinite; }
+    @keyframes kr6 { 0%, 6% { stroke: #3F3F46 } 8%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s6 { opacity: 0; animation: s6 18s linear infinite; }
+    @keyframes s6 { 0%, 6% { opacity: 0 } 8%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt6 { stroke: #3F3F46; animation: kt6 18s linear infinite; }
+    @keyframes kt6 { 0%, 6% { stroke: #3F3F46 } 8%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .kl19 { stroke: #3F3F46; animation: kl19 18s linear infinite; }
+    @keyframes kl19 { 0%, 19% { stroke: #3F3F46 } 21%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .kr19 { stroke: #3F3F46; animation: kr19 18s linear infinite; }
+    @keyframes kr19 { 0%, 19% { stroke: #3F3F46 } 21%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s19 { opacity: 0; animation: s19 18s linear infinite; }
+    @keyframes s19 { 0%, 19% { opacity: 0 } 21%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt19 { stroke: #3F3F46; animation: kt19 18s linear infinite; }
+    @keyframes kt19 { 0%, 19% { stroke: #3F3F46 } 21%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .kl32 { stroke: #3F3F46; animation: kl32 18s linear infinite; }
+    @keyframes kl32 { 0%, 32% { stroke: #3F3F46 } 34%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .kr32 { stroke: #3F3F46; animation: kr32 18s linear infinite; }
+    @keyframes kr32 { 0%, 32% { stroke: #3F3F46 } 34%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s32 { opacity: 0; animation: s32 18s linear infinite; }
+    @keyframes s32 { 0%, 32% { opacity: 0 } 34%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt32 { stroke: #3F3F46; animation: kt32 18s linear infinite; }
+    @keyframes kt32 { 0%, 32% { stroke: #3F3F46 } 34%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .kl45 { stroke: #3F3F46; animation: kl45 18s linear infinite; }
+    @keyframes kl45 { 0%, 45% { stroke: #3F3F46 } 47%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .kr45 { stroke: #3F3F46; animation: kr45 18s linear infinite; }
+    @keyframes kr45 { 0%, 45% { stroke: #3F3F46 } 47%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .s45 { opacity: 0; animation: s45 18s linear infinite; }
+    @keyframes s45 { 0%, 45% { opacity: 0 } 47%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kt45 { stroke: #3F3F46; animation: kt45 18s linear infinite; }
+    @keyframes kt45 { 0%, 45% { stroke: #3F3F46 } 47%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .kl58 { stroke: #3F3F46; animation: kl58 18s linear infinite; }
+    @keyframes kl58 { 0%, 58% { stroke: #3F3F46 } 60%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .kn58 { stroke: #3F3F46; animation: kn58 18s linear infinite; }
+    @keyframes kn58 { 0%, 58% { stroke: #3F3F46 } 60%, 92% { stroke: #52525B } 94%, 100% { stroke: #3F3F46 } }
+    .s58 { opacity: 0; animation: s58 18s linear infinite; }
+    @keyframes s58 { 0%, 58% { opacity: 0 } 60%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .kl71 { stroke: #3F3F46; animation: kl71 18s linear infinite; }
+    @keyframes kl71 { 0%, 71% { stroke: #3F3F46 } 73%, 92% { stroke: #A1A1AA } 94%, 100% { stroke: #3F3F46 } }
+    .kn71 { stroke: #3F3F46; animation: kn71 18s linear infinite; }
+    @keyframes kn71 { 0%, 71% { stroke: #3F3F46 } 73%, 92% { stroke: #52525B } 94%, 100% { stroke: #3F3F46 } }
+    .s71 { opacity: 0; animation: s71 18s linear infinite; }
+    @keyframes s71 { 0%, 71% { opacity: 0 } 73%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kl6 { stroke: #A1A1AA; animation: none; }
+      .kr6 { stroke: #C75D3A; animation: none; }
+      .s6 { opacity: 1; animation: none; }
+      .kt6 { stroke: #2DD4BF; animation: none; }
+      .kl19 { stroke: #A1A1AA; animation: none; }
+      .kr19 { stroke: #C75D3A; animation: none; }
+      .s19 { opacity: 1; animation: none; }
+      .kt19 { stroke: #2DD4BF; animation: none; }
+      .kl32 { stroke: #A1A1AA; animation: none; }
+      .kr32 { stroke: #C75D3A; animation: none; }
+      .s32 { opacity: 1; animation: none; }
+      .kt32 { stroke: #2DD4BF; animation: none; }
+      .kl45 { stroke: #A1A1AA; animation: none; }
+      .kr45 { stroke: #C75D3A; animation: none; }
+      .s45 { opacity: 1; animation: none; }
+      .kt45 { stroke: #2DD4BF; animation: none; }
+      .kl58 { stroke: #A1A1AA; animation: none; }
+      .kn58 { stroke: #52525B; animation: none; }
+      .s58 { opacity: 1; animation: none; }
+      .kl71 { stroke: #A1A1AA; animation: none; }
+      .kn71 { stroke: #52525B; animation: none; }
+      .s71 { opacity: 1; animation: none; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="388" rx="4"/>
+  <text class="col" x="24" y="36">IF THIS IS COMPROMISED</text>
+  <text class="col" x="240" y="36">PIPELINE</text>
+  <text class="col" x="476" y="36">ENVIRONMENT</text>
+  <rect class="box kl6" x="24" y="50" width="200" height="48" rx="3"/>
+  <text class="name" x="36" y="71">CI token</text>
+  <text class="muted" x="36" y="86">pipeline credential</text>
+  <rect class="row kr6" x="232" y="50" width="228" height="48" rx="3"/>
+  <g class="s6"><text class="danger v10" x="244" y="71">every env's keys</text><text class="label" x="244" y="86">deploys anywhere</text></g>
+  <rect class="row kt6" x="468" y="50" width="228" height="48" rx="3"/>
+  <g class="s6"><text class="accent v10" x="480" y="71">publish or request only</text><text class="label" x="480" y="86">no cloud credentials</text></g>
+  <rect class="box kl19" x="24" y="106" width="200" height="48" rx="3"/>
+  <text class="name" x="36" y="127">developer laptop</text>
+  <text class="muted" x="36" y="142">commit access</text>
+  <rect class="row kr19" x="232" y="106" width="228" height="48" rx="3"/>
+  <g class="s19"><text class="danger v10" x="244" y="127">push runs with prod keys</text><text class="label" x="244" y="142">branch is the deploy</text></g>
+  <rect class="row kt19" x="468" y="106" width="228" height="48" rx="3"/>
+  <g class="s19"><text class="accent v10" x="480" y="127">request, not apply</text><text class="label" x="480" y="142">policy and 2nd approver</text></g>
+  <rect class="box kl32" x="24" y="162" width="200" height="48" rx="3"/>
+  <text class="name" x="36" y="183">third-party action</text>
+  <text class="muted" x="36" y="198">pulled at run time</text>
+  <rect class="row kr32" x="232" y="162" width="228" height="48" rx="3"/>
+  <g class="s32"><text class="danger v10" x="244" y="183">runs next to keys</text><text class="label" x="244" y="198">same job, same env</text></g>
+  <rect class="row kt32" x="468" y="162" width="228" height="48" rx="3"/>
+  <g class="s32"><text class="accent v10" x="480" y="183">never runs with</text><text class="label" x="480" y="198">cloud access</text></g>
+  <rect class="box kl45" x="24" y="218" width="200" height="48" rx="3"/>
+  <text class="name" x="36" y="239">artifact publisher</text>
+  <text class="muted" x="36" y="254">release credential</text>
+  <rect class="row kr45" x="232" y="218" width="228" height="48" rx="3"/>
+  <g class="s45"><text class="danger v10" x="244" y="239">same as CI token</text><text class="label" x="244" y="254">one credential</text></g>
+  <rect class="row kt45" x="468" y="218" width="228" height="48" rx="3"/>
+  <g class="s45"><text class="accent v10" x="480" y="239">new version,</text><text class="label" x="480" y="254">adopted only by policy</text></g>
+  <rect class="box kl58" x="24" y="274" width="200" height="48" rx="3"/>
+  <text class="name" x="36" y="295">execution runtime</text>
+  <text class="muted" x="36" y="310">deploy worker</text>
+  <rect class="row kn58" x="232" y="274" width="228" height="48" rx="3"/>
+  <g class="s58"><text class="name" x="244" y="295" style="fill: #A1A1AA">that deployment's</text><text class="muted" x="244" y="310" style="fill: #A1A1AA">scoped role</text></g>
+  <rect class="row kn58" x="468" y="274" width="228" height="48" rx="3"/>
+  <g class="s58"><text class="name" x="480" y="295" style="fill: #A1A1AA">that deployment's</text><text class="muted" x="480" y="310" style="fill: #A1A1AA">scoped role</text></g>
+  <rect class="box kl71" x="24" y="330" width="200" height="48" rx="3"/>
+  <text class="name" x="36" y="351">control plane admin</text>
+  <text class="muted" x="36" y="366">org admin role</text>
+  <rect class="row kn71" x="232" y="330" width="228" height="48" rx="3"/>
+  <g class="s71"><text class="name" x="244" y="351" style="fill: #A1A1AA">can change policy</text><text class="muted" x="244" y="366" style="fill: #A1A1AA">same in both models</text></g>
+  <rect class="row kn71" x="468" y="330" width="228" height="48" rx="3"/>
+  <g class="s71"><text class="name" x="480" y="351" style="fill: #A1A1AA">can change policy</text><text class="muted" x="480" y="366" style="fill: #A1A1AA">same in both models</text></g>
+</svg>
