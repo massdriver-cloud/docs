@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/resources/architecture-of-environment-based-continuous-delivery",
+      "destination": "/reference/architecture-of-environment-based-continuous-delivery",
+      "permanent": true
+    },
+    {
       "source": "/workshops/opentofu-foundations",
       "destination": "https://github.com/massdriver-cloud/opentofu-foundations",
       "permanent": false

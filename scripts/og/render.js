@@ -20,7 +20,7 @@ const PAGES = [
   { name: "default", template: "default.html" },
   {
     name: "architecture-of-environment-based-continuous-delivery",
-    doc: "resources/architecture-of-environment-based-continuous-delivery.md",
+    doc: "reference/architecture-of-environment-based-continuous-delivery.md",
     template: "architecture.html",
   },
   { name: "automations", doc: "continuous-delivery/automations/00-overview.md", template: "automations.html" },
