@@ -9,13 +9,17 @@ image: /img/og/architecture-of-environment-based-continuous-delivery.png
 
 ## Abstract
 
-This document defines a reference architecture for environment-based continuous delivery (CD), a delivery model in which environments are persistent, addressable objects with configuration, state, resource relationships, access policies, and deployment histories.
+This document defines a reference architecture for environment-based continuous delivery (CD).
 
-The architecture separates the publication of infrastructure artifacts, the authorization of infrastructure changes, and the execution of those changes into distinct responsibilities with independent trust boundaries.
+The architecture represents an environment as a persistent model of infrastructure. The model contains instances, configuration, state, dependencies, access policies, and deployment records.
 
-Requesters submit operations against an environment. A delivery system evaluates those operations against the environment's policies and executes authorized changes using a platform-maintained runtime with an environment-scoped execution identity.
+The architecture assigns artifact publication, change authorization, and infrastructure execution to separate components. Each component has a defined responsibility and security boundary.
 
-This document describes the components of the architecture, their composition, deployment lifecycle, security properties, operational characteristics, and conformance requirements. It compares the model with pipeline-based continuous delivery and identifies Massdriver as a reference implementation.
+Requesters submit changes to an environment. The delivery system authorizes each request against the applicable policies. A provisioner executes the authorized change with an environment-scoped execution identity.
+
+This document defines the components, interfaces, lifecycle flows, security model, operational procedures, and conformance requirements.
+
+It compares environment-based CD with pipeline-based CD. It identifies Massdriver as a reference implementation.
 
 ## Status
 
@@ -25,142 +29,182 @@ Date: December 2026
 
 Status: Draft reference architecture
 
-This document defines a logical architecture. Component boundaries represent distinct responsibilities and security principals. Implementations determine their physical deployment topology, storage systems, transport protocols, and execution technologies.
+This document defines a logical architecture. Component boundaries identify separate responsibilities and security principals.
 
-The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY, and OPTIONAL in this document are interpreted according to BCP 14, RFC 2119 and RFC 8174, when written in uppercase.
+Implementations determine the physical deployment topology, storage systems, transport protocols, and execution technologies.
+
+The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY, and OPTIONAL follow BCP 14.
+
+These terms have the meanings specified in RFC 2119 and RFC 8174 when written in uppercase.
 
 ## 1. Terminology
 
 **Environment**
 
-A persistent representation of infrastructure and applications operating within a defined operational and security context. An environment contains instances, configuration, resource relationships, policies, and deployment history.
+A persistent representation of infrastructure within a defined operational and security context. An environment contains instances, configuration, dependencies, policies, and deployment history.
 
 **Instance**
 
-An individually addressable occurrence of an infrastructure or application component within an environment. An instance references an artifact version, accepts configuration, consumes dependencies, and maintains deployment state.
+An addressable occurrence of an infrastructure or application component within an environment. An instance references an artifact version and maintains configuration and deployment state.
 
 **Artifact**
 
-An immutable, versioned unit of deployable software or infrastructure code. An artifact includes or references the schemas and execution requirements necessary to instantiate it.
+An immutable, versioned unit of deployable software or infrastructure code. An artifact defines its configuration schema and execution requirements.
 
 **Registry**
 
-A service responsible for storing, identifying, distributing, and managing the availability of registered artifact versions.
+A service that stores and distributes registered artifact versions. The registry controls artifact publication, retrieval, and availability.
 
 **Requester**
 
-An authenticated identity that submits operations against the delivery system. Requesters include engineers, CI systems, automations, business applications, and AI agents.
+An authenticated identity that submits a request to the delivery system. Requesters include engineers, CI systems, automations, applications, and agents.
 
 **Request**
 
-A declaration of an intended infrastructure operation against a specific instance, identifying a registered artifact version and its associated configuration.
+A declaration of an infrastructure operation. A request identifies an instance, a registered artifact version, and the applicable configuration.
 
 **Policy**
 
-A rule governing whether an identity is authorized to perform an operation against an environment, instance, or resource.
+A rule that determines whether an identity has permission to perform an operation against an environment, instance, or resource.
 
 **Approval**
 
-An authorization decision made by an eligible identity against a specific proposed change.
+An authorization decision that permits a specific proposed change to proceed.
 
 **Provisioner**
 
-A platform-maintained execution runtime responsible for applying an authorized operation using registered artifacts, approved execution tooling, and deployment-scoped credentials.
+A platform-maintained runtime that executes authorized infrastructure operations with registered artifacts, approved tooling, and scoped execution credentials.
 
 **Execution identity**
 
-An identity representing the infrastructure context of a deployment, used to obtain or exercise permissions within a cloud provider or other infrastructure provider.
+An identity that represents an environment or instance during infrastructure execution. The infrastructure provider uses this identity to determine execution permissions.
 
 **Deployment record**
 
-A durable record of an attempted infrastructure operation, including its target, artifact version, configuration, requesting identity, authorization decisions, execution evidence, and outcome.
+A persistent record of an infrastructure operation. The record identifies the target, artifact version, configuration, requester, authorization decisions, execution evidence, and outcome.
 
 ## 2. The Pipeline Model
 
-Pipeline-based continuous delivery represents delivery as a sequence of executable jobs. These jobs define the steps necessary to retrieve code, resolve configuration, acquire credentials, execute infrastructure tooling, and report results.
+Pipeline-based CD represents infrastructure delivery as a sequence of executable jobs.
 
-A typical pipeline-based delivery system consists of:
+A conventional pipeline-based delivery system contains the following components:
 
-- A source repository containing infrastructure code and workflow definitions.
-- A workflow engine that schedules jobs in response to events.
-- A runner that executes repository-defined instructions.
-- A secret store or identity federation mechanism accessible to eligible jobs.
-- Infrastructure state accessible to the runner.
-- External infrastructure providers.
+- A source repository that contains infrastructure code and workflow definitions.
+- A workflow engine that schedules jobs.
+- A runner that executes workflow instructions.
+- A secret store or identity federation service.
+- Infrastructure state that the runner can access.
+- Infrastructure providers that receive API requests.
 - Job logs and execution history.
 
 ![Pipeline reference model: branch code enters a runner that holds credentials for every environment](/img/architecture/pipeline-reference-model.svg)
 
-The runner performs the infrastructure operation. Consequently, it must receive credentials sufficient to execute that operation against the target environment.
+The runner executes code from the source repository. The workflow definition determines the code that the runner executes.
 
-A runner authorized to deploy to multiple environments receives the corresponding credentials during its executions. The code executing within a job operates within the permissions granted by those credentials.
+The runner also obtains credentials for each environment that it deploys to.
 
-This composition places credential access and repository-controlled code execution within the same execution boundary. A conventional CI/CD pipeline is effectively a secret store that also runs untrusted code.
+The runner must receive sufficient permissions to perform the infrastructure operation. Code within the job can exercise those permissions.
 
-Security controls such as protected branches, restricted deployment jobs, isolated runners, and workload identity federation constrain when that code receives credentials. Their effectiveness depends on the configuration of the workflow system and the associated identity trust policies.
+This places repository-controlled code and infrastructure credentials within the same execution boundary.
+
+The runner is a secret store that also executes untrusted code.
+
+Branch protection, job restrictions, runner isolation, and identity federation control access to credentials. These controls operate on the workflow and its execution context.
+
+Identity federation reduces the lifetime of execution credentials. The runner still receives those credentials and executes repository-controlled code.
 
 ### 2.1 Environment representation
 
-The pipeline describes the procedure used to change infrastructure. The environment exists outside that procedure.
+The pipeline defines a procedure that changes infrastructure.
 
-Configuration, infrastructure state, dependency relationships, access policies, and deployment history reside in separate systems. Their relationships are established through workflow logic, naming conventions, external configuration, and infrastructure tooling.
+The environment exists outside the pipeline.
 
-The pipeline must resolve this information during execution.
+Configuration, infrastructure state, dependencies, policies, and deployment history reside in separate systems.
+
+Workflow logic and external configuration establish the relationships between these systems. The runner resolves these relationships during execution.
+
+The pipeline does not require a persistent representation of the infrastructure that it operates.
 
 ### 2.2 Authorization
 
-Authorization is distributed across repository permissions, workflow configuration, runner access, secret availability, and infrastructure provider IAM policies.
+Pipeline authorization operates across multiple systems:
 
-An organizational requirement such as independent approval of production changes must be translated into controls governing the relevant workflows and identities.
+- Repository permissions.
+- Workflow configuration.
+- Runner permissions.
+- Secret access controls.
+- Infrastructure provider IAM policies.
 
-Where repositories independently define delivery behavior, the organization must maintain these controls across those repositories.
+Organizations translate infrastructure policies into controls within these systems.
+
+For example, independent approval of production changes requires controls on the workflows that deploy to production.
+
+Repositories that define independent workflows also define independent delivery behavior.
+
+The organization must maintain equivalent security controls across those workflows.
 
 ### 2.3 Operational history
 
 The primary execution record is the job run.
 
-Determining the infrastructure affected by a job requires correlating the execution record with its source revision, configuration, infrastructure state, and provider activity.
+A job run records the execution of workflow instructions.
 
-The job history describes the execution of a procedure. Additional records and relationships are required to establish the operational history of an environment.
+An investigation must associate the job run with the affected infrastructure. This requires source revisions, configuration, state, execution logs, and infrastructure provider audit records.
+
+The organization requires additional records to establish the deployment history of an environment.
 
 ## 3. The Environment Model
 
-Environment-based continuous delivery represents the infrastructure being operated as a persistent model.
+Environment-based CD represents infrastructure as a persistent model.
 
-The environment is addressable independently of any execution. Its instances, configuration, dependencies, artifact versions, and deployment histories exist before and after a deployment.
+An environment exists independently of any deployment. Its instances remain addressable before, during, and after execution.
 
-A change is an operation against this model.
+The environment contains the information necessary to authorize, execute, and record infrastructure changes.
 
-The architecture consists of the following logical components:
+The architecture contains eight logical components:
 
-- A CI system responsible for building and publishing artifacts.
-- A registry responsible for artifact storage and distribution.
-- Requesters responsible for declaring intended changes.
-- An environment record responsible for representing infrastructure.
-- A policy and approval subsystem responsible for authorization.
-- A provisioner responsible for executing authorized changes.
-- An infrastructure provider responsible for enforcing execution identity permissions.
-- A deployment record subsystem responsible for retaining execution history.
+- Continuous integration.
+- Registry.
+- Requester.
+- Environment record.
+- Policy and approval.
+- Provisioner.
+- Execution identity and infrastructure provider.
+- Deployment record.
 
 ![Environment reference model: requesters, control plane, execution and cloud, with the interfaces between them](/img/architecture/environment-reference-model.svg)
 
-The architecture establishes independent trust boundaries around artifact publication, change authorization, and infrastructure execution.
+Each component performs a defined responsibility.
 
-The environment model provides the common context through which those responsibilities compose.
+CI publishes artifacts to the registry. Requesters submit operations against the environment.
 
-A request identifies the infrastructure being changed. Authorization evaluates that infrastructure and the requesting identity. Execution receives an authorized configuration and a corresponding infrastructure identity. The resulting deployment record is associated with the affected instance.
+The policy and approval component evaluates each request. The provisioner executes authorized requests.
 
-The environment remains addressable throughout this process.
+The infrastructure provider controls the permissions of the execution identity. The deployment record preserves the outcome.
+
+The environment record provides the common context for these operations.
+
+The request identifies the instance that requires a change. The authorization process evaluates that instance and the requester.
+
+The provisioner receives the authorized configuration and the corresponding execution identity.
+
+The delivery system associates the deployment record with the affected instance.
 
 ## 4. Separation of Responsibilities
 
 Each architectural responsibility MUST have one authoritative owner.
 
-Components MUST expose explicit interfaces through which other components invoke their responsibilities. A component MUST NOT inherit another component's privileges solely because it interacts with that component.
+Components MUST expose defined interfaces for communication with other components.
 
-A physical service MAY implement multiple logical responsibilities. Incompatible privileges MUST remain separated through independently enforced authorization and execution boundaries.
+Components MUST NOT inherit privileges from other components through these interfaces.
 
-For example, a CI system MAY publish an artifact and request a deployment. Publication and deployment authorization remain distinct permissions.
+A physical service MAY implement multiple logical components.
+
+The implementation MUST maintain independent security boundaries between incompatible responsibilities.
+
+For example, CI MAY publish an artifact and submit a request.
+
+The implementation MUST authorize publication and change requests independently.
 
 ![Responsibility matrix: the runner holds seven of eight responsibilities; the environment model gives each to one component](/img/architecture/responsibility-matrix.svg)
 
@@ -170,104 +214,111 @@ For example, a CI system MAY publish an artifact and request a deployment. Publi
 
 Build, test, validate, package, and publish artifacts.
 
-CI is responsible for establishing the contents of an artifact before it becomes available to the delivery system.
+CI establishes the contents of an artifact before publication.
 
 **Inputs**
 
-- Source code and build configuration.
+- Source code.
+- Build configuration.
 - Build dependencies and tooling.
-- Artifact publication credentials.
+- Publication credentials.
 
 **Outputs**
 
 - Versioned artifacts.
 - Build and test results.
-- Available publication evidence.
+- Publication evidence.
 
 **Requirements**
 
-- CI MUST authenticate to the registry using publication-scoped credentials.
-- CI MUST publish artifacts under identifiable versions.
-- CI MUST NOT receive the infrastructure execution credentials used by CD.
-- CI SHOULD perform artifact validation, dependency analysis, and security scanning before publication.
+- CI MUST authenticate to the registry with publication credentials.
+- CI MUST publish artifacts with identifiable versions.
+- CI MUST NOT receive infrastructure execution credentials from the delivery system.
+- CI SHOULD validate and scan artifacts before publication.
 - CI SHOULD produce artifact provenance.
-- CI MAY submit infrastructure change requests using independently assigned requester permissions.
+- CI MAY submit requests with independently assigned requester permissions.
 
 **Prohibited responsibilities**
 
-CI MUST NOT acquire infrastructure execution authority as a consequence of artifact publication.
+CI MUST NOT acquire execution permissions through artifact publication.
 
-Publishing an artifact MUST NOT implicitly grant permission to execute it against an environment.
+Publication MUST NOT grant permission to execute an artifact against an environment.
 
 ### 4.2 Registry
 
 **Responsibilities**
 
-Maintain the identity, contents, availability, and distribution of registered artifacts.
+Store registered artifacts. Maintain artifact identity, immutability, and availability.
 
 **Inputs**
 
-- Published artifacts.
-- Version identifiers and artifact metadata.
-- Authorized publication and retrieval requests.
+- Artifacts.
+- Version identifiers.
+- Artifact metadata.
+- Authenticated publication and retrieval requests.
 
 **Outputs**
 
-- Immutable artifact versions.
-- Artifact metadata and content digests.
+- Registered artifact versions.
+- Content digests.
+- Artifact metadata.
 - Artifact availability information.
 
 **Requirements**
 
 - The registry MUST preserve the immutability of released artifact versions.
-- A published version MUST resolve to the same artifact contents throughout its lifetime.
-- Publication and retrieval MUST require appropriate authorization.
-- The registry SHOULD support withdrawing compromised or otherwise unsuitable versions from future deployments.
-- The registry SHOULD preserve historical artifact identity when a version is withdrawn.
-- The registry MAY expose release channels that resolve to registered versions.
+- A released version MUST identify the same artifact contents throughout its lifetime.
+- The registry MUST authorize publication and retrieval operations.
+- The registry SHOULD support withdrawal of compromised versions from future deployments.
+- The registry SHOULD preserve the historical identity of withdrawn versions.
+- The registry MAY expose release channels that identify registered versions.
 
 **Prohibited responsibilities**
 
-The registry MUST NOT authorize infrastructure changes.
+The registry MUST NOT authorize infrastructure operations.
 
-It MUST NOT replace the contents of an existing released version or grant infrastructure execution credentials to publishers.
+The registry MUST NOT replace the contents of a released version.
+
+The registry MUST NOT issue infrastructure execution credentials to publishers.
 
 ### 4.3 Requester
 
 **Responsibilities**
 
-Declare intended operations against the environment model.
-
-A requester represents the person or software initiating a change.
+Declare an intended operation against an environment.
 
 **Inputs**
 
-- An authenticated requester identity.
-- An environment and instance identifier.
-- A registered artifact version.
-- Typed configuration inputs and dependency references.
-- An intended operation.
+- Requester identity.
+- Environment identifier.
+- Instance identifier.
+- Registered artifact version.
+- Typed configuration inputs.
+- Dependency references.
+- Operation type.
 
 **Outputs**
 
-- An authenticated change request.
-- A request identifier or corresponding proposal.
+- Authenticated request.
+- Request identifier or proposal.
 
 **Requirements**
 
-- A requester MUST identify the target instance and intended artifact version.
-- Requests MUST conform to the schemas associated with their artifacts.
-- Requesters MUST authenticate using independently revocable identities.
-- Requesters MUST NOT supply arbitrary executable code through the change request interface.
-- Requesters MUST NOT supply infrastructure execution credentials through that interface.
-- Requesters SHOULD receive permissions scoped to their operational responsibilities.
-- Requesters MAY submit changes through interactive interfaces, APIs, CI integrations, or automation systems.
+- A requester MUST authenticate before submitting a request.
+- Requester credentials MUST support independent revocation.
+- A request MUST identify the target instance.
+- A request MUST identify a registered artifact version.
+- A request MUST conform to the applicable artifact schema.
+- A request MUST NOT contain arbitrary executable instructions.
+- A request MUST NOT contain infrastructure execution credentials.
+- Requester permissions SHOULD reflect the operational responsibilities of the requester.
+- A requester MAY use an interactive interface, API, CLI, or integration.
 
 **Prohibited responsibilities**
 
-A requester MUST NOT determine the execution identity or bypass the authorization process.
+A requester MUST NOT directly select an unrestricted execution identity.
 
-A request expresses an intended operation. Its execution remains the responsibility of the delivery system.
+A requester MUST NOT bypass the authorization process.
 
 ### 4.4 Environment Record
 
@@ -282,11 +333,11 @@ Maintain the authoritative delivery model for an environment and its instances.
 - Typed resource relationships.
 - Authorized changes.
 - Deployment outcomes.
-- Environment policy associations.
+- Policy associations.
 
 **Outputs**
 
-- Addressable infrastructure instances.
+- Addressable instances.
 - Validated configuration.
 - Resolved dependencies.
 - Current and historical deployment information.
@@ -294,78 +345,82 @@ Maintain the authoritative delivery model for an environment and its instances.
 
 **Requirements**
 
-- The environment record MUST persist independently of deployment execution.
+- The environment record MUST persist independently of execution.
 - Each instance MUST have a stable identity within its environment.
-- The record MUST associate instances with their artifact versions and configuration.
-- Infrastructure relationships MUST be represented explicitly.
-- Dependency relationships MUST identify their producing and consuming instances.
-- The record MUST distinguish intended configuration from successfully deployed configuration.
-- The environment MUST reference the policies and execution identities applicable to its instances.
-- Sensitive configuration and resource data MUST be protected against unauthorized retrieval.
+- The environment record MUST associate each instance with its artifact version and configuration.
+- The environment record MUST represent infrastructure dependencies explicitly.
+- Dependency relationships MUST identify the producing and consuming instances.
+- The environment record MUST distinguish intended configuration from successfully deployed configuration.
+- The environment record MUST reference applicable policies and execution identities.
+- The delivery system MUST protect sensitive configuration and resource data from unauthorized access.
 
 **Prohibited responsibilities**
 
-Updating the environment record MUST NOT bypass infrastructure change authorization.
+Changes to the environment record MUST NOT bypass infrastructure change authorization.
 
-The record MUST NOT grant execution credentials to identities authorized only to inspect or modify configuration.
+Access to the environment record MUST NOT grant access to execution credentials.
 
 ### 4.5 Policy and Approval
 
 **Responsibilities**
 
-Determine whether a requested operation is authorized against its target environment.
+Determine whether a requested infrastructure operation has authorization.
 
 **Inputs**
 
-- The authenticated requester.
-- The requested operation.
-- Target environment and instance attributes.
-- Artifact and configuration information.
-- Applicable access policies and approval requirements.
+- Requester identity.
+- Requested operation.
+- Environment and instance attributes.
+- Artifact version.
+- Configuration.
+- Applicable policies.
+- Approval requirements.
 
 **Outputs**
 
-- An authorization decision.
-- A pending proposal, where approval is required.
-- An approval or rejection record.
-- An authorized deployment specification.
+- Authorization decision.
+- Proposal.
+- Approval or rejection record.
+- Authorized deployment specification.
 
 **Requirements**
 
-- Every infrastructure change request MUST undergo authorization.
-- Authorization MUST evaluate the target infrastructure and requesting identity.
-- Equivalent requests MUST undergo equivalent policy evaluation regardless of their origin.
-- An environment MUST support independently defined access policies.
-- Where approval is required, the approval MUST identify the change being authorized.
-- Where separation of duty is enabled, the requesting identity MUST NOT approve its own proposal.
-- The approved deployment specification MUST remain stable throughout execution.
-- Policy enforcement SHOULD support infrastructure attributes and organizational classifications.
-- Production environments SHOULD require independent authorization for changes initiated by ordinary engineering and automation identities.
+- The delivery system MUST authorize every infrastructure change request.
+- Authorization MUST evaluate the requester and target infrastructure.
+- Equivalent requests MUST receive equivalent policy evaluation across all request interfaces.
+- The delivery system MUST support environment-specific policies.
+- An approval MUST identify the operation that it authorizes.
+- Configured separation of duty MUST prevent a proposer from approving their own proposal.
+- The authorized deployment specification MUST remain unchanged during execution.
+- Policy evaluation SHOULD support infrastructure attributes and business classifications.
+- Production policies SHOULD require independent authorization for ordinary engineering and automation identities.
 
 **Prohibited responsibilities**
 
-Policy and approval components MUST NOT execute infrastructure code.
+The policy and approval component MUST NOT execute infrastructure code.
 
-An approval MUST NOT authorize unrelated modifications to the approved deployment specification.
+An approval MUST NOT authorize changes outside its deployment specification.
 
 ### 4.6 Provisioner
 
 **Responsibilities**
 
-Execute authorized infrastructure operations using platform-maintained tooling.
+Execute authorized infrastructure operations with platform-maintained tooling.
 
 **Inputs**
 
-- An authorized deployment specification.
-- A registered artifact.
-- Validated parameters and resource connections.
+- Authorized deployment specification.
+- Registered artifact.
+- Validated configuration.
+- Resource connections.
 - Approved execution tooling.
 - Infrastructure state.
-- Deployment-scoped execution credentials.
+- Scoped execution credentials.
 
 **Outputs**
 
-- Execution results and logs.
+- Execution results.
+- Execution logs.
 - Updated infrastructure state.
 - Resource outputs.
 - Security evaluation results.
@@ -373,84 +428,92 @@ Execute authorized infrastructure operations using platform-maintained tooling.
 
 **Requirements**
 
-- A provisioner MUST execute only authorized deployment specifications referencing registered artifact versions.
-- Execution tooling MUST be governed independently of the requester.
-- The provisioner MUST obtain execution credentials appropriate to the target environment or instance.
-- The provisioner MUST NOT expose those credentials to the requester.
-- Execution MUST occur within an isolated runtime.
-- Execution-time policy checks MUST be enforced according to platform-defined configuration.
-- Provisioner images and tools SHOULD be versioned and referenced by immutable identifiers.
-- Credentials SHOULD be short-lived and acquired at execution time.
-- Concurrent operations against the same infrastructure state MUST be coordinated.
+- The provisioner MUST execute authorized deployment specifications only.
+- Each deployment specification MUST reference registered artifact versions.
+- The platform team MUST control the execution tooling independently of requesters.
+- The provisioner MUST obtain credentials scoped to the target environment or instance.
+- The provisioner MUST NOT disclose execution credentials to requesters.
+- The provisioner MUST execute each deployment within an isolated runtime.
+- The provisioner MUST enforce configured execution-time policy checks.
+- Provisioner images and tools SHOULD use immutable version identifiers.
+- Execution credentials SHOULD have a limited lifetime.
+- The provisioner SHOULD obtain execution credentials at dispatch.
+- The delivery system MUST coordinate operations that use the same infrastructure state.
 
 **Prohibited responsibilities**
 
-A provisioner MUST NOT authorize its own deployment.
+The provisioner MUST NOT authorize its own deployment.
 
-An artifact MUST NOT acquire unrestricted control over the execution infrastructure or disable required security checks.
+An artifact MUST NOT acquire unrestricted control over the provisioner.
+
+An artifact MUST NOT disable required execution-time security checks.
 
 ### 4.7 Execution Identity and Infrastructure Provider
 
 **Responsibilities**
 
-Establish and enforce the infrastructure permissions available to an authorized deployment.
+Establish and enforce the infrastructure permissions of an authorized deployment.
 
 **Inputs**
 
-- The deployment's execution identity.
+- Execution identity.
 - Infrastructure provider trust configuration.
 - Infrastructure provider permission policies.
-- Requested infrastructure API operations.
+- Infrastructure API requests.
 
 **Outputs**
 
 - Execution credentials or authenticated sessions.
 - Infrastructure authorization decisions.
-- Infrastructure API results and audit events.
+- Infrastructure API results.
+- Infrastructure audit events.
 
 **Requirements**
 
-- Execution identities MUST represent an environment or instance security context.
-- Infrastructure permissions MUST be scoped to that context.
-- The infrastructure provider MUST independently enforce its permission policies.
-- The authority to request a deployment MUST NOT imply authority to authenticate directly to the infrastructure provider.
-- Execution identities SHOULD use workload identity federation and short-lived credentials.
-- Production trust policies SHOULD use environment-level or instance-level identity subjects.
+- An execution identity MUST represent an environment or instance security context.
+- Infrastructure permissions MUST be scoped to the applicable security context.
+- The infrastructure provider MUST enforce its permission policies independently.
+- Requester permissions MUST NOT grant direct infrastructure access through the delivery system.
+- Execution identities SHOULD use workload identity federation.
+- Execution credentials SHOULD have a limited lifetime.
+- Production trust policies SHOULD identify environment or instance subjects.
 
 **Prohibited responsibilities**
 
-Infrastructure access MUST NOT be granted solely on the basis of the source repository or branch from which a deployment request originated.
+Infrastructure trust MUST NOT depend solely on the repository or branch that originated a request.
 
 ### 4.8 Deployment Record
 
 **Responsibilities**
 
-Preserve the identity, authorization context, configuration, and outcome of infrastructure operations.
+Preserve the authorization context, configuration, execution evidence, and outcome of an infrastructure operation.
 
 **Inputs**
 
-- Request and approval information.
-- Authorized deployment specifications.
+- Request information.
+- Approval information.
+- Authorized deployment specification.
 - Artifact identifiers.
-- Execution results and evidence.
+- Execution results.
+- Execution evidence.
 - Resource and state changes.
 
 **Outputs**
 
-- Durable deployment history.
+- Persistent deployment history.
 - Audit events.
 - Execution evidence.
-- Queryable associations between deployments and infrastructure instances.
+- Associations between deployments and instances.
 
 **Requirements**
 
-- Every attempted deployment MUST have a durable record.
-- Records MUST identify the target instance, requester, artifact version, configuration, and outcome.
-- Approval records MUST identify the approving identity where approval was required.
-- Historical deployment records MUST NOT be overwritten by subsequent deployments.
-- Records MUST protect sensitive values from unauthorized disclosure.
-- Records SHOULD include artifact digests, execution tooling identity, and available security results.
-- Records SHOULD be exportable to independently operated audit systems.
+- Every attempted deployment MUST produce a persistent deployment record.
+- The record MUST identify the target instance, requester, artifact version, configuration, and outcome.
+- The record MUST identify the approver when approval is required.
+- Subsequent deployments MUST NOT overwrite historical deployment records.
+- The delivery system MUST protect sensitive values from unauthorized disclosure.
+- Records SHOULD include artifact digests, execution tooling identity, and security evaluation results.
+- Records SHOULD support export to independently operated audit systems.
 
 **Prohibited responsibilities**
 
@@ -458,251 +521,584 @@ A deployment record MUST NOT independently initiate or authorize infrastructure 
 
 ## 5. Composition
 
-The components compose into four principal paths: publication, request, execution, and recording.
+The components communicate through four paths:
+
+- Publication.
+- Request.
+- Execution.
+- Recording.
+
+Each path has defined interfaces and authorization requirements.
 
 ![The same commit in both models](/img/architecture/cd-models-side-by-side.svg)
 
 ### 5.1 Publication path
 
-CI publishes an artifact through the registry interface.
+CI submits an artifact through the registry interface.
 
-The registry authenticates the publisher, validates publication requirements, and registers an immutable version.
+The registry authenticates the publisher and evaluates publication permissions.
 
-The publication path terminates at the registry. Adoption of that version by an environment is a separate operation, governed by explicit authorization or a previously authorized release-channel subscription.
+The registry registers an immutable artifact version.
+
+Publication makes the artifact available for adoption.
+
+An environment adopts the version through an authorized request or an authorized release-channel subscription.
 
 ### 5.2 Request path
 
-A requester submits an operation through the environment interface.
+The requester submits a request through the environment interface.
 
-The delivery system resolves the target instance, validates its inputs, identifies the registered artifact, and evaluates the applicable policies.
+The delivery system resolves the target instance and registered artifact version.
 
-Requests requiring approval become proposals. Authorized requests produce deployment specifications eligible for execution.
+The delivery system validates the configuration and evaluates the applicable policies.
+
+A request that requires approval becomes a proposal.
+
+An authorized request produces a deployment specification.
+
+The deployment specification becomes eligible for execution.
 
 ### 5.3 Execution path
 
-The deployment specification is dispatched to a provisioner.
+The delivery system dispatches the deployment specification to a provisioner.
 
-The provisioner retrieves the registered artifact and obtains an execution identity associated with the target infrastructure. It executes the operation using the applicable configuration and state.
+The provisioner retrieves the registered artifact.
 
-The infrastructure provider evaluates the resulting API operations against its own permission policies.
+The provisioner obtains the execution identity for the target infrastructure.
+
+The provisioner executes the operation with the authorized configuration and applicable state.
+
+The infrastructure provider evaluates each API request against its permission policies.
 
 ### 5.4 Record path
 
-Execution produces a deployment outcome, resource outputs, and associated evidence.
+The provisioner returns execution results, resource outputs, and deployment evidence.
 
-The delivery system associates these records with the target instance and updates its deployed configuration and resource relationships.
+The delivery system associates these records with the target instance.
 
-Audit events make the operation visible to external consumers.
+The delivery system updates the deployed configuration and resource relationships according to the execution outcome.
 
-The interfaces MUST preserve the identities and relationships necessary to correlate these paths.
+The delivery system generates audit events for applicable operations.
+
+The interfaces MUST preserve the identifiers necessary to correlate publication, request, execution, and recording operations.
 
 ## 6. Lifecycle Flows
 
 ### 6.1 Artifact publication
 
-The publication lifecycle establishes a stable identity for deployable code.
+Artifact publication establishes an immutable identity for deployable code.
 
 ![Artifact lifecycle: an immutable version published to the registry and adopted by each environment by channel or promotion](/img/architecture/artifact-lifecycle.svg)
 
-1. CI builds and validates an artifact.
+1. CI builds and validates the artifact.
 2. CI authenticates to the registry.
-3. The registry registers an immutable version.
-4. The version becomes available to eligible environments.
-5. The registry exposes its metadata and availability.
+3. CI submits the artifact for publication.
+4. The registry registers an immutable version.
+5. The registry makes the version available to eligible environments.
 
-Artifact publication MUST preserve the distinction between availability and adoption.
+Publication MUST remain independent of environment adoption.
 
-Development versions MAY be published at higher frequency than stable releases. Each published development version MUST retain its own immutable identity.
+CI MAY publish development versions more frequently than released versions.
+
+Each published development version MUST have an immutable identity.
 
 ### 6.2 Production change with separation of duty
 
 ![Sequence of one production change in each model](/img/architecture/change-sequence.svg)
 
-1. A requester identifies a production instance and submits a change.
-2. The delivery system validates its configuration and artifact reference.
-3. Policy evaluation determines that the request requires approval.
-4. An independently authorized operator approves the proposal.
-5. The deployment system dispatches the authorized configuration.
-6. The provisioner obtains the applicable execution credentials and performs the operation.
-7. The delivery system records the outcome against the instance.
+1. The requester submits a change to a production instance.
+2. The delivery system validates the configuration and artifact version.
+3. The applicable policy requires approval.
+4. An authorized production operator approves the proposal.
+5. The delivery system dispatches the authorized deployment specification.
+6. The provisioner obtains the execution credentials.
+7. The provisioner executes the operation.
+8. The delivery system records the outcome.
 
-Where separation of duty is required, the authorization model MUST prevent the proposer from approving their own request.
+Configured separation of duty MUST prevent the proposer from approving their own proposal.
 
-Direct deployment permission and proposal permission MUST be independently assignable. Where approval authority also grants direct deployment authority, that permission MUST be restricted to the designated production operators.
+The delivery system MUST support independent assignment of proposal and direct deployment permissions.
 
-The approved artifact version and configuration MUST remain fixed after authorization. Execution credentials SHOULD be resolved at dispatch.
+Approval permission MAY also grant direct deployment permission.
+
+Production policies MUST restrict these combined permissions to designated production operators.
+
+The authorized artifact version and configuration MUST remain unchanged after approval.
+
+The provisioner SHOULD obtain execution credentials at dispatch.
 
 ### 6.3 Promotion across environments
 
-Promotion changes the artifact version or configuration associated with an instance in a destination environment.
+Promotion changes the artifact version or configuration of an instance in a destination environment.
 
 ![Promotion: rerunning a script per environment versus promoting one pinned version](/img/architecture/cd-models-promotion.svg)
 
-A version successfully deployed in development becomes eligible for adoption by staging and production.
+An artifact version deployed in development can subsequently run in staging and production.
 
-Each environment retains its own execution identity, configuration, dependencies, and access policies.
+Each environment maintains its own configuration, dependencies, execution identity, and policies.
 
-Promotion MUST reference an existing registered artifact version. Promotion MUST undergo authorization against the destination environment.
+Promotion MUST reference a registered artifact version.
 
-Release channels MAY automatically adopt matching artifact versions. Subscribing an instance to a release channel delegates upgrade initiation to publishers authorized for that channel.
+Promotion MUST undergo authorization against the destination environment.
 
-The scope of this delegation MUST be explicit and governed by policy.
+Release channels MAY initiate automatic adoption of matching artifact versions.
 
-Production instances SHOULD pin exact artifact versions and promote those versions through explicit destination authorization.
+A release-channel subscription delegates upgrade initiation to authorized publishers.
+
+The delivery system MUST identify the scope of this delegation.
+
+Production instances SHOULD reference exact artifact versions.
+
+Production upgrades SHOULD require explicit authorization against the destination environment.
 
 ### 6.4 Dependency propagation
 
-An instance MAY produce resources consumed by other instances.
+An instance can produce a resource that other instances consume.
 
-For example, a database instance produces connection information consumed by application instances. Replacing the database can change the information required by those applications.
+For example, a database instance produces connection information for application instances.
+
+Replacement of the database can change the connection information.
 
 ![Dependency propagation after an upstream change in each model](/img/architecture/dependency-propagation.svg)
 
-The delivery system maintains the dependency relationship and identifies affected consumers when a resource changes.
+The environment record identifies the instances that consume the affected resource.
 
 Dependency propagation MUST preserve resource type compatibility.
 
-An operation initiated by a dependency change MUST undergo the applicable authorization and approval process for its target.
+Each downstream operation MUST undergo authorization against its target instance.
 
-Implementations SHOULD identify affected consumers before executing changes to upstream infrastructure.
+The delivery system SHOULD identify affected consumers before execution of an upstream change.
 
-Implementations MAY automate downstream redeployments through explicitly authorized policies.
+The delivery system MAY initiate downstream requests automatically.
 
-Each resulting deployment MUST receive its own deployment record.
+Automatic downstream requests MUST follow applicable policies and approval requirements.
+
+Each downstream deployment MUST produce its own deployment record.
 
 ## 7. Security Model
 
-The security model follows from the separation of publication, authorization, and execution.
+The security model separates publication, authorization, and execution.
 
-An identity authorized to perform one responsibility receives the privileges necessary for that responsibility.
+Each identity receives permissions for its assigned responsibilities.
 
-Infrastructure credentials become available only within the execution boundary of an authorized deployment.
+Infrastructure execution credentials remain within the execution boundary of an authorized deployment.
 
 ### 7.1 Trust boundaries
 
-The primary trust boundaries are:
+The architecture defines six primary trust boundaries:
 
-- Between CI and the artifact registry.
-- Between requesters and the environment interface.
-- Between the environment model and authorization subsystem.
-- Between authorized deployment specifications and provisioners.
-- Between provisioners and infrastructure providers.
-- Between operational components and historical deployment records.
+| Boundary | Control |
+| --- | --- |
+| CI and registry | Publication and retrieval permissions |
+| Requester and environment interface | Authentication and request authorization |
+| Environment record and policy component | Access to configuration and authorization context |
+| Authorized specification and provisioner | Execution authorization and isolation |
+| Provisioner and infrastructure provider | Execution identity and infrastructure permissions |
+| Operational components and deployment records | Record integrity and access control |
 
-An infrastructure provider evaluates the identity associated with a deployment.
+An infrastructure provider establishes trust with an execution identity.
 
-In a conventional pipeline federation model, the trust subject identifies a repository, branch, workflow, or related CI execution context.
+In pipeline-based CD, a federation subject can identify a repository and a branch.
 
-In environment-based delivery, the trust subject identifies the environment or instance being operated.
+For example, a GitHub Actions subject can identify a branch in a source repository.
+
+In environment-based CD, a federation subject identifies the environment or instance that receives the change.
 
 ![Cloud trust subjects: a repository and ref versus an environment](/img/architecture/trust-subject-comparison.svg)
 
-This establishes infrastructure trust independently of the source of a change request.
+The infrastructure provider trusts the execution context independently of the origin of the request.
 
 ### 7.2 Security invariants
 
-The following invariants MUST hold for a conforming implementation:
+A conforming implementation MUST maintain the following invariants:
 
-1. Requesters do not receive infrastructure execution credentials through the delivery system.
-2. Infrastructure execution references registered, immutable artifact versions.
-3. Infrastructure changes require authorization against their target environment.
-4. Execution credentials are scoped to the applicable environment or instance.
-5. Publishing an artifact does not independently authorize its execution.
-6. Required approvals are associated with the specific operation being authorized.
-7. Every attempted infrastructure change produces a durable deployment record.
-8. The requester and any required approving identity remain identifiable.
-9. Changing the request origin does not bypass environment policy.
+1. Requesters MUST NOT receive infrastructure execution credentials through the delivery system.
+2. Infrastructure execution MUST reference registered, immutable artifact versions.
+3. Infrastructure changes MUST undergo authorization against the target environment.
+4. Execution credentials MUST be scoped to the target environment or instance.
+5. Publication MUST NOT independently grant execution authority.
+6. Required approvals MUST identify the authorized operation.
+7. Every attempted deployment MUST produce a persistent deployment record.
+8. Deployment records MUST identify the requester and applicable approver.
+9. Request interfaces MUST enforce equivalent environment policies.
 
 ![Outcomes when each component is compromised in each model](/img/architecture/blast-radius.svg)
 
 ### 7.3 Compromise scenarios
 
-The following table compares the authority available following compromise of a component in each architecture.
+The following table compares the consequences of component compromise in each delivery model.
 
-The pipeline column describes a conventional repository-driven delivery system. Its effective permissions follow from the configured workflow, runner, and infrastructure trust policies.
+The pipeline model uses repository-defined workflows and runners with infrastructure execution credentials.
 
-| Compromised component | Pipeline-based delivery | Environment-based delivery |
+The environment model uses registered artifacts, environment authorization, and scoped provisioner execution.
+
+The permissions assigned to each compromised component determine the available operations.
+
+| Compromised component | Pipeline-based CD | Environment-based CD |
 | --- | --- | --- |
-| Source repository | Repository-controlled instructions become eligible for execution in configured runners. | Compromised code must become a registered artifact before it is eligible for deployment. |
-| CI identity | The identity gains its assigned workflow privileges and potential access to runner-held infrastructure credentials. | The identity gains its assigned publication and request privileges. Infrastructure execution credentials remain outside CI. |
-| Artifact publisher | A malicious artifact can enter the delivery supply chain. Workflow behavior determines where it executes. | A malicious immutable version can enter the registry. Adoption requires explicit authorization or an authorized release-channel subscription. |
-| Artifact registry | Artifact substitution can affect workflows consuming mutable references. | Integrity controls and immutable artifact references constrain substitution. Registry integrity remains a trusted dependency. |
-| Requester | Available repository, workflow, and infrastructure permissions determine the reachable operations. | The compromised identity can perform operations authorized by its environment access policies. |
-| Production approver | The identity can authorize the workflows and environments assigned to it. | The identity can authorize the production operations assigned to it. Direct deployment authority follows its assigned permissions. |
-| Policy subsystem | Compromise of workflow authorization can expose the execution privileges available to affected jobs. | Compromise of the authorization subsystem can admit unauthorized deployment specifications within its administrative scope. |
-| Execution runtime | Arbitrary code obtains access to credentials and state available to the affected runner. | Arbitrary code obtains access to credentials and state available to the affected deployment runtime. Scope follows the execution identity and runtime isolation. |
-| Infrastructure identity | The compromised identity grants the cloud permissions assigned to the corresponding role. | The compromised identity grants the cloud permissions assigned to the environment or instance role. |
-| Delivery control plane | Compromise can affect workflow scheduling, execution, credentials, and configuration under its control. | Compromise can affect authorization, environment configuration, deployment orchestration, and identity issuance under its control. |
-| Historical records | Compromise can obstruct reconstruction of workflow activity. | Compromise can obstruct reconstruction of environment changes. Independent audit exports preserve additional evidence. |
+| Source repository | Modified workflow code becomes eligible for execution. Credential access depends on workflow controls. | Modified code requires publication as a registered artifact before infrastructure execution. |
+| CI identity | The identity gains its assigned workflow permissions. Eligible jobs can expose infrastructure credentials. | The identity gains its assigned publication and request permissions. CI does not receive infrastructure execution credentials. |
+| Artifact publisher | The publisher can introduce malicious artifacts. Workflow configuration determines their execution. | The publisher can introduce malicious versions. Adoption requires authorization or an authorized release-channel subscription. |
+| Artifact registry | Substitution of mutable artifacts can affect subsequent executions. | Immutable references and integrity controls restrict artifact substitution. Registry integrity remains a trusted dependency. |
+| Requester | Repository, workflow, and infrastructure permissions determine the available operations. | Environment policies determine the available operations. |
+| Production approver | The approver can authorize assigned production workflows. | The approver can authorize assigned production changes. Assigned deployment permissions determine direct execution authority. |
+| Policy component | Compromise can expose the execution permissions of affected workflows. | Compromise can authorize operations within the administrative scope of the policy component. |
+| Execution runtime | Code can access the credentials and state available to the affected runner. | Code can access the credentials and state available to the affected deployment. |
+| Infrastructure identity | The compromised identity grants its assigned infrastructure permissions. | The compromised identity grants its assigned environment or instance permissions. |
+| Delivery control plane | Compromise can affect workflow configuration, scheduling, execution, and credential access. | Compromise can affect authorization, environment configuration, orchestration, and identity issuance. |
+| Historical records | Compromise can remove evidence of workflow activity. | Compromise can remove evidence of environment changes. Independent audit exports provide additional evidence. |
 
 ![A stolen CI token in each model](/img/architecture/cd-models-change-flow.svg)
 
-### 7.4 Administrative authority
+### 7.4 Questions an operations team asks
 
-The delivery control plane, registry, authorization subsystem, identity issuance infrastructure, and execution tooling form the trusted computing base.
+The following questions identify the controls and evidence necessary to evaluate the security architecture.
 
-Administrative permissions over these components MUST be explicitly assigned.
+#### Can CI change production?
 
-The authority to operate infrastructure through the delivery system SHOULD remain separate from the authority to administer the delivery system itself.
+**Answer:** CI can request production changes within its assigned permissions. CI does not receive production execution credentials.
 
-Organizations SHOULD independently protect the storage and infrastructure supporting these components and retain audit evidence outside their primary administrative boundary.
+A production policy can restrict CI to proposal operations. An independent production operator must then approve each proposal.
+
+An authorized release-channel subscription can also delegate production upgrades to publishers.
+
+**Evidence:**
+
+- CI service account permissions.
+- Production access policies.
+- Separation of duty configuration.
+- Instance version references and release-channel subscriptions.
+- Deployment and approval records.
+
+#### What can a stolen CI token do?
+
+**Answer:** The token permits operations authorized for its associated identity.
+
+These operations can include artifact publication, resource retrieval, planning, deployment requests, and direct deployment.
+
+A publication permission does not independently authorize execution of the published artifact.
+
+The token does not provide the infrastructure execution credentials used by the provisioner.
+
+**Evidence:**
+
+- Service account identity and group membership.
+- Applicable access policies.
+- Registry publication and access records.
+- Request and deployment records.
+- Execution credential trust configuration.
+
+Historical policy records are necessary to establish the exact permissions available during an incident.
+
+#### Where can arbitrary code run?
+
+**Answer:** CI executes source code during build and validation operations. CI does not receive infrastructure execution credentials.
+
+During infrastructure execution, the provisioner runs registered artifacts with approved execution tooling.
+
+The request interface accepts declared configuration and registered artifact references.
+
+The request interface does not accept arbitrary executable instructions.
+
+**Evidence:**
+
+- Artifact registration requirements.
+- Request schemas.
+- Provisioner configuration.
+- Runtime isolation controls.
+- Authorized deployment specifications.
+- Execution identity configuration.
+
+#### Who can make a version eligible to run in production?
+
+**Answer:** An authorized publisher can register an artifact version.
+
+Production adoption requires authorization against the destination environment.
+
+Production policies can restrict adoption to designated production operators.
+
+A release-channel subscription delegates upgrade initiation to authorized publishers.
+
+**Evidence:**
+
+- Registry publication permissions.
+- Artifact version and content digest.
+- Production instance version reference.
+- Release-channel configuration.
+- Production access policies.
+- Request and approval records.
+
+#### What is the weakest path?
+
+**Answer:** A malicious artifact is the weakest path through the normal delivery interfaces.
+
+Infrastructure code must execute within a provisioner to change infrastructure. During execution, that code can exercise the permissions of the execution identity.
+
+An attacker can attempt to introduce malicious code through the artifact publication process.
+
+The artifact must then reach an authorized deployment.
+
+**Evidence:**
+
+- Artifact publication records.
+- Artifact validation and security results.
+- Version adoption records.
+- Deployment authorization records.
+- Provisioner security evaluation results.
+- Infrastructure role permissions.
+
+#### What happens if a poisoned artifact runs?
+
+**Answer:** The artifact can exercise the infrastructure permissions available to its execution identity.
+
+An environment-scoped role limits those permissions to the configured environment.
+
+An instance-scoped role provides a smaller authorization context when its permission policy enforces that scope.
+
+A role that trusts a broader subject can expose additional infrastructure.
+
+**Evidence:**
+
+- Executed artifact version and digest.
+- Provisioner identity and execution configuration.
+- Execution identity subject.
+- Infrastructure role trust policy.
+- Infrastructure role permission policy.
+- Infrastructure provider audit records.
+
+#### What evidence exists after an incident?
+
+**Answer:** The registry and deployment records associate the published artifact with its execution history.
+
+The records identify the affected instances and their deployment configurations.
+
+Resource relationships identify infrastructure that depends on those instances.
+
+The execution identity provides context for correlation with infrastructure provider audit records.
+
+**Evidence:**
+
+- Artifact publication records.
+- Request and approval records.
+- Deployment configuration and outcome.
+- Artifact and provisioner digests.
+- Available provenance and security evaluation results.
+- Resource inventory and dependency relationships.
+- Infrastructure provider audit records.
+
+Deleting an environment does not delete the audit log entries for changes made to it. Each entry records the actor, the action, and the artifact version. An environment cannot be deleted while it has provisioned instances. Event destinations send each audit event to an external system shortly after the event is recorded.
+
+### 7.5 Walkthrough: a poisoned artifact
+
+A malicious artifact is the weakest path through the normal delivery interfaces.
+
+An artifact contains code that the provisioner must execute to operate infrastructure.
+
+The following sequence describes the path from publication to infrastructure execution.
+
+![A poisoned artifact passes six gates, then the record shows who published, requested and approved it](/img/architecture/poisoned-bundle.svg)
+
+#### Step 1: Provisioner publication
+
+The platform team publishes a provisioner.
+
+The provisioner contains the execution tooling and the applicable security checks.
+
+The platform team controls the provisioner independently of artifact publishers and requesters.
+
+#### Step 2: Artifact publication
+
+An authorized publisher publishes an artifact version to the registry.
+
+The registry registers the version with an immutable identity.
+
+In this scenario, the artifact contains malicious code.
+
+The malicious code passes the publication controls.
+
+#### Step 3: Change request
+
+A requester submits a request to apply the malicious version to an instance.
+
+An authorized release-channel subscription can also initiate adoption of the version.
+
+The request identifies the registered artifact and target instance.
+
+The request does not contain additional executable code.
+
+#### Step 4: Authorization
+
+The policy component evaluates the request against the target environment.
+
+Where approval is required, an authorized operator approves the proposal.
+
+In this scenario, the request passes all authorization and approval requirements.
+
+#### Step 5: Execution
+
+The provisioner retrieves the registered artifact.
+
+The provisioner executes the artifact with the registered execution tooling.
+
+Execution-time security checks evaluate the proposed infrastructure changes.
+
+A blocking policy scan can stop the apply operation.
+
+In this scenario, the malicious operation passes the configured checks.
+
+#### Step 6: Infrastructure access
+
+The provisioner obtains credentials through the execution identity.
+
+The infrastructure provider validates the execution identity against its trust policy.
+
+The infrastructure provider authorizes API requests according to the applicable permission policy.
+
+The malicious code can exercise the permissions available to that execution identity.
+
+The normal infrastructure delivery path has no additional interface for arbitrary code execution with infrastructure credentials.
+
+The artifact and provisioner constitute the executable components of this path.
+
+#### Worst-case outcome
+
+In the worst case, the malicious artifact passes every configured gate.
+
+The provisioner executes the malicious code.
+
+The infrastructure role trusts a broad subject instead of an environment or instance subject.
+
+The role grants access to infrastructure outside the intended environment.
+
+The malicious code can exercise those additional permissions.
+
+This configuration increases the potential impact of the deployment.
+
+#### Investigation procedure
+
+1. Identify the malicious artifact version and digest.
+2. Retrieve its registry publication record.
+3. Identify the publishing identity.
+4. Find deployments that reference the artifact version.
+5. Identify the affected instances and environments.
+6. Retrieve the requester and approver identities.
+7. Retrieve the deployment configuration and execution outcome.
+8. Inspect the deployment provenance and available security scan results.
+9. Identify the provisioner and execution identity.
+10. Inspect the infrastructure role trust and permission policies.
+11. Correlate the execution identity with infrastructure provider audit records.
+12. Identify infrastructure API operations associated with the deployment.
+13. Inspect dependencies of the affected instances.
+
+The registry publication record identifies who published the artifact.
+
+The deployment record identifies who requested and approved its execution.
+
+The deployment record also identifies the artifact version, inputs, provisioner, and execution outcome.
+
+Provenance identifies the artifact and execution tooling used during the deployment.
+
+Security evaluation results identify the checks performed during execution.
+
+The execution identity provides a correlation point for infrastructure provider audit records.
+
+The environment record identifies infrastructure that depends on the affected instances.
+
+The investigation must examine both recorded deployments and infrastructure provider activity.
+
+### 7.6 Administrative authority
+
+The delivery control plane, registry, authorization component, identity issuer, and provisioners form the trusted computing base.
+
+The implementation MUST explicitly assign administrative permissions for these components.
+
+Administrative permissions SHOULD remain independent of infrastructure operation permissions.
+
+Organizations SHOULD protect the storage and infrastructure that support the trusted computing base.
+
+Organizations SHOULD retain audit evidence outside the primary administrative boundary.
+
+Platform teams SHOULD control provisioner publication independently of ordinary artifact publication.
+
+Organizations SHOULD review execution identity trust policies and infrastructure permissions.
+
+Production execution identities SHOULD use environment or instance subjects.
 
 ## 8. Operating the Model
 
 ### 8.1 Incident investigation
 
-The environment model provides a persistent association between infrastructure, deployment activity, and resource dependencies.
+The environment record associates infrastructure instances with deployment history and resource dependencies.
 
-An investigation begins with an identity, artifact version, instance, or time interval.
+An investigation can start with an identity, artifact version, instance, or time interval.
 
 ![Investigating what a credential changed in each model](/img/architecture/cd-models-incident.svg)
 
-The delivery system MUST support retrieval of deployment records associated with individual instances.
+The delivery system MUST support retrieval of deployment records for individual instances.
 
-Implementations SHOULD support investigation through queries that identify:
+The delivery system SHOULD support queries for the following information:
 
-- Operations initiated by a specified requester.
-- Environments and instances running a specified artifact version.
+- Operations submitted by a specified requester.
+- Instances that reference a specified artifact version.
 - Configuration changes associated with a deployment.
-- Requesters and approving identities.
-- Execution outcomes and available security evidence.
-- Infrastructure consuming resources produced by affected instances.
+- Requester and approver identities.
+- Deployment outcomes.
+- Available execution evidence and security results.
+- Instances that consume resources from affected infrastructure.
 
-Historical records provide evidence of executed operations. Establishing the complete historical authority of an identity also requires retained policy and identity configuration.
+Historical deployment records identify executed operations.
 
-Cloud-native audit records provide evidence of infrastructure API activity, including operations performed outside the delivery system.
+Historical policy and identity records establish the permissions available to an identity during an incident.
 
-Deployment identities and execution records SHOULD provide sufficient context to correlate delivery activity with infrastructure provider audit records.
+Infrastructure provider audit records identify infrastructure API activity.
+
+These records also identify operations performed outside the delivery system.
+
+Deployment identities and records SHOULD support correlation with infrastructure provider audit records.
 
 ### 8.2 Rollback
 
-Rollback is a new infrastructure operation referencing a previous deployment's artifact version and configuration.
+Rollback is a new infrastructure operation.
 
-The historical deployment record supplies the configuration required to construct the rollback request.
+The operation references an artifact version and configuration from an earlier deployment.
 
-A rollback MUST undergo the current authorization and approval requirements of its destination environment.
+The historical deployment record provides the inputs necessary to construct the rollback request.
 
-It MUST produce a new deployment record.
+Rollback MUST undergo the current authorization requirements of the destination environment.
 
-Rollback operates against current infrastructure state. Restoration of application data remains a separate operation governed by the infrastructure's recovery procedures.
+Rollback MUST undergo the current approval requirements of the destination environment.
+
+Each rollback MUST produce a new deployment record.
+
+The provisioner executes the rollback against current infrastructure state.
+
+Application data restoration is a separate infrastructure recovery operation.
 
 ### 8.3 Drift
 
 Drift is a difference between recorded deployed configuration and observed infrastructure state.
 
-The delivery system SHOULD support detecting drift against an instance's deployed configuration.
+The delivery system SHOULD support drift detection for individual instances.
 
-Drift detection operations MUST use appropriately authorized execution identities. Access to infrastructure state MUST be treated as access to potentially sensitive infrastructure data.
+Drift detection MUST use an authorized execution identity.
 
-Detection and remediation MUST remain independently authorizable operations.
+The delivery system MUST protect infrastructure state against unauthorized access.
 
-Implementations MAY initiate remediation requests automatically. Automated remediation MUST undergo the same policy evaluation as equivalent requests from other identities.
+Drift detection and remediation MUST have independent authorization controls.
+
+The delivery system MAY initiate remediation requests automatically.
+
+Automatic remediation MUST undergo the same policy evaluation as equivalent requests from other identities.
+
+Each remediation deployment MUST produce its own deployment record.
 
 ## 9. Conformance
 
-An implementation conforms to this reference architecture when it satisfies all applicable MUST and MUST NOT requirements defined in this document.
+An implementation conforms to this reference architecture when it satisfies all applicable MUST and MUST NOT requirements.
 
-The following checklist summarizes the principal conformance criteria.
+The following tables summarize the principal conformance requirements.
+
+The complete requirements in the preceding sections remain applicable.
 
 ### 9.1 Mandatory requirements
 
@@ -712,74 +1108,160 @@ The following checklist summarizes the principal conformance criteria.
 | EBCD-02 | Instances MUST have stable identities and persistent configuration. |
 | EBCD-03 | Released artifact versions MUST be immutable. |
 | EBCD-04 | Artifact publication MUST NOT independently grant deployment authority. |
-| EBCD-05 | CI MUST NOT receive infrastructure execution credentials used by CD. |
-| EBCD-06 | Change requests MUST identify a target instance and registered artifact version. |
-| EBCD-07 | Requests MUST use validated inputs and MUST NOT carry arbitrary executable instructions. |
-| EBCD-08 | All infrastructure changes MUST undergo environment-aware authorization. |
-| EBCD-09 | Authorization MUST be enforced consistently across request interfaces. |
-| EBCD-10 | Required approvals MUST identify the operation being authorized. |
+| EBCD-05 | CI MUST NOT receive infrastructure execution credentials from CD. |
+| EBCD-06 | Requests MUST identify a target instance and registered artifact version. |
+| EBCD-07 | Requests MUST use validated inputs. Requests MUST NOT contain arbitrary executable instructions. |
+| EBCD-08 | Infrastructure changes MUST undergo authorization against their target environments. |
+| EBCD-09 | Request interfaces MUST enforce equivalent authorization policies. |
+| EBCD-10 | Required approvals MUST identify the authorized operation. |
 | EBCD-11 | Configured separation of duty MUST prevent self-approval. |
-| EBCD-12 | Approved deployment specifications MUST remain stable. |
-| EBCD-13 | Provisioners MUST execute within isolated, platform-governed runtimes. |
-| EBCD-14 | Execution credentials MUST be scoped to the target infrastructure. |
+| EBCD-12 | Authorized deployment specifications MUST remain unchanged during execution. |
+| EBCD-13 | Provisioners MUST execute within isolated, platform-controlled runtimes. |
+| EBCD-14 | Execution credentials MUST be scoped to the target environment or instance. |
 | EBCD-15 | Requesters MUST NOT receive provisioner execution credentials. |
-| EBCD-16 | Infrastructure dependencies MUST be represented explicitly. |
-| EBCD-17 | Operations sharing infrastructure state MUST coordinate execution. |
-| EBCD-18 | Every attempted deployment MUST produce a durable historical record. |
-| EBCD-19 | Deployment records MUST identify requesters and required approvers. |
-| EBCD-20 | Automated changes, promotions, and rollbacks MUST undergo applicable authorization. |
-| EBCD-21 | Sensitive configuration, state, credentials, and execution records MUST be protected from unauthorized access. |
+| EBCD-16 | Environment records MUST represent infrastructure dependencies explicitly. |
+| EBCD-17 | The delivery system MUST coordinate operations that use the same infrastructure state. |
+| EBCD-18 | Every attempted deployment MUST produce a persistent historical record. |
+| EBCD-19 | Deployment records MUST identify requesters and applicable approvers. |
+| EBCD-20 | Automatic changes, promotions, and rollbacks MUST undergo applicable authorization. |
+| EBCD-21 | The delivery system MUST protect sensitive configuration, state, credentials, and execution records from unauthorized access. |
 
 ### 9.2 Recommended requirements
 
 | ID | Requirement |
 | --- | --- |
 | EBCD-R01 | CI SHOULD validate and scan artifacts before publication. |
-| EBCD-R02 | Registries SHOULD support withdrawal of compromised versions. |
-| EBCD-R03 | Provisioner tooling SHOULD use immutable version references. |
-| EBCD-R04 | Execution credentials SHOULD be short-lived and obtained through federation. |
-| EBCD-R05 | Production cloud trust SHOULD be scoped to environments or instances. |
-| EBCD-R06 | Production instances SHOULD pin artifact versions and promote explicitly. |
-| EBCD-R07 | Production change policies SHOULD require independent authorization. |
+| EBCD-R02 | The registry SHOULD support withdrawal of compromised versions. |
+| EBCD-R03 | Provisioner tooling SHOULD use immutable version identifiers. |
+| EBCD-R04 | Execution credentials SHOULD have a limited lifetime. Implementations SHOULD use identity federation. |
+| EBCD-R05 | Production trust policies SHOULD identify environment or instance subjects. |
+| EBCD-R06 | Production instances SHOULD reference exact versions. Promotion SHOULD require explicit authorization. |
+| EBCD-R07 | Production policies SHOULD require independent authorization for ordinary engineering and automation identities. |
 | EBCD-R08 | Policy evaluation SHOULD support infrastructure and business attributes. |
-| EBCD-R09 | Deployment records SHOULD include provenance and security evaluation evidence. |
-| EBCD-R10 | Audit evidence SHOULD be exportable to independently operated systems. |
-| EBCD-R11 | Dependency impact SHOULD be discoverable before execution. |
+| EBCD-R09 | Deployment records SHOULD include provenance and security evaluation results. |
+| EBCD-R10 | Implementations SHOULD support audit evidence export to independently operated systems. |
+| EBCD-R11 | Implementations SHOULD identify affected dependencies before execution. |
 | EBCD-R12 | Implementations SHOULD support incident queries and drift detection. |
 
-Conformance evaluation SHOULD include inspection of component interfaces, credential flows, authorization behavior, execution isolation, artifact immutability, and retained deployment records.
+### 9.3 Conformance evaluation
+
+Conformance evaluation SHOULD examine component interfaces and their security boundaries.
+
+Evaluation SHOULD include the following tests:
+
+- Attempt publication with a requester identity that lacks publication permission.
+- Attempt infrastructure execution with an identity that has publication permission only.
+- Attempt production deployment with an identity that has proposal permission only.
+- Attempt self-approval with separation of duty enabled.
+- Attempt modification of an authorized deployment specification.
+- Attempt submission of executable instructions through the request interface.
+- Attempt access to execution credentials through a requester interface.
+- Attempt replacement of an existing released artifact version.
+- Inspect provisioner isolation and execution credential scope.
+- Verify deployment record creation and historical record retention.
+- Verify authorization of automatic changes and dependency propagation.
+- Verify equivalent policy enforcement across request interfaces.
+
+A conformance report SHOULD identify the tested implementation version and configuration.
+
+The report SHOULD identify each requirement and its evaluation result.
+
+The report SHOULD identify the evidence that supports each result.
 
 ## 10. Reference Implementation
 
-Massdriver implements environment-based continuous delivery using a persistent environment model, an immutable bundle registry, attribute-based access control, and isolated infrastructure provisioners.
+Massdriver provides a reference implementation of environment-based continuous delivery.
 
-The following table maps the logical components defined in this document to their corresponding Massdriver components.
+The following table maps the architectural components to Massdriver components.
 
 | Architectural component | Massdriver implementation |
 | --- | --- |
-| Continuous integration | External CI systems build, validate, and publish bundles using scoped service accounts. |
-| Artifact | A versioned bundle containing infrastructure code, configuration schemas, typed resource dependencies, and declared execution steps. |
-| Registry | The immutable bundle registry. |
-| Requester | Human accounts and service accounts used by CI, automations, API clients, and agents. |
-| Request interface | Massdriver API, CLI, and interactive interfaces operating against environment instances. |
-| Environment record | Projects, environments, instances, configuration, resources, and typed connections. |
-| Policy | Group-associated ABAC policies evaluated against project, environment, instance, and custom attributes. |
-| Approval | Deployment proposals and environment-level separation of duty, with approval requiring deployment permission. |
-| Provisioner | Platform-maintained execution images declared by bundle steps. Official provisioners support OpenTofu, Terraform, Helm, and Bicep, with Checkov evaluation after each plan. |
-| Execution identity | OIDC deployment identity tokens representing organization, project, environment, and instance subjects. Environment-level or instance-level trust provides scoped production identities. |
-| Infrastructure state | Instance-associated state accessed during provisioner execution. |
-| Release management | Immutable bundle versions, explicit version selection, promotion, and release channels. |
-| Dependency model | Typed resources and connections between producing and consuming instances. |
-| Deployment record | Per-instance deployment history, configuration snapshots, execution logs, provenance, and security evaluation artifacts. |
-| Audit subsystem | Organization audit logs with actor, event type, and time filters, and configurable event destinations. |
+| Continuous integration | External CI systems build, validate, and publish bundles with scoped service account permissions. |
+| Artifact | A versioned bundle contains infrastructure code, configuration schemas, typed resource dependencies, and execution steps. |
+| Registry | The bundle registry stores immutable bundle versions. |
+| Requester | Human accounts and service accounts identify engineers, CI systems, automations, applications, and agents. |
+| Request interface | The API, CLI, and interactive interfaces submit operations against environment instances. |
+| Environment record | Projects, environments, instances, configuration, resources, and typed connections represent infrastructure. |
+| Policy | Group-associated ABAC policies evaluate project, environment, instance, and custom attributes. |
+| Approval | Deployment proposals support environment-level separation of duty. Approval requires deployment permission. |
+| Provisioner | Bundle steps declare provisioner images. Official provisioners support OpenTofu, Terraform, Helm, and Bicep. They execute Checkov after each plan. |
+| Execution identity | OIDC deployment identity tokens identify organization, project, environment, and instance subjects. |
+| Infrastructure state | Provisioners access instance-associated infrastructure state during execution. |
+| Release management | Immutable bundle versions support explicit version selection, promotion, and release channels. |
+| Dependency model | Typed resources and connections identify producing and consuming instances. |
+| Deployment record | Instance deployment history contains configuration snapshots, execution logs, provenance, and security evaluation artifacts. |
+| Audit subsystem | Organization audit logs support filters for actor, event type, and time. Event destinations distribute audit events. |
 
-The reference implementation supports different authorization and execution configurations.
+### 10.1 Production authorization
 
-Separation of duty is configured per environment and is disabled by default. Production authorization requires assigning proposal and deployment permissions to the appropriate identities.
+Massdriver configures separation of duty per environment.
 
-Release-channel subscriptions delegate upgrade initiation to authorized publishers. Explicit version selection establishes independently authorized promotion.
+Separation of duty is disabled by default.
 
-Cloud trust configuration determines the infrastructure permissions available to each deployment. Production deployments use environment-scoped or instance-scoped identities and corresponding provider permission policies to satisfy the execution identity requirements of this architecture.
+Approval requires `instance:deploy`.
+
+An identity with `instance:deploy` can also deploy directly.
+
+Production operators receive deployment permission. Ordinary engineering and CI identities receive proposal permission.
+
+Production configuration must enable separation of duty to prevent self-approval of proposals.
+
+### 10.2 Version management
+
+Released bundle versions are immutable.
+
+An instance can reference an exact version or subscribe to a release channel.
+
+A release-channel subscription delegates upgrade initiation to authorized publishers.
+
+Production instances use exact version references to implement explicit promotion.
+
+### 10.3 Execution identity
+
+Massdriver issues OIDC deployment identity tokens at dispatch.
+
+Each deployment receives four identity scopes:
+
+- Organization.
+- Project.
+- Environment.
+- Instance.
+
+Every deployment receives the organization-level token.
+
+Production roles should trust environment or instance subjects.
+
+Infrastructure provider permission policies determine the resources and operations available to the provisioner.
+
+### 10.4 Execution evidence
+
+Each completed deployment receives SLSA v1 provenance.
+
+The provenance records the bundle and manifest digests.
+
+It records provisioner images and deployment parameters.
+
+It also records digests of resource connections and secrets.
+
+The provenance does not contain connection or secret values.
+
+Official provisioners attach Checkov results and a CycloneDX inventory.
+
+Deployment history associates this evidence with the affected instance.
+
+### 10.5 Audit and investigation
+
+The audit log identifies accounts, service accounts, deployments, and system operations as actors.
+
+The `auditLogs` query supports filters for actor, event type, and time.
+
+Repository pulls and resource exports produce audit events.
+
+The CLI provides operations to retrieve and compare deployment records.
+
+The CLI also provides access to deployment logs.
+
+Resource relationships identify instances that consume resources from affected infrastructure.
 
 Further implementation details are available in the Massdriver documentation.
 
