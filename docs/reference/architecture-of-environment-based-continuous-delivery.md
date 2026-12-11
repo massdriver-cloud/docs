@@ -754,7 +754,7 @@ The permissions assigned to each compromised component determine the available o
 
 #### CI access to production
 
-**Answer:** CI can request production changes within its assigned permissions. CI does not receive production execution credentials.
+CI can request production changes within its assigned permissions. CI does not receive production execution credentials.
 
 A production policy can restrict CI to proposal operations. An independent production operator must then approve each proposal.
 
@@ -770,7 +770,7 @@ An authorized release-channel subscription can also delegate production upgrades
 
 #### Stolen CI credentials
 
-**Answer:** The token permits operations authorized for its associated identity.
+The token permits operations authorized for its associated identity.
 
 These operations can include artifact publication, resource retrieval, planning, deployment requests, and direct deployment.
 
@@ -790,7 +790,7 @@ Historical policy records are necessary to establish the exact permissions avail
 
 #### Execution of arbitrary code
 
-**Answer:** CI executes source code during build and validation operations. CI does not receive infrastructure execution credentials.
+CI executes source code during build and validation operations. CI does not receive infrastructure execution credentials.
 
 During infrastructure execution, the provisioner runs registered artifacts with approved execution tooling.
 
@@ -809,7 +809,7 @@ The request interface does not accept arbitrary executable instructions.
 
 #### Production eligibility of artifact versions
 
-**Answer:** An authorized publisher can register an artifact version.
+An authorized publisher can register an artifact version.
 
 Production adoption requires authorization against the destination environment.
 
@@ -828,7 +828,7 @@ A release-channel subscription delegates upgrade initiation to authorized publis
 
 #### Weakest path
 
-**Answer:** A malicious artifact is the weakest path through the normal delivery interfaces.
+A malicious artifact is the weakest path through the normal delivery interfaces.
 
 Infrastructure code must execute within a provisioner to change infrastructure. During execution, that code can exercise the permissions of the execution identity.
 
@@ -847,7 +847,7 @@ The artifact must then reach an authorized deployment.
 
 #### Execution of a malicious artifact
 
-**Answer:** The artifact can exercise the infrastructure permissions available to its execution identity.
+The artifact can exercise the infrastructure permissions available to its execution identity.
 
 An environment-scoped role limits those permissions to the configured environment.
 
@@ -866,7 +866,7 @@ A role that trusts a broader subject can expose additional infrastructure.
 
 #### Evidence after an incident
 
-**Answer:** The registry and deployment records associate the published artifact with its execution history.
+The registry and deployment records associate the published artifact with its execution history.
 
 The records identify the affected instances and their deployment configurations.
 
