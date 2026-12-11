@@ -32,7 +32,10 @@ State is kept in Massdriver's HTTP state backend, one state per instance and ste
 
 ## Tooling
 
+* [Terraform](https://developer.hashicorp.com/terraform/docs) runs the step.
 * [Checkov](https://www.checkov.io/) scans the plan for policy and compliance violations on `plan` and `provision`.
+
+Images are tagged by Terraform's major and minor version, plus `latest`.
 
 ## Configuration
 

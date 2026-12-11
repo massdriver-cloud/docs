@@ -32,7 +32,10 @@ State is kept in Massdriver's HTTP state backend, one state per instance and ste
 
 ## Tooling
 
+* [OpenTofu](https://opentofu.org/docs/) runs the step.
 * [Checkov](https://www.checkov.io/) scans the plan for policy and compliance violations on `plan` and `provision`.
+
+Images are tagged by OpenTofu's major and minor version, plus `latest`.
 
 ## Configuration
 

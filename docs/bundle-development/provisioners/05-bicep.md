@@ -30,7 +30,10 @@ The stack is named `<md_metadata.name_prefix>-<path>`.
 
 ## Tooling
 
+* The [Azure CLI](https://learn.microsoft.com/cli/azure/), with [Bicep](https://learn.microsoft.com/azure/azure-resource-manager/bicep/) installed, runs the step.
 * [Checkov](https://www.checkov.io/) scans `template.bicep` for policy and compliance violations on `plan` and `provision`.
+
+Images are tagged by the Azure CLI's major and minor version, plus `latest`.
 
 ## Configuration
 

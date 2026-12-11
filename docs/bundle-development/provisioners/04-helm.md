@@ -30,11 +30,14 @@ For a local chart, the step's `path` is the chart directory, with at least `Char
 
 ## Tooling
 
+* [Helm](https://helm.sh/docs/) runs the step.
 * [Checkov](https://www.checkov.io/) scans the chart for policy and compliance violations.
 
 :::warning
 Checkov scans only local charts. It needs a chart directory with a `Chart.yaml` to render, so remote and OCI charts are not scanned.
 :::
+
+Images are tagged by Helm's major and minor version, plus `latest`.
 
 ## Configuration
 
