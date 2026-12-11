@@ -1,6 +1,6 @@
 ---
 id: architecture-of-environment-based-continuous-delivery
-slug: /resources/architecture-of-environment-based-continuous-delivery
+slug: /reference/architecture-of-environment-based-continuous-delivery
 title: Architecture of Environment-Based Continuous Delivery
 sidebar_label: Environment-Based CD Architecture
 description: A reference architecture for environment-based continuous delivery, compared with pipeline-based delivery, with Massdriver as the reference implementation.

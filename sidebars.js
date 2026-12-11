@@ -218,13 +218,9 @@ module.exports = {
     },
     {
       type: "category",
-      label: "Resources",
-      items: ["resources/architecture-of-environment-based-continuous-delivery"],
-    },
-    {
-      type: "category",
       label: "Reference",
       items: [
+        "reference/architecture-of-environment-based-continuous-delivery",
         {
           type: "category",
           label: "CLI",
