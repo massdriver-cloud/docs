@@ -750,9 +750,7 @@ The permissions assigned to each compromised component determine the available o
 
 ![A stolen CI token in each model](/img/architecture/cd-models-change-flow.svg)
 
-### 7.4 Questions an operations team asks
-
-The following questions identify the controls and evidence necessary to evaluate the security architecture.
+### 7.4 Security considerations
 
 #### Can CI change production?
 
@@ -888,7 +886,7 @@ The execution identity provides context for correlation with infrastructure prov
 
 Deleting an environment does not delete the audit log entries for changes made to it. Each entry records the actor, the action, and the artifact version. An environment cannot be deleted while it has provisioned instances. Event destinations send each audit event to an external system shortly after the event is recorded.
 
-### 7.5 Walkthrough: a poisoned artifact
+### 7.5 Threat scenario: malicious artifact
 
 A malicious artifact is the weakest path through the normal delivery interfaces.
 
