@@ -1,0 +1,149 @@
+<svg viewBox="0 0 720 480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#52525B"/>
+    </marker>
+  </defs>
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #52525B; stroke-width: 1; }
+    .zone { fill: none; stroke: #3F3F46; stroke-width: 1; stroke-dasharray: 5,4; }
+    .cell { fill: #111113; stroke: #27272A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .rowlabel { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .mid { text-anchor: middle; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; marker-end: url(#arrow); }
+    .line { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .divider { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 4,4; }
+
+    .k1 { stroke: #3F3F46; animation: k1 18s linear infinite; }
+    @keyframes k1 { 0%, 40% { stroke: #3F3F46 } 42%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k2 { stroke: #3F3F46; animation: k2 18s linear infinite; }
+    @keyframes k2 { 0%, 10% { stroke: #3F3F46 } 12%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k3 { stroke: #3F3F46; animation: k3 18s linear infinite; }
+    @keyframes k3 { 0%, 20% { stroke: #3F3F46 } 22%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k4 { opacity: 0; animation: k4 18s linear infinite; }
+    @keyframes k4 { 0%, 18% { opacity: 0 } 20%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k5 { opacity: 0; animation: k5 18s linear infinite; }
+    @keyframes k5 { 0%, 44% { opacity: 0 } 46%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k6 { opacity: 0; animation: k6 18s linear infinite; }
+    @keyframes k6 { 0%, 48% { opacity: 0 } 50%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k7 { opacity: 0; animation: k7 18s linear infinite; }
+    @keyframes k7 { 0%, 48% { opacity: 0 } 50%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k8 { stroke: #3F3F46; animation: k8 18s linear infinite; }
+    @keyframes k8 { 0%, 58% { stroke: #3F3F46 } 60%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k9 { stroke: #3F3F46; animation: k9 18s linear infinite; }
+    @keyframes k9 { 0%, 58% { stroke: #3F3F46 } 60%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k10 { stroke: #3F3F46; animation: k10 18s linear infinite; }
+    @keyframes k10 { 0%, 66% { stroke: #3F3F46 } 68%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k11 { stroke: #3F3F46; animation: k11 18s linear infinite; }
+    @keyframes k11 { 0%, 60% { stroke: #3F3F46 } 62%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k12 { stroke: #3F3F46; animation: k12 18s linear infinite; }
+    @keyframes k12 { 0%, 72% { stroke: #3F3F46 } 74%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k13 { stroke: #3F3F46; animation: k13 18s linear infinite; }
+    @keyframes k13 { 0%, 62% { stroke: #3F3F46 } 64%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k14 { opacity: 0; animation: k14 18s linear infinite; }
+    @keyframes k14 { 0%, 62% { opacity: 0 } 64%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k15 { opacity: 0; animation: k15 18s linear infinite; }
+    @keyframes k15 { 0%, 68% { opacity: 0 } 70%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k16 { stroke: #3F3F46; animation: k16 18s linear infinite; }
+    @keyframes k16 { 0%, 74% { stroke: #3F3F46 } 76%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k17 { opacity: 0; animation: k17 18s linear infinite; }
+    @keyframes k17 { 0%, 78% { opacity: 0 } 80%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k18 { opacity: 0; animation: k18 18s linear infinite; }
+    @keyframes k18 { 0%, 82% { opacity: 0 } 84%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k19 { opacity: 0; animation: k19 18s linear infinite; }
+    @keyframes k19 { 0%, 82% { opacity: 0 } 84%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) {
+      .k1 { animation: none; stroke: #C75D3A; }
+      .k2 { animation: none; stroke: #C75D3A; }
+      .k3 { animation: none; stroke: #C75D3A; }
+      .k4 { animation: none; opacity: 1; }
+      .k5 { animation: none; opacity: 1; }
+      .k6 { animation: none; opacity: 1; }
+      .k7 { animation: none; opacity: 1; }
+      .k8 { animation: none; stroke: #2DD4BF; }
+      .k9 { animation: none; stroke: #2DD4BF; }
+      .k10 { animation: none; stroke: #2DD4BF; }
+      .k11 { animation: none; stroke: #2DD4BF; }
+      .k12 { animation: none; stroke: #C75D3A; }
+      .k13 { animation: none; stroke: #2DD4BF; }
+      .k14 { animation: none; opacity: 1; }
+      .k15 { animation: none; opacity: 1; }
+      .k16 { animation: none; stroke: #C75D3A; }
+      .k17 { animation: none; opacity: 1; }
+      .k18 { animation: none; opacity: 1; }
+      .k19 { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="472" rx="4"/>
+  <path class="divider" d="M 360 24 L 360 456"/>
+  <text class="col" x="24" y="34">PIPELINE OIDC SUBJECT</text>
+  <rect class="box" x="24" y="56" width="320" height="64" rx="3"/>
+  <text class="name" x="36" y="76">role trust condition</text>
+  <text class="muted" x="36" y="92">sub equals</text>
+  <text class="label" x="36" y="108">repo:tendwell/clinical-infra:ref:refs/heads/main</text>
+  <path class="line" d="M 184 120 L 184 200"/>
+  <text class="muted" x="192" y="164">trusts</text>
+  <rect class="box k1" x="104" y="200" width="160" height="52" rx="3"/>
+  <text class="name" x="116" y="220">prod cloud role</text>
+  <text class="muted" x="116" y="236">clinical prod account</text>
+  <rect class="box " x="36" y="336" width="92" height="44" rx="3"/>
+  <text class="name" x="46" y="354">deploy.yml</text>
+  <text class="muted" x="46" y="368">on main</text>
+  <rect class="box " x="140" y="336" width="92" height="44" rx="3"/>
+  <text class="name" x="150" y="354">test.yml</text>
+  <text class="muted" x="150" y="368">on main</text>
+  <rect class="box k2" x="244" y="336" width="92" height="44" rx="3"/>
+  <text class="name" x="254" y="354">any new.yml</text>
+  <text class="muted" x="254" y="368">on main</text>
+  <path class="wire" d="M 82 336 L 82 300 L 150 300 L 150 254"/>
+  <path class="wire" d="M 186 336 L 186 254"/>
+  <path class="wire k3" d="M 290 336 L 290 300 L 222 300 L 222 254"/>
+  <g class="k4"><rect class="chip-bad" x="244" y="306" width="39" height="18" rx="9"/><text class="danger" x="250" y="318.5">token</text></g>
+  <g class="k5"><rect class="chip-bad" x="272" y="217" width="55" height="18" rx="9"/><text class="danger" x="278" y="229.5">accepted</text></g>
+  <text class="danger k6" x="36" y="412">any workflow on that ref</text>
+  <text class="danger k7" x="36" y="426">can present it</text>
+  <text class="col" x="380" y="34">ENVIRONMENT DEPLOYMENT SUBJECT</text>
+  <rect class="box " x="380" y="56" width="168" height="26" rx="3"/>
+  <text class="label" x="390" y="72.5">org:tendwell</text>
+  <rect class="box " x="398" y="90" width="168" height="26" rx="3"/>
+  <text class="label" x="408" y="106.5">...:project:clinical</text>
+  <path class="line" d="M 388 82 L 388 103 L 398 103"/>
+  <rect class="box k8" x="416" y="124" width="168" height="26" rx="3"/>
+  <text class="label" x="426" y="140.5">...:env:prod</text>
+  <path class="line" d="M 406 116 L 406 137 L 416 137"/>
+  <rect class="box " x="434" y="158" width="168" height="26" rx="3"/>
+  <text class="label" x="444" y="174.5">...:env:prod:instance:db</text>
+  <path class="line" d="M 424 150 L 424 171 L 434 171"/>
+  <path class="line k9" d="M 584 139 L 640 139 L 640 200"/>
+  <text class="muted" x="592" y="132">trusts</text>
+  <rect class="box k10" x="560" y="200" width="128" height="52" rx="3"/>
+  <text class="name" x="572" y="220">prod role</text>
+  <text class="muted" x="572" y="236">env:prod and below</text>
+  <rect class="box k11" x="380" y="336" width="150" height="44" rx="3"/>
+  <text class="name" x="390" y="354">clinical db deploy</text>
+  <text class="muted" x="390" y="368">...:env:prod:instance:db</text>
+  <rect class="box k12" x="542" y="336" width="154" height="44" rx="3"/>
+  <text class="name" x="552" y="354">billing deploy</text>
+  <text class="muted" x="552" y="368">...:billing:env:prod</text>
+  <path class="wire k13" d="M 455 336 L 455 300 L 600 300 L 600 254"/>
+  <g class="k14"><rect class="chip" x="410" y="306" width="39" height="18" rx="9"/><text class="accent" x="416" y="318.5">token</text></g>
+  <g class="k15"><rect class="chip" x="494" y="217" width="55" height="18" rx="9"/><text class="accent" x="500" y="229.5">accepted</text></g>
+  <path class="line k16" d="M 660 336 L 660 290"/>
+  <path class="k17" d="M 653 276 L 667 290 M 667 276 L 653 290" stroke="#C75D3A" stroke-width="2"/>
+  <text class="danger k17" x="612" y="316">rejected</text>
+  <text class="accent k18" x="380" y="412">only the matching environment</text>
+  <text class="accent k19" x="380" y="426">can present it</text>
+</svg>

@@ -1,0 +1,176 @@
+<svg viewBox="0 0 720 370" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; }
+    .lane { fill: none; stroke: #27272A; stroke-width: 1; }
+    .dash { fill: none; stroke: #3F3F46; stroke-width: 1.5; stroke-dasharray: 3 3; }
+
+    .rp1 { animation: rp1 18s linear infinite; }
+    @keyframes rp1 { 0%, 4% { stroke: #3F3F46 } 6%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .dr1 { opacity: 0; animation: dr1 18s linear infinite; }
+    @keyframes dr1 { 0%, 4% { opacity: 0 } 6%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .rp2 { animation: rp2 18s linear infinite; }
+    @keyframes rp2 { 0%, 6% { stroke: #3F3F46 } 8%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .dr2 { opacity: 0; animation: dr2 18s linear infinite; }
+    @keyframes dr2 { 0%, 6% { opacity: 0 } 8%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .pw1 { animation: pw1 18s linear infinite; }
+    @keyframes pw1 { 0%, 8% { stroke: #3F3F46 } 10%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .job { animation: job 18s linear infinite; }
+    @keyframes job { 0%, 12% { stroke: #3F3F46 } 14%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .rw0 { animation: rw0 18s linear infinite; }
+    @keyframes rw0 { 0%, 18% { stroke: #3F3F46 } 20%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .run0 { animation: run0 18s linear infinite; }
+    @keyframes run0 { 0%, 18% { stroke: #3F3F46 } 20%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .key0 { opacity: 0; animation: key0 18s linear infinite; }
+    @keyframes key0 { 0%, 20% { opacity: 0 } 22%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .rw1 { animation: rw1 18s linear infinite; }
+    @keyframes rw1 { 0%, 26% { stroke: #3F3F46 } 28%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .run1 { animation: run1 18s linear infinite; }
+    @keyframes run1 { 0%, 26% { stroke: #3F3F46 } 28%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .key1 { opacity: 0; animation: key1 18s linear infinite; }
+    @keyframes key1 { 0%, 28% { opacity: 0 } 30%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .rw2 { animation: rw2 18s linear infinite; }
+    @keyframes rw2 { 0%, 34% { stroke: #3F3F46 } 36%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .run2 { animation: run2 18s linear infinite; }
+    @keyframes run2 { 0%, 34% { stroke: #3F3F46 } 36%, 92% { stroke: #C75D3A } 94%, 100% { stroke: #3F3F46 } }
+    .key2 { opacity: 0; animation: key2 18s linear infinite; }
+    @keyframes key2 { 0%, 36% { opacity: 0 } 38%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .rel { animation: rel 18s linear infinite; }
+    @keyframes rel { 0%, 44% { stroke: #3F3F46 } 46%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ew0 { animation: ew0 18s linear infinite; }
+    @keyframes ew0 { 0%, 50% { stroke: #3F3F46 } 52%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ew1 { animation: ew1 18s linear infinite; }
+    @keyframes ew1 { 0%, 52% { stroke: #3F3F46 } 54%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .env0 { animation: env0 18s linear infinite; }
+    @keyframes env0 { 0%, 56% { stroke: #3F3F46 } 58%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ver0 { opacity: 0; animation: ver0 18s linear infinite; }
+    @keyframes ver0 { 0%, 60% { opacity: 0 } 62%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .ew2 { animation: ew2 18s linear infinite; }
+    @keyframes ew2 { 0%, 62% { stroke: #3F3F46 } 64%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .env1 { animation: env1 18s linear infinite; }
+    @keyframes env1 { 0%, 66% { stroke: #3F3F46 } 68%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ver1 { opacity: 0; animation: ver1 18s linear infinite; }
+    @keyframes ver1 { 0%, 70% { opacity: 0 } 72%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .ew3 { animation: ew3 18s linear infinite; }
+    @keyframes ew3 { 0%, 72% { stroke: #3F3F46 } 74%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .env2 { animation: env2 18s linear infinite; }
+    @keyframes env2 { 0%, 82% { stroke: #3F3F46 } 84%, 92% { stroke: #2DD4BF } 94%, 100% { stroke: #3F3F46 } }
+    .ok { opacity: 0; animation: ok 18s linear infinite; }
+    @keyframes ok { 0%, 82% { opacity: 0 } 84%, 92% { opacity: 1 } 94%, 100% { opacity: 0 } }
+    .mv { opacity: 0; animation: mv 18s linear infinite; }
+    @keyframes mv { 0%, 46% { opacity: 0; transform: translate(0px, 0px) } 48%, 52% { opacity: 1; transform: translate(0px, 0px) } 58%, 62% { opacity: 1; transform: translate(300px, 0px) } 68%, 72% { opacity: 1; transform: translate(430px, 0px) } 78%, 92% { opacity: 1; transform: translate(560px, 0px) } 94%, 100% { opacity: 0; transform: translate(560px, 0px) } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rp1 { stroke: #C75D3A; animation: none; }
+      .dr1 { opacity: 1; animation: none; }
+      .rp2 { stroke: #C75D3A; animation: none; }
+      .dr2 { opacity: 1; animation: none; }
+      .pw1 { stroke: #C75D3A; animation: none; }
+      .job { stroke: #C75D3A; animation: none; }
+      .rw0 { stroke: #C75D3A; animation: none; }
+      .run0 { stroke: #C75D3A; animation: none; }
+      .key0 { opacity: 1; animation: none; }
+      .rw1 { stroke: #C75D3A; animation: none; }
+      .run1 { stroke: #C75D3A; animation: none; }
+      .key1 { opacity: 1; animation: none; }
+      .rw2 { stroke: #C75D3A; animation: none; }
+      .run2 { stroke: #C75D3A; animation: none; }
+      .key2 { opacity: 1; animation: none; }
+      .rel { stroke: #2DD4BF; animation: none; }
+      .ew0 { stroke: #2DD4BF; animation: none; }
+      .ew1 { stroke: #2DD4BF; animation: none; }
+      .env0 { stroke: #2DD4BF; animation: none; }
+      .ver0 { opacity: 1; animation: none; }
+      .ew2 { stroke: #2DD4BF; animation: none; }
+      .env1 { stroke: #2DD4BF; animation: none; }
+      .ver1 { opacity: 1; animation: none; }
+      .ew3 { stroke: #2DD4BF; animation: none; }
+      .env2 { stroke: #2DD4BF; animation: none; }
+      .ok { opacity: 1; animation: none; }
+      .mv { opacity: 1; transform: translate(560px, 0px); animation: none; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="362" rx="4"/>
+  <text class="col" x="24" y="30">PIPELINE: RERUN PER ENVIRONMENT</text>
+  <rect class="box" x="24" y="44" width="140" height="38" rx="3"/>
+  <text class="name" x="34" y="60">api/.ci.yml</text>
+  <text class="muted" x="34" y="74">212 lines</text>
+  <rect class="box rp1" x="24" y="90" width="140" height="38" rx="3"/>
+  <text class="name" x="34" y="106">web/.ci.yml</text>
+  <text class="muted" x="34" y="120">240 lines</text>
+  <text class="danger dr1" x="154" y="120" text-anchor="end">drift</text>
+  <rect class="box rp2" x="24" y="136" width="140" height="38" rx="3"/>
+  <text class="name" x="34" y="152">worker/deploy.sh</text>
+  <text class="muted" x="34" y="166">198 lines</text>
+  <text class="danger dr2" x="154" y="166" text-anchor="end">drift</text>
+  <path class="wire pw1" d="M 164 63 L 174 63 L 174 102 L 184 102"/>
+  <path class="wire pw1" d="M 164 109 L 174 109 L 174 102 L 184 102"/>
+  <path class="wire pw1" d="M 164 155 L 174 155 L 174 102 L 184 102"/>
+  <rect class="box job" x="184" y="70" width="120" height="64" rx="3"/>
+  <text class="name" x="196" y="92">deploy job</text>
+  <text class="label" x="196" y="108">one script</text>
+  <text class="muted" x="196" y="122">env is a variable</text>
+  <path class="wire rw0" d="M 304 102 L 326 102"/>
+  <rect class="box run0" x="326" y="60" width="110" height="84" rx="3"/>
+  <text class="name" x="336" y="80">rerun: dev</text>
+  <text class="label" x="336" y="98">vars: dev.env</text>
+  <text class="muted" x="336" y="114">grabs CI secret</text>
+  <text class="danger key0" x="336" y="132">DEV_DEPLOY_KEY</text>
+  <path class="wire rw1" d="M 436 102 L 456 102"/>
+  <rect class="box run1" x="456" y="60" width="110" height="84" rx="3"/>
+  <text class="name" x="466" y="80">rerun: staging</text>
+  <text class="label" x="466" y="98">vars: staging.env</text>
+  <text class="muted" x="466" y="114">grabs CI secret</text>
+  <text class="danger key1" x="466" y="132">STG_DEPLOY_KEY</text>
+  <path class="wire rw2" d="M 566 102 L 586 102"/>
+  <rect class="box run2" x="586" y="60" width="110" height="84" rx="3"/>
+  <text class="name" x="596" y="80">rerun: prod</text>
+  <text class="label" x="596" y="98">vars: prod.env</text>
+  <text class="muted" x="596" y="114">grabs CI secret</text>
+  <text class="danger key2" x="596" y="132">PROD_DEPLOY_KEY</text>
+  <path class="lane" d="M 24 182 L 696 182"/>
+  <text class="col" x="24" y="210">ENVIRONMENTS: PROMOTE ONE VERSION</text>
+  <rect class="box rel" x="24" y="232" width="140" height="90" rx="3"/>
+  <text class="name" x="36" y="252">app bundle</text>
+  <text class="label" x="36" y="268">built once</text>
+  <text class="muted" x="36" y="282">pinned version</text>
+  <path class="wire ew0" d="M 164 277 L 184 277"/>
+  <rect class="box" x="184" y="232" width="120" height="90" rx="3"/>
+  <text class="name" x="196" y="252">promote</text>
+  <text class="label" x="196" y="268">same artifact</text>
+  <text class="muted" x="196" y="282">no rebuild</text>
+  <path class="wire ew1" d="M 304 277 L 326 277"/>
+  <rect class="box env0" x="326" y="222" width="110" height="110" rx="3"/>
+  <text class="name" x="336" y="242">dev</text>
+  <text class="label" x="336" y="260">inputs: dev</text>
+  <text class="label" x="336" y="274">creds: dev role</text>
+  <text class="muted" x="336" y="288">gate: none</text>
+  <g class="ver0"><rect class="chip" x="336" y="300" width="56" height="18" rx="3"/><text class="accent" x="364" y="313" text-anchor="middle">v1.4.0</text></g>
+  <path class="wire ew2" d="M 436 277 L 456 277"/>
+  <rect class="box env1" x="456" y="222" width="110" height="110" rx="3"/>
+  <text class="name" x="466" y="242">staging</text>
+  <text class="label" x="466" y="260">inputs: staging</text>
+  <text class="label" x="466" y="274">creds: stg role</text>
+  <text class="muted" x="466" y="288">gate: tests</text>
+  <g class="ver1"><rect class="chip" x="466" y="300" width="56" height="18" rx="3"/><text class="accent" x="494" y="313" text-anchor="middle">v1.4.0</text></g>
+  <path class="wire ew3" d="M 566 277 L 586 277"/>
+  <rect class="box env2" x="586" y="222" width="110" height="110" rx="3"/>
+  <text class="name" x="596" y="242">prod</text>
+  <text class="label" x="596" y="260">inputs: prod</text>
+  <text class="label" x="596" y="274">creds: prod role</text>
+  <text class="muted" x="596" y="288">gate: approval</text>
+  <g class="ok"><circle cx="684" cy="285" r="6" fill="none" stroke="#2DD4BF" stroke-width="1.5"/><path d="M 681 285 L 683.5 287.5 L 687.5 282.5" fill="none" stroke="#2DD4BF" stroke-width="1.5"/></g>
+  <g class="mv"><rect class="chip" x="36" y="300" width="56" height="18" rx="3"/><text class="accent" x="64" y="313" text-anchor="middle">v1.4.0</text></g>
+</svg>

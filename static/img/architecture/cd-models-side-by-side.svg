@@ -1,0 +1,219 @@
+<svg viewBox="0 0 720 434" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#52525B"/>
+    </marker>
+  </defs>
+  <style>
+    .outer { fill: #0A0A0B; stroke: #3F3F46; stroke-width: 1.5; }
+    .box { fill: #111113; stroke: #3F3F46; stroke-width: 1.5; }
+    .row { fill: #18181B; stroke: #3F3F46; stroke-width: 1; }
+    .chip { fill: #18181B; stroke: #2DD4BF; stroke-width: 1; }
+    .chip-bad { fill: #18181B; stroke: #C75D3A; stroke-width: 1; }
+    .chip-n { fill: #18181B; stroke: #52525B; stroke-width: 1; }
+    .heading { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 600; }
+    .name { fill: #FAFAFA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600; }
+    .label { fill: #A1A1AA; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .muted { fill: #71717A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; }
+    .col { fill: #52525B; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; letter-spacing: 0.08em; }
+    .accent { fill: #2DD4BF; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .danger { fill: #C75D3A; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9px; font-weight: 600; }
+    .wire { fill: none; stroke: #3F3F46; stroke-width: 1.5; marker-end: url(#arrow); }
+    .divider { fill: none; stroke: #27272A; stroke-width: 1; stroke-dasharray: 4,4; }
+
+    .k1 { opacity: 0; animation: k1 18s linear infinite; }
+    @keyframes k1 { 0%, 3% { opacity: 0 } 5%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k2 { animation: k2 18s linear infinite; }
+    @keyframes k2 { 0%, 7% { stroke: #3F3F46 } 9%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k3 { animation: k3 18s linear infinite; }
+    @keyframes k3 { 0%, 10% { stroke: #3F3F46 } 12%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k4 { opacity: 0; animation: k4 18s linear infinite; }
+    @keyframes k4 { 0%, 14% { opacity: 0 } 16%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k5 { opacity: 0; animation: k5 18s linear infinite; }
+    @keyframes k5 { 0%, 16% { opacity: 0 } 18%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k6 { opacity: 0; animation: k6 18s linear infinite; }
+    @keyframes k6 { 0%, 18% { opacity: 0 } 20%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k7 { opacity: 0; animation: k7 18s linear infinite; }
+    @keyframes k7 { 0%, 20% { opacity: 0 } 22%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k8 { opacity: 0; animation: k8 18s linear infinite; }
+    @keyframes k8 { 0%, 22% { opacity: 0 } 24%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k9 { opacity: 0; animation: k9 18s linear infinite; }
+    @keyframes k9 { 0%, 25% { opacity: 0 } 27%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k10 { animation: k10 18s linear infinite; }
+    @keyframes k10 { 0%, 28% { stroke: #3F3F46 } 30%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k11 { animation: k11 18s linear infinite; }
+    @keyframes k11 { 0%, 31% { stroke: #3F3F46 } 33%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k12 { opacity: 0; animation: k12 18s linear infinite; }
+    @keyframes k12 { 0%, 31% { opacity: 0 } 33%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k13 { animation: k13 18s linear infinite; }
+    @keyframes k13 { 0%, 32% { stroke: #3F3F46 } 34%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k14 { opacity: 0; animation: k14 18s linear infinite; }
+    @keyframes k14 { 0%, 32% { opacity: 0 } 34%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k15 { animation: k15 18s linear infinite; }
+    @keyframes k15 { 0%, 33% { stroke: #3F3F46 } 35%, 92% { stroke: #C75D3A } 95%, 100% { stroke: #3F3F46 } }
+    .k16 { opacity: 0; animation: k16 18s linear infinite; }
+    @keyframes k16 { 0%, 33% { opacity: 0 } 35%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k17 { opacity: 0; animation: k17 18s linear infinite; }
+    @keyframes k17 { 0%, 42% { opacity: 0 } 44%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k18 { animation: k18 18s linear infinite; }
+    @keyframes k18 { 0%, 44% { stroke: #3F3F46 } 46%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k19 { animation: k19 18s linear infinite; }
+    @keyframes k19 { 0%, 46% { stroke: #3F3F46 } 48%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k20 { animation: k20 18s linear infinite; }
+    @keyframes k20 { 0%, 50% { stroke: #3F3F46 } 52%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k21 { animation: k21 18s linear infinite; }
+    @keyframes k21 { 0%, 52% { stroke: #3F3F46 } 54%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k22 { opacity: 0; animation: k22 18s linear infinite; }
+    @keyframes k22 { 0%, 54% { opacity: 0 } 56%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k23 { animation: k23 18s linear infinite; }
+    @keyframes k23 { 0%, 57% { stroke: #3F3F46 } 59%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k24 { animation: k24 18s linear infinite; }
+    @keyframes k24 { 0%, 59% { stroke: #3F3F46 } 61%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k25 { opacity: 0; animation: k25 18s linear infinite; }
+    @keyframes k25 { 0%, 61% { opacity: 0 } 63%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k26 { animation: k26 18s linear infinite; }
+    @keyframes k26 { 0%, 64% { stroke: #3F3F46 } 66%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k27 { animation: k27 18s linear infinite; }
+    @keyframes k27 { 0%, 66% { stroke: #3F3F46 } 68%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k28 { animation: k28 18s linear infinite; }
+    @keyframes k28 { 0%, 70% { stroke: #3F3F46 } 72%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k29 { opacity: 0; animation: k29 18s linear infinite; }
+    @keyframes k29 { 0%, 70% { opacity: 0 } 72%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k30 { animation: k30 18s linear infinite; }
+    @keyframes k30 { 0%, 74% { stroke: #3F3F46 } 76%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k31 { opacity: 0; animation: k31 18s linear infinite; }
+    @keyframes k31 { 0%, 74% { opacity: 0 } 76%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k32 { animation: k32 18s linear infinite; }
+    @keyframes k32 { 0%, 78% { stroke: #3F3F46 } 80%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k33 { opacity: 0; animation: k33 18s linear infinite; }
+    @keyframes k33 { 0%, 78% { opacity: 0 } 80%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    .k34 { animation: k34 18s linear infinite; }
+    @keyframes k34 { 0%, 81% { stroke: #3F3F46 } 83%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k35 { animation: k35 18s linear infinite; }
+    @keyframes k35 { 0%, 83% { stroke: #3F3F46 } 85%, 92% { stroke: #2DD4BF } 95%, 100% { stroke: #3F3F46 } }
+    .k36 { opacity: 1; animation: k36 18s linear infinite; }
+    @keyframes k36 { 0%, 83% { opacity: 1 } 85%, 92% { opacity: 0 } 95%, 100% { opacity: 1 } }
+    .k37 { opacity: 0; animation: k37 18s linear infinite; }
+    @keyframes k37 { 0%, 83% { opacity: 0 } 85%, 92% { opacity: 1 } 95%, 100% { opacity: 0 } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .k1 { animation: none; opacity: 1; }
+      .k2 { animation: none; stroke: #C75D3A; }
+      .k3 { animation: none; stroke: #C75D3A; }
+      .k4 { animation: none; opacity: 1; }
+      .k5 { animation: none; opacity: 1; }
+      .k6 { animation: none; opacity: 1; }
+      .k7 { animation: none; opacity: 1; }
+      .k8 { animation: none; opacity: 1; }
+      .k9 { animation: none; opacity: 1; }
+      .k10 { animation: none; stroke: #C75D3A; }
+      .k11 { animation: none; stroke: #C75D3A; }
+      .k12 { animation: none; opacity: 1; }
+      .k13 { animation: none; stroke: #C75D3A; }
+      .k14 { animation: none; opacity: 1; }
+      .k15 { animation: none; stroke: #C75D3A; }
+      .k16 { animation: none; opacity: 1; }
+      .k17 { animation: none; opacity: 1; }
+      .k18 { animation: none; stroke: #2DD4BF; }
+      .k19 { animation: none; stroke: #2DD4BF; }
+      .k20 { animation: none; stroke: #2DD4BF; }
+      .k21 { animation: none; stroke: #2DD4BF; }
+      .k22 { animation: none; opacity: 1; }
+      .k23 { animation: none; stroke: #2DD4BF; }
+      .k24 { animation: none; stroke: #2DD4BF; }
+      .k25 { animation: none; opacity: 1; }
+      .k26 { animation: none; stroke: #2DD4BF; }
+      .k27 { animation: none; stroke: #2DD4BF; }
+      .k28 { animation: none; stroke: #2DD4BF; }
+      .k29 { animation: none; opacity: 1; }
+      .k30 { animation: none; stroke: #2DD4BF; }
+      .k31 { animation: none; opacity: 1; }
+      .k32 { animation: none; stroke: #2DD4BF; }
+      .k33 { animation: none; opacity: 1; }
+      .k34 { animation: none; stroke: #2DD4BF; }
+      .k35 { animation: none; stroke: #2DD4BF; }
+      .k36 { animation: none; opacity: 0; }
+      .k37 { animation: none; opacity: 1; }
+    }
+  </style>
+
+  <rect class="outer" x="4" y="4" width="712" height="426" rx="4"/>
+  <text class="col" x="24" y="36">PIPELINE-BASED CD</text>
+  <rect class="box" x="24" y="88" width="86" height="74" rx="3"/>
+  <text class="name" x="32" y="106">repo</text>
+  <text class="muted" x="32" y="120">fix/x branch</text>
+  <g class="k1"><rect class="chip-n" x="31" y="132" width="71" height="18" rx="9"/><text class="label" x="37" y="144.5">commit a1f3</text></g>
+  <path class="wire k2" d="M 110 125 L 122 125"/>
+  <rect class="box k3" x="124" y="50" width="332" height="150" rx="4"/>
+  <text class="heading" x="138" y="72">CI RUNNER</text>
+  <text class="muted" x="138" y="88">runs branch code, actions, packages</text>
+  <text class="label" x="138" y="108">cloud keys</text>
+  <g class="k4"><rect class="chip-bad" x="224" y="97" width="50" height="18" rx="9"/><text class="danger" x="230" y="109.5">dev key</text></g>
+  <g class="k5"><rect class="chip-bad" x="282" y="97" width="71" height="18" rx="9"/><text class="danger" x="288" y="109.5">staging key</text></g>
+  <g class="k6"><rect class="chip-bad" x="361" y="97" width="55" height="18" rx="9"/><text class="danger" x="367" y="109.5">prod key</text></g>
+  <text class="label" x="138" y="134">release creds</text>
+  <g class="k7"><rect class="chip-bad" x="224" y="123" width="82" height="18" rx="9"/><text class="danger" x="230" y="135.5">signing creds</text></g>
+  <g class="k8"><rect class="chip-bad" x="314" y="123" width="88" height="18" rx="9"/><text class="danger" x="320" y="135.5">registry token</text></g>
+  <text class="danger k9" x="138" y="160">holds keys for every env</text>
+  <text class="muted" x="138" y="184">one job, every credential</text>
+  <text class="muted" x="472" y="118">applies directly</text>
+  <path class="wire k10" d="M 456 125 L 620 125"/>
+  <path class="wire k10" d="M 580 125 L 580 68 L 620 68"/>
+  <path class="wire k10" d="M 580 125 L 580 182 L 620 182"/>
+  <rect class="box k11" x="622" y="50" width="74" height="36" rx="3"/>
+  <text class="name" x="630" y="66">dev</text>
+  <text class="danger k12" x="630" y="79">applied</text>
+  <rect class="box k13" x="622" y="107" width="74" height="36" rx="3"/>
+  <text class="name" x="630" y="123">staging</text>
+  <text class="danger k14" x="630" y="136">applied</text>
+  <rect class="box k15" x="622" y="164" width="74" height="36" rx="3"/>
+  <text class="name" x="630" y="180">prod</text>
+  <text class="danger k16" x="630" y="193">applied</text>
+  <path class="divider" d="M 24 220 L 696 220"/>
+  <text class="col" x="24" y="244">ENVIRONMENT-BASED CD</text>
+  <rect class="box" x="24" y="299" width="86" height="74" rx="3"/>
+  <text class="name" x="32" y="317">repo</text>
+  <text class="muted" x="32" y="331">fix/x branch</text>
+  <g class="k17"><rect class="chip-n" x="31" y="343" width="71" height="18" rx="9"/><text class="label" x="37" y="355.5">commit a1f3</text></g>
+  <path class="wire k18" d="M 110 336 L 122 336"/>
+  <rect class="box k19" x="124" y="290" width="104" height="92" rx="3"/>
+  <text class="name" x="132" y="308">CI</text>
+  <text class="muted" x="132" y="323">build, test,</text>
+  <text class="muted" x="132" y="336">publish only</text>
+  <g><rect class="chip-n" x="131" y="356" width="82" height="18" rx="9"/><text class="label" x="137" y="368.5">no cloud keys</text></g>
+  <path class="wire k20" d="M 228 336 L 240 336"/>
+  <rect class="box k21" x="242" y="290" width="100" height="92" rx="3"/>
+  <text class="name" x="250" y="308">registry</text>
+  <text class="muted" x="250" y="323">immutable,</text>
+  <text class="muted" x="250" y="336">versioned</text>
+  <g class="k22"><rect class="chip" x="249" y="356" width="44" height="18" rx="9"/><text class="accent" x="255" y="368.5">v1.4.0</text></g>
+  <path class="wire k23" d="M 342 336 L 354 336"/>
+  <rect class="box k24" x="356" y="290" width="100" height="92" rx="3"/>
+  <text class="name" x="364" y="308">request</text>
+  <text class="muted" x="364" y="323">deploy v1.4.0</text>
+  <text class="muted" x="364" y="336">to prod</text>
+  <g class="k25"><rect class="chip" x="363" y="356" width="34" height="18" rx="9"/><text class="accent" x="369" y="368.5">sent</text></g>
+  <path class="wire k26" d="M 456 336 L 468 336"/>
+  <rect class="box k27" x="470" y="254" width="138" height="164" rx="4"/>
+  <text class="heading" x="480" y="274">ENVIRONMENT</text>
+  <rect class="row k28" x="480" y="284" width="118" height="20" rx="3"/>
+  <text class="label" x="488" y="297.5">policy</text>
+  <text class="accent k29" x="579" y="297.5">ok</text>
+  <rect class="row k30" x="480" y="310" width="118" height="20" rx="3"/>
+  <text class="label" x="488" y="323.5">approval</text>
+  <text class="accent k31" x="579" y="323.5">ok</text>
+  <rect class="row" x="480" y="336" width="118" height="20" rx="3"/>
+  <text class="label" x="488" y="349.5">scoped creds</text>
+  <text class="muted" x="574" y="349.5">own</text>
+  <rect class="row" x="480" y="362" width="118" height="20" rx="3"/>
+  <text class="label" x="488" y="375.5">state</text>
+  <text class="muted" x="574" y="375.5">own</text>
+  <rect class="row k32" x="480" y="388" width="118" height="20" rx="3"/>
+  <text class="label" x="488" y="401.5">provisioner</text>
+  <text class="accent k33" x="558" y="401.5">v1.4.0</text>
+  <path class="wire k34" d="M 608 336 L 620 336"/>
+  <rect class="box k35" x="622" y="314" width="74" height="44" rx="3"/>
+  <text class="name" x="630" y="332">prod</text>
+  <text class="muted k36" x="630" y="347">v1.3.2</text>
+  <text class="accent k37" x="630" y="347">v1.4.0</text>
+</svg>

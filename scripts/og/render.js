@@ -18,6 +18,11 @@ const destination = (name, doc, focus, title) => ({
 
 const PAGES = [
   { name: "default", template: "default.html" },
+  {
+    name: "architecture-of-environment-based-continuous-delivery",
+    doc: "resources/architecture-of-environment-based-continuous-delivery.md",
+    template: "architecture.html",
+  },
   { name: "automations", doc: "continuous-delivery/automations/00-overview.md", template: "automations.html" },
   { name: "canvas-design", doc: "continuous-delivery/topologies/01-canvas-design.md", template: "canvas-design.html" },
   {
