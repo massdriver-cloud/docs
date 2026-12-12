@@ -267,7 +267,7 @@ Prefer system attributes such as `md-environment: [prod]` over `md-id` wildcards
 | component       | `md-id`, `md-project`, `md-component`, `md-repo`                 | `:project`, `:component`                       |
 | instance        | `md-id`, `md-project`, `md-environment`, `md-component`, `md-repo`, `md-instance`, `md-bundle` | `:project`, `:environment`, `:component` |
 | resource        | `md-id`, `md-project`, `md-environment`, `md-component`, `md-repo`, `md-instance`, `md-bundle`, `md-resource-type` | `:project`, `:environment`, `:component` |
-| repo            | `md-id`, `md-repo`                                               | `:repo`                                        |
+| repo            | `md-id`, `md-repo`, `md-repo-artifact-type`                      | `:repo`                                        |
 | resource_type   | `md-id`                                                          | (none today)                                   |
 | stash           | The row of the entity that holds the entries: project, environment, or instance | The row of that entity |
 
@@ -713,7 +713,7 @@ The same pattern applies to any system attribute that doubles as an identifier: 
 
 ### Stacking Group Permissions for Specialized Teams
 
-**Use case:** the base `developers` group can create `dev / staging / prod`. The AI team needs an extra `model-build` environment — but only on projects their team owns.
+**Use case:** the base `developers` group can create `dev / staging / prod`. The AI team needs an extra `modelbuild` environment — but only on projects their team owns.
 
 Two pieces compose this. First, declare a project-scope attribute for architectural ownership:
 
@@ -739,11 +739,11 @@ policies:
   - effect: allow
     action: environment:create
     conditions:
-      md-environment: [model-build]
-      ARCHITECTURE_TEAM: ai
+      md-environment: [modelbuild]
+      ARCHITECTURE_TEAM: [ai]
 ```
 
-A user in both groups gets the union of their slices: `dev / staging / prod` on any project, *and* `model-build` only on AI-owned projects. AND-within-policy, OR-across-policies does the work — the `model-build` allow doesn't bleed onto a payments project because the `ARCHITECTURE_TEAM: ai` condition won't match there.
+A user in both groups gets the union of their slices: `dev / staging / prod` on any project, *and* `modelbuild` only on AI-owned projects. AND-within-policy, OR-across-policies does the work — the `modelbuild` allow doesn't bleed onto a payments project because the `ARCHITECTURE_TEAM: [ai]` condition won't match there.
 
 This is the general shape of *capability extension*: a base group establishes the default surface area, and specialty groups add narrow, attribute-conditioned extensions on top.
 
@@ -770,14 +770,14 @@ policies:
   - effect: allow
     action: environment:create
     conditions:
-      PROJECT_KIND: standard
+      PROJECT_KIND: [standard]
       md-environment: [dev, staging, prod]
 
   # Template projects get exactly one environment, named "template"
   - effect: allow
     action: environment:create
     conditions:
-      PROJECT_KIND: template
+      PROJECT_KIND: [template]
       md-environment: [template]
 ```
 
@@ -834,7 +834,7 @@ policies:
 
   - effect: allow
     action: [instance:deploy, instance:decommission]
-    conditions: { SRE_TEAM: koalas }
+    conditions: { SRE_TEAM: [koalas] }
 
 group: appsec
 policies:
@@ -884,7 +884,7 @@ The DBA team can configure, deploy, and decide proposed deployments for any data
 The same shape extends to other specialist functions:
 
 - A **network team** keying off `PURPOSE: [network, cache]`
-- A **platform security** group keying off `md-resource-type: aws-iam-role` for blast-radius review
+- A **platform security** group keying off `md-resource-type: [aws-iam-role]` for blast-radius review
 - A **cost engineering** team keying off `PURPOSE: [database, storage, queue]` for high-spend capacity tuning
 - An **ML platform** team keying off `PURPOSE: [model-serving, training]`
 
@@ -892,7 +892,7 @@ The same shape extends to other specialist functions:
 
 ### Capability Gating by Tier
 
-**Use case:** only projects with a high SLA can create a `load-test` environment.
+**Use case:** only projects with a high SLA can create a `loadtest` environment.
 
 Conditions match exact values, not numeric ranges, so "above 99.9%" is a set of qualifying values or a derived flag.
 
@@ -915,7 +915,7 @@ policies:
     action: environment:create
     conditions:
       SLA_TIER: ["99.95", "99.99"]
-      md-environment: [load-test]
+      md-environment: [loadtest]
 ```
 
 Use this when the SLA tier is also used elsewhere, such as for reporting, alert thresholds, or cost allocation.
@@ -935,7 +935,7 @@ policies:
     action: environment:create
     conditions:
       HIGH_SLA: ["true"]
-      md-environment: [load-test]
+      md-environment: [loadtest]
 ```
 
 The same pattern gates other capabilities, such as a compliance scanner for regulated workloads or a region-bound feature for projects in one region.

@@ -266,6 +266,30 @@ On `event_destination.lagging` and `event_destination.caught_up`, `lag_seconds` 
 | Lag of more than one hour | `event_destination.lagging` | `.data.metadata.lag_seconds > 3600` |
 | Changes to Slack destinations | `event_destination.*` | `.data.entity.adapter == "slack"` |
 
+## Integration
+
+| Event type | Occurs when |
+|---|---|
+| `integration.created` | An [integration](/reference/integrations/overview), such as SCIM or a cloud cost report, was added. |
+| `integration.updated` | The config of an integration changed. |
+| `integration.enabled` | An integration was enabled. An integration is enabled when it is added. |
+| `integration.disabled` | An integration was disabled. An integration is disabled before it is removed. |
+| `integration.deleted` | An integration was removed. |
+
+### `data.entity`
+
+The entity does not include the credentials of the integration.
+
+| Field | Type | Value |
+|---|---|---|
+| `id` | UUID | The ID of the integration. |
+| `integration_type` | string | `aws-cost-and-usage-reports`, `azure-cost-management-exports`, or `scim`. |
+| `name` | string | The name of the integration type, such as `SCIM`. |
+| `config` | map | The settings of the integration. |
+| `status` | string | `enabling`, `enabled`, `disabling`, or `disabled`. |
+| `organization_id` | UUID | The ID of the organization. |
+| `created_at`, `updated_at` | time | |
+
 ## Account
 
 Massdriver records `account.registered` when a person signs up. A person does not belong to an organization at sign up, so no destination receives this event.

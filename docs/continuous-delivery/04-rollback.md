@@ -47,7 +47,7 @@ The proposal accepts `approveDeployment`, `rejectDeployment`, and `planDeploymen
 
 Approving a rollback also sets the instance's bundle version and version constraint to the source's, and reconciles its connections with that bundle version. Later edits start from the rolled-back state. Without the pin, the next deployment would return to the release that the rollback left.
 
-To apply a past snapshot once and keep the current version constraint, use `proposeDeployment` instead of `rollbackDeployment`.
+To apply a past deployment's params on the current bundle version, propose a deployment with those params instead of `rollbackDeployment`.
 
 ### Permissions
 
@@ -123,7 +123,7 @@ mutation {
 
 ## Roll back when a deployment fails
 
-The [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure) automation acts when a `PROVISION` deployment of an opted-in instance fails. Each instance's `autorollback` attribute picks what it does: `manual` posts a link to the most recent `COMPLETED` `PROVISION` deployment, `propose` calls `rollbackDeployment` and leaves the proposal for a person, and `auto` also plans the rollback and approves it when the plan deletes and replaces nothing. In an environment with separation of duty, the proposal waits for a person to approve it.
+The [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure) automation acts when a `PROVISION` deployment of an opted-in instance fails. Each instance's `autorollback` attribute picks what it does: `manual` posts a link to the most recent `COMPLETED` `PROVISION` deployment, `propose` calls `rollbackDeployment` and leaves the proposal for a person, and `auto` also plans the rollback and approves it when the plan deletes nothing and replaces only resource types in `guard.replaceable_types` (by default, ECS task definitions). In an environment with separation of duty, the proposal waits for a person to approve it.
 
 ## Reference
 

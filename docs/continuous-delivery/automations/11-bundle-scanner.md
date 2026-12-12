@@ -146,7 +146,7 @@ docker run -p 8080:8080 \
   ghcr.io/massdriver-cloud/massdriver-automations:0.4-scanner
 ```
 
-The image pins Trivy 0.76.2 and Checkov 3.4.6. To change the versions, edit
+The image pins Trivy 0.76.2 and Checkov 3.4.11. To change the versions, edit
 [`automations/bundle-scanner/Dockerfile`](https://github.com/massdriver-cloud/massdriver-automations/blob/main/automations/bundle-scanner/Dockerfile)
 and build from the root of the repository:
 

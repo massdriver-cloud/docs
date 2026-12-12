@@ -821,7 +821,7 @@ A provisioner writes these keys while a deployment runs. Each key has the same s
 |---|---|---|
 | `md/v1/step/<step>` | Deployment | How a step ran |
 | `md/v1/changes/<step>` | Deployment | What a plan or apply changes |
-| `md/v1/compliance/<step>` | Deployment | The findings of an IaC or configuration scanner |
+| `md/v1/compliance/<step>/<tool>` | Deployment | The findings of an IaC or configuration scanner |
 | `md/v1/policy/<step>` | Deployment | The results of a policy engine |
 | `md/v1/vulnerabilities` | Deployment | The findings of an image or package scan |
 | `md/v1/tests` | Deployment | Test results |
@@ -843,7 +843,7 @@ Keys that start with `md/` do not show as metadata rows. The UI shows deployment
 |---|---|
 | `md/v1/step/<step>` | A status pill, then the tool, the action, and the duration |
 | `md/v1/changes/<step>` | **Changes** with `+add ~change -destroy`, and `±replace` when there are replacements. A link shows the list of changed resources. |
-| `md/v1/compliance/<step>` | **Compliance** with the passed and failed counts, a severity bar, a **Blocking** pill when `blocking` is true, and a link to the report |
+| `md/v1/compliance/<step>/<tool>` | **Compliance** with the passed and failed counts, a severity bar, a **Blocking** pill when `blocking` is true, and a link to the report |
 | `md/v1/policy/<step>` | **Policy** with the passed, failed, and warning counts, and the list of denials |
 | `md/v1/vulnerabilities` | **Vulnerabilities** with a severity bar and the number of fixable findings |
 | `md/v1/tests` | **Tests** with the passed, failed, and skipped counts |
@@ -907,7 +907,7 @@ The instance's `stash:view` permission covers these results, because a deploymen
 
 How one step of a deployment ran. Set on a deployment. Format: JSON. Widget name: `deployment.step`.
 
-Automations write this key with their own name as the step: [autodeploy-downstream](/continuous-delivery/automations/autodeploy-downstream#results-in-the-stash) writes `md/v1/step/autodeploy`, [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure#results-in-the-stash) writes `md/v1/step/rollback`, and [upgrade-train](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/upgrade-train) writes `md/v1/step/upgrade-train`. [log-results](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/log-results) writes `md/v1/step/<step>`, `md/v1/changes/<step>`, and `md/v1/compliance/<step>` from a deployment's logs.
+Automations write this key with their own name as the step: [autodeploy-downstream](/continuous-delivery/automations/autodeploy-downstream#results-in-the-stash) writes `md/v1/step/autodeploy`, [rollback-on-failure](/continuous-delivery/automations/rollback-on-failure#results-in-the-stash) writes `md/v1/step/rollback`, and [upgrade-train](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/upgrade-train) writes `md/v1/step/upgrade-train`. [log-results](https://github.com/massdriver-cloud/massdriver-automations/tree/main/automations/log-results) writes `md/v1/step/<step>`, `md/v1/changes/<step>`, and `md/v1/compliance/<step>/<tool>` from a deployment's logs.
 
 ```json
 {
@@ -1001,7 +1001,7 @@ mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/changes/$MASSDRIVER_STEP_P
   --format json
 ```
 
-### `md/v1/compliance/<step>`
+### `md/v1/compliance/<step>/<tool>`
 
 The findings of an IaC or configuration scanner in one step of a deployment. Set on a deployment. Format: JSON. Widget name: `deployment.compliance`.
 
@@ -1047,7 +1047,7 @@ The findings of an IaC or configuration scanner in one step of a deployment. Set
 | `report_url` | no | An http or https link to the report. |
 
 ```bash
-mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/compliance/$MASSDRIVER_STEP_PATH" \
+mass alpha stash set "$MASSDRIVER_DEPLOYMENT_ID.md/v1/compliance/$MASSDRIVER_STEP_PATH/checkov" \
   '{"tool": "checkov", "tool_version": "3.2.0", "passed": 36, "failed": 2, "skipped": 4, "severity": {"critical": 0, "high": 1, "medium": 1, "low": 0}, "blocking": false}' \
   --format json
 ```

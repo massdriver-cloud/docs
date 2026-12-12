@@ -30,7 +30,7 @@ templates/
     └── ...
 ```
 
-A subdirectory named `alpha` is ignored.
+Only a subdirectory with a `massdriver.yaml` at its root is a template.
 
 `mass bundle new` renders the files at the template's root, such as `massdriver.yaml` and `operator.md`, with [Liquid](https://shopify.github.io/liquid/). Files in subdirectories are copied as they are, so Helm templates and other files that use `{{ }}` are not changed.
 

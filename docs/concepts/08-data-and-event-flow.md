@@ -135,6 +135,7 @@ A destination selects from these event types. `mass event type list`, the [`even
 | `group_membership` | `added`, `removed` |
 | `custom_attribute` | `created`, `updated`, `deleted` |
 | `event_destination` | `created`, `updated`, `paused`, `resumed`, `redelivered`, `lagging`, `caught_up`, `deleted` |
+| `integration` | `created`, `updated`, `enabled`, `disabled`, `deleted` |
 
 The event type is `<entity>.<action>`, such as `resource.provisioned`.
 

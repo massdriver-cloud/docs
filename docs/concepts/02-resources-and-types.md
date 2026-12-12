@@ -8,7 +8,7 @@ image: /img/og/concepts-resources.png
 
 A **resource** is structured data that a [bundle](/concepts/bundles) produces to describe what it provisioned. A **resource type** is the JSON Schema contract a resource must match. One bundle's resource fills another bundle's dependency through that contract.
 
-> Resource types were previously called **artifact definitions**, and resources **artifacts**. The old names still appear in some API fields, CLI aliases, and the `massdriver_artifact` Terraform resource.
+> Resource types were previously called **artifact definitions**, and resources **artifacts**. The old names still appear in some API fields and CLI aliases.
 
 ## How resources work
 

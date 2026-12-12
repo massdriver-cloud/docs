@@ -18,12 +18,12 @@ Massdriver encrypts these values before it writes them to Postgres:
 | Event destination credentials | Config, auth and signing secret |
 | Integration credentials | Credentials |
 | Resource payloads | Payload |
-| Stash values | Value |
+| Sensitive [stash](/guides/stash) entries | Value |
 | Deployment configuration | Configuration |
 
 Each organization has its own keys. The key of one organization cannot decrypt the values of another.
 
-In the current release, Massdriver stores each resource payload encrypted and also as plaintext. Pods from an older version can then still read it during a rolling upgrade. A later release removes the plaintext.
+For 24 hours after the upgrade to encryption, Massdriver stores each resource payload encrypted and also as plaintext, so that pods from the older version can still read it during the rolling upgrade. After that, Massdriver clears the plaintext. Sensitive stash values and deployment configuration were never stored as plaintext.
 
 ## How keys are stored
 
@@ -176,9 +176,10 @@ Massdriver deletes the keys of the organization. The objects stay in the bucket,
 
 ## Rolling back to a version from before encryption
 
-A version from before encryption reads only the plaintext columns. The current version clears those columns for instance secrets, event destination credentials and integration credentials. If you roll back without a restore, the older version reads empty values:
+A version from before encryption reads only the plaintext columns. The current version clears those columns for instance secrets, event destination credentials, integration credentials and resource payloads. If you roll back without a restore, the older version reads empty values:
 
 - Deployments get empty secrets.
+- Deployments get null values for their dependencies.
 - Event destinations have no credentials.
 - Integrations have no credentials.
 

@@ -17,7 +17,7 @@ A resource type is a `massdriver.yaml` in its own directory. It is published to 
 
 Check these first:
 
-- [Massdriver resource types](/bundle-development/dependencies-resources/massdriver-resource-types): Massdriver service accounts, Kubernetes clusters, WireGuard tunnels, and event destinations.
+- [Massdriver resource types](/bundle-development/dependencies-resources/massdriver-resource-types): Massdriver service accounts, Kubernetes clusters, and WireGuard tunnels.
 - The [Massdriver Catalog](https://github.com/massdriver-cloud/massdriver-catalog/tree/main/resource-types): networks, databases, object storage, and workloads, to customize for your organization.
 - The [cloud resource types](https://github.com/massdriver-cloud/artifact-definitions/tree/main/definitions/artifacts), such as `aws-iam-role`, in raw JSON schema format. Convert them with `mass resource-type convert`.
 

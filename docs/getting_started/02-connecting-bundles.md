@@ -173,7 +173,7 @@ The canvas only lets you link an output to an input of the same resource type.
       title: Subnet Placement
       type: string
       $md.enum:
-        connection: network
+        dependency: network
         options: .subnets
         value: .id
     ```

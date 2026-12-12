@@ -33,7 +33,7 @@ description: |
 # version (recommended)
 # Semantic version, MAJOR.MINOR.PATCH. Must match ^\d+\.\d+\.\d+$.
 # If omitted, the CLI warns and publishes 0.0.0, which can be republished
-# and disables versioning.
+# until another version is published, and disables versioning.
 version: 1.2.3
 
 # source_url (optional)
@@ -56,7 +56,7 @@ source_url: https://github.com/my-org/my-bundle
 steps:
   - # path (required)
     # A single subdirectory of the bundle: not nested, not ".".
-    # Pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*$
+    # Pattern: ^[a-z0-9]+(?:(?:_|__|-+)[a-z0-9]+)*$, at most 63 characters
     path: src
 
     # provisioner (required)
@@ -113,7 +113,7 @@ steps:
   - path: bicep
     provisioner: bicep
     config:
-      location: .dependencies.azure_credentials.region
+      location: '@text "eastus"'
       resource_group: '@text "my-resource-group"'
       delete_resource_group: true
 
@@ -626,7 +626,7 @@ To migrate, turn each `properties` entry into a named entry with a `resource_typ
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `path` | `string` | Yes | A subdirectory of the bundle, `^[a-zA-Z0-9][a-zA-Z0-9_-]*$`. |
+| `path` | `string` | Yes | A subdirectory of the bundle: lowercase letters, digits, `_` and `-`, starting and ending with a letter or digit, at most 63 characters. |
 | `provisioner` | `string` | Yes | `opentofu`, `terraform`, `helm`, or `bicep`, optionally with `:<tag>`. |
 | `skip_on_delete` | `boolean` | No | Skip the step on decommission. |
 | `config` | `object` | No | Provisioner settings. Strings are jq expressions. |

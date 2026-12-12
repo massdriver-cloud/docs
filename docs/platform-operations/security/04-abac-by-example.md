@@ -28,7 +28,7 @@ What each entity can carry:
 | component | + `md-component`, `md-repo` | `project`, `component` |
 | instance | all of the above + `md-instance`, `md-bundle` | `project`, `environment`, `component` |
 | resource | instance's set + `md-resource-type` | `project`, `environment`, `component` |
-| repo | `md-id`, `md-repo` | `repo` only. Repo attributes never cascade anywhere else. |
+| repo | `md-id`, `md-repo`, `md-repo-artifact-type` | `repo` only. Repo attributes never cascade anywhere else. |
 
 ---
 
