@@ -160,7 +160,7 @@
   <rect class="row" x="204" y="244" width="132" height="18" rx="2"/>
   <text class="label" x="212" y="256.5">inputs</text>
   <rect class="row" x="204" y="267" width="132" height="18" rx="2"/>
-  <text class="label" x="212" y="279.5">connections</text>
+  <text class="label" x="212" y="279.5">dependencies</text>
   <rect class="row" x="204" y="290" width="132" height="18" rx="2"/>
   <text class="label" x="212" y="302.5">history</text>
   <rect class="chip k11" x="204" y="290" width="132" height="18" rx="2"/>
