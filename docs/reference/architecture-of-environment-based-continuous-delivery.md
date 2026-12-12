@@ -412,7 +412,7 @@ Execute authorized infrastructure operations with platform-maintained tooling.
 - Authorized deployment specification.
 - Registered artifact.
 - Validated configuration.
-- Resource connections.
+- Resource dependencies.
 - Approved execution tooling.
 - Infrastructure state.
 - Scoped execution credentials.
@@ -655,9 +655,9 @@ Production upgrades SHOULD require explicit authorization against the destinatio
 
 An instance can produce a resource that other instances consume.
 
-For example, a database instance produces connection information for application instances.
+For example, a database instance produces dependency information for application instances.
 
-Replacement of the database can change the connection information.
+Replacement of the database can change the dependency information.
 
 ![Dependency propagation after an upstream change in each model](/img/architecture/dependency-propagation.svg)
 
@@ -1181,14 +1181,14 @@ The following table maps the architectural components to Massdriver components.
 | Registry | The bundle registry stores immutable bundle versions. |
 | Requester | Human accounts and service accounts identify engineers, CI systems, automations, applications, and agents. |
 | Request interface | The API, CLI, and interactive interfaces submit operations against environment instances. |
-| Environment record | Projects, environments, instances, configuration, resources, and typed connections represent infrastructure. |
+| Environment record | Projects, environments, instances, configuration, resources, and typed dependencies represent infrastructure. |
 | Policy | Group-associated ABAC policies evaluate project, environment, instance, and custom attributes. |
 | Approval | Deployment proposals support environment-level separation of duty. Approval requires deployment permission. |
 | Provisioner | Bundle steps declare provisioner images. Official provisioners support OpenTofu, Terraform, Helm, and Bicep. They execute Checkov after each plan. |
 | Execution identity | OIDC deployment identity tokens identify organization, project, environment, and instance subjects. |
 | Infrastructure state | Provisioners access instance-associated infrastructure state during execution. |
 | Release management | Immutable bundle versions support explicit version selection, promotion, and release channels. |
-| Dependency model | Typed resources and connections identify producing and consuming instances. |
+| Dependency model | Typed resources and dependencies identify producing and consuming instances. |
 | Deployment record | Instance deployment history contains configuration snapshots, execution logs, provenance, and security evaluation artifacts. |
 | Audit subsystem | Organization audit logs support filters for actor, event type, and time. Event destinations distribute audit events. |
 
@@ -1241,9 +1241,9 @@ The provenance records the bundle and manifest digests.
 
 It records provisioner images and deployment parameters.
 
-It also records digests of resource connections and secrets.
+It also records digests of resource dependencies and secrets.
 
-The provenance does not contain connection or secret values.
+The provenance does not contain dependency or secret values.
 
 Official provisioners attach Checkov results and a CycloneDX inventory.
 

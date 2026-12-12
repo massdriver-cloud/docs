@@ -138,7 +138,7 @@
   <path class="flow d52" d="M 536 100 L 536 122" pathLength="100"/>
   <rect class="box kt56" x="426" y="122" width="220" height="50" rx="3"/>
   <text class="name" x="438" y="142">environment record</text>
-  <text class="label" x="438" y="158">3 typed connections</text>
+  <text class="label" x="438" y="158">3 typed dependencies</text>
   <path class="wire" d="M 536 172 L 536 190 L 433 190 L 433 220"/>
   <path class="flow d60" d="M 536 172 L 536 190 L 433 190 L 433 220" pathLength="100"/>
   <text class="muted" x="438" y="210">vpc</text>
