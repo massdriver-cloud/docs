@@ -10626,8 +10626,10 @@ type Instance {
 
   - `$md.enum` is replaced with a `oneOf` list whose entries are computed by
     running the configured jq expression against the connected resource's
-    payload. A missing dependency or a jq error produces a single placeholder
-    entry whose `title` begins with `ERROR:`.
+    payload. For a dependency the bundle declares `cardinality: many`, the
+    expression runs on a map from each member's resource ID to its payload.
+    A missing dependency or a jq error produces a single placeholder entry
+    whose `title` begins with `ERROR:`.
   - `$md.immutable` is rewritten to `readOnly: true` once the instance has
     reached a state where the field can no longer be changed (`PROVISIONED`
     or `FAILED`).
