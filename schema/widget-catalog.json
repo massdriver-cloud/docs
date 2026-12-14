@@ -3117,7 +3117,7 @@
       "version": 1
     },
     {
-      "description": "The traffic on the links that leave an instance. The key is on the instance that sends the traffic.",
+      "description": "The traffic on one line between two instances in an environment. The key is on the connection.",
       "entity": "link",
       "format": "json",
       "inputs": [
@@ -3170,7 +3170,7 @@
         ],
         "type": "object"
       },
-      "scope": "instance",
+      "scope": "connection",
       "segment_values": {},
       "version": 1
     },
