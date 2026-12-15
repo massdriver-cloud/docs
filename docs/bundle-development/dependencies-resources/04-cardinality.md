@@ -89,8 +89,8 @@ Setting [`$md.copyable: true`](/bundle-development/schema-design/massdriver-anno
 | `many` does not | Use instead |
 |---|---|
 | Let a bundle produce several resources from one field. `cardinality` on `resources` is refused. | One resource whose type holds the group, or one resource field for each role. |
-| Name the members of a set. | A `$md.enum` param that picks the member, or a separate `one` dependency for each named role. |
-| Send one member of a set into a `one` dependency. | A small bundle between the two that picks the member. |
+| Name the members of a set. | A `one` dependency for each role, a `$md.enum` param that picks a member, or a field in the resource type that each member carries, such as `name` or `role`. |
+| Send one member of a set into a `one` dependency. | A reducer bundle between the two that picks the member. |
 | Take an environment default. | A remote reference. |
 | Keep the members in an order. A map has none. | Sort in the IaC. |
 
@@ -100,9 +100,23 @@ A set of outputs hides a structure that belongs in a resource type. Subnets belo
 
 When the resources play different roles, give each role its own resource field. The [full bundle YAML example](/bundle-development/bundle-yaml-spec) produces `database` and `read_replica`, both of type `postgresql-authentication`. A consumer links to the role it needs.
 
+### Identity for members
+
+When each resource has a role the application knows ahead of time, declare a `one` dependency for each role instead of a set. Each link then says which role it fills.
+
+When the members of a set need identity, put it in the resource type's schema, so each member carries it. The `aws-sqs-queue` resource type requires a `name` for each queue. A resource type of your own can add a `role` or `name` property in the same way. A consumer, or a reducer bundle between the two, can then pick or filter members by that field:
+
+```hcl
+locals {
+  queues_by_name = { for id, queue in var.queues : queue.name => queue }
+}
+```
+
+Keying by your own field works only while each value is unique in the set. The plan fails if two members share a value.
+
 ### One member of a set into a `one` dependency
 
-A `one` dependency cannot take a member of another bundle's `many` dependency, because someone must pick the member in each environment. Put a small bundle between the two. It takes the `many` dependency, picks one member with a `$md.enum` param, and produces that member as a single resource for the `one` consumer:
+A `one` dependency cannot take a member of another bundle's `many` dependency, because someone must pick the member in each environment. Put a small reducer bundle between the two. It takes the `many` dependency, picks one member with a `$md.enum` param, and produces that member as a single resource for the `one` consumer:
 
 ```yaml
 dependencies:
@@ -143,7 +157,7 @@ output "queue" {
 }
 ```
 
-Link the sources into the small bundle, and link its `queue` resource into the consumer. The pick lives in the small bundle's params, so each environment picks its own queue, and the consumer keeps its `one` dependency.
+Link the sources into the reducer bundle, and link its `queue` resource into the consumer. The pick lives in the reducer bundle's params, so each environment picks its own queue, and the consumer keeps its `one` dependency.
 
 ## Changing a dependency's cardinality
 
