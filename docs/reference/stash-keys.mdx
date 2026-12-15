@@ -40,7 +40,7 @@ Download every key's JSON Schema: [widget-catalog.json](https://api.massdriver.c
 | [`md/v1/state_lock`](#deployment-state-lock-v1) | Deployment | 1 | JSON | `deployment.state_lock` |
 | [`md/v1/step/{step}`](#deployment-step-v1) | Deployment | 1 | JSON | `deployment.step` |
 | [`md/v1/tests`](#deployment-tests-v1) | Deployment | 1 | JSON | `deployment.tests` |
-| [`md/v1/traffic`](#link-traffic-v1) | Instance | 1 | JSON | `link.traffic` |
+| [`md/v1/traffic`](#link-traffic-v1) | Connection | 1 | JSON | `link.traffic` |
 | [`md/v1/ui-ephemeral-notice`](#environment-notice-v1) | Environment | 1 | JSON | `environment.notice` |
 | [`md/v1/ui-ephemeral-notice`](#project-notice-v1) | Project | 1 | JSON | `project.notice` |
 | [`md/v1/urls`](#instance-urls-v1) | Instance | 1 | JSON | `instance.urls` |
@@ -2492,14 +2492,14 @@ The test results of a deployment.
 
 </details>
 
-## `md/v1/traffic` on an instance {#link-traffic-v1}
+## `md/v1/traffic` on a connection {#link-traffic-v1}
 
-The traffic on the links that leave an instance. The key is on the instance that sends the traffic.
+The traffic on one line between two instances in an environment. The key is on the connection.
 
 | | |
 |---|---|
 | Key | `md/v1/traffic` |
-| Set on | Instance |
+| Set on | Connection |
 | Shows on | Link |
 | Widget | `link.traffic` |
 | Version | 1 |

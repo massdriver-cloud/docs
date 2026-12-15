@@ -46,7 +46,8 @@ Copy configuration from one instance to another.
 
 Both instances must be built from the same component. Source params (minus any
 fields the bundle marks non-copyable) are written to the destination, deep-merged
-with any `overrides`. `copySecrets` and `copyRemoteReferences` opt in to additional
+with any `overrides`. Fields that are not copied keep the destination's current
+values. `copySecrets` and `copyRemoteReferences` opt in to additional
 state transfer. Deployment is a separate action — call `createDeployment` on the
 destination when you're ready to apply.
 

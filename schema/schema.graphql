@@ -1592,9 +1592,9 @@ type RootQueryType {
   """
   Alpha: this API can change or be removed at any time, without notice.
 
-  List the entries in several stashes at once, ordered by key. Pass the project, environments, instances, and
-  deployments that you show, up to 200. Every scope must be in the same project. Expired entries are not
-  returned.
+  List the entries in several stashes at once, ordered by key. Pass the project, environments, instances,
+  deployments, and connections that you show, up to 200. Every scope must be in the same project. Expired
+  entries are not returned.
 
   Sensitive entries are never returned, even when you have `stash:export`. Read a sensitive value with
   `alphaStashEntry`. You need `stash:view` on every scope.
@@ -2022,7 +2022,7 @@ type RootSubscriptionType {
   the environment when you pass `environmentId`.
 
   Without `environmentId`, you get events for the project and its environments. With `environmentId`, you
-  also get events for that environment's instances and their deployments.
+  also get events for that environment's instances, their deployments, and the connections between them.
 
   An event's `entry` is null when you do not have `stash:view` on the stash's entity. A sensitive entry's value
   is always null in an event. An entry that expires sends no event.
@@ -3447,7 +3447,8 @@ type RootMutationType {
 
   Both instances must be built from the same component. Source params (minus any
   fields the bundle marks non-copyable) are written to the destination, deep-merged
-  with any `overrides`. `copySecrets` and `copyRemoteReferences` opt in to additional
+  with any `overrides`. Fields that are not copied keep the destination's current
+  values. `copySecrets` and `copyRemoteReferences` opt in to additional
   state transfer. Deployment is a separate action — call `createDeployment` on the
   destination when you're ready to apply.
 
@@ -4053,9 +4054,10 @@ type RootMutationType {
   of the entry.
 
   You need `stash:write` on the stash's entity: the project, environment, or instance, or the deployment's
-  instance for a deployment's stash.
+  instance for a deployment's stash, or the instance a connection feeds for a connection's stash.
 
   A deployment's own credentials can set keys on that deployment and on its instance, environment, and project.
+  They can also set keys on a connection into the instance or out of it.
 
   The mutation fails when the key has an immutable entry that has not expired, or when the stash already has
   its maximum number of keys (1000 unless your installation sets another).
@@ -4325,7 +4327,7 @@ type AlphaWidgetDefinition {
   "The only values that a segment can have, by segment name. A segment that is not listed can be any value that follows the segment rule in `key`."
   segmentValues: Map!
 
-  "The kind of entity whose stash holds the key. A `link.traffic` widget reads the key on the instance that sends the traffic, and shows on the lines that leave that instance."
+  "The kind of entity whose stash holds the key. A `link.traffic` widget reads the key on a connection, and shows on the line that the connection draws."
   scope: AlphaStashScopeKind!
 
   "The format the key's value must be set with."
@@ -4347,7 +4349,7 @@ type AlphaWidget {
   "The widget's name, for example `instance.usage_bar`."
   name: String!
 
-  "The entity whose stash has the key. For a `link.traffic` widget, this is the instance that sends the traffic, and the widget shows on the lines that leave it. For a deployment result read through an instance, this is the deployment that the result came from."
+  "The entity whose stash has the key. For a `link.traffic` widget, this is the connection, and the widget shows on its line. For a deployment result read through an instance, this is the deployment that the result came from."
   scope: AlphaStashScopeRef!
 
   "The instance whose latest deployment results include this widget, when the widget is a deployment result returned for an instance scope. Null for every other widget, such as a result read only through its deployment scope."
@@ -4565,7 +4567,7 @@ enum AlphaStashFormat {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
-The project, environment, instance, or deployment that owns a stash. Set exactly one field.
+The project, environment, instance, deployment, or connection that owns a stash. Set exactly one field.
 
 Each one has its own stash. A key set on an environment is not returned when you read the stash of an
 instance in that environment.
@@ -4582,6 +4584,9 @@ input AlphaStashScope {
 
   "A deployment ID (a UUID)."
   deployment: ID
+
+  "A connection ID (a UUID). A connection is the line between two instances in one environment, and each environment has its own."
+  connection: ID
 }
 
 """
@@ -4601,6 +4606,9 @@ enum AlphaStashScopeKind {
 
   "A deployment."
   DEPLOYMENT
+
+  "A connection between two instances in one environment."
+  CONNECTION
 }
 
 """
@@ -4654,7 +4662,7 @@ input AlphaSetStashEntryInput {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
-The project, environment, instance, or deployment that owns a stash.
+The project, environment, instance, deployment, or connection that owns a stash.
 """
 type AlphaStashScopeRef {
   "The kind of entity."
@@ -4667,11 +4675,11 @@ type AlphaStashScopeRef {
 """
 Alpha: this API can change or be removed at any time, without notice.
 
-A key and value stored on a project, environment, instance, or deployment. Massdriver stores the value and
-returns it as written. It does not read the value or act on it.
+A key and value stored on a project, environment, instance, deployment, or connection. Massdriver stores the
+value and returns it as written. It does not read the value or act on it.
 """
 type AlphaStashEntry {
-  "The project, environment, instance, or deployment that owns the entry."
+  "The project, environment, instance, deployment, or connection that owns the entry."
   scope: AlphaStashScopeRef!
 
   "The entry's key. Letters, digits, and the characters `_`, `.`, `\/`, and `-`."
@@ -4747,13 +4755,14 @@ A stash entry was set or deleted, sent to `projectEvents`, `environmentEvents`, 
 | Environment | `projectEvents`, `environmentEvents`                       |
 | Instance    | `environmentEvents`, `instanceEvents`                      |
 | Deployment  | `environmentEvents`, `instanceEvents`, `deploymentEvents`  |
+| Connection  | `environmentEvents`, `instanceEvents` (the instance it feeds) |
 """
 type AlphaStashEntryEvent implements Event {
   action: EventAction!
 
   timestamp: DateTime!
 
-  "The project, environment, instance, or deployment that holds the entry."
+  "The project, environment, instance, deployment, or connection that holds the entry."
   scope: AlphaStashScopeRef!
 
   "The entry's key."
@@ -4773,7 +4782,7 @@ type AlphaStashEvent {
   "What happened to the entry."
   action: AlphaStashEventAction!
 
-  "The project, environment, instance, or deployment that owns the entry."
+  "The project, environment, instance, deployment, or connection that owns the entry."
   scope: AlphaStashScopeRef!
 
   "The entry's key."
