@@ -9,7 +9,7 @@ image: /img/og/architecture-of-environment-based-continuous-delivery.png
 
 ## Abstract
 
-This document defines a reference architecture for environment-based continuous delivery (CD).
+This document defines a reference architecture for environment-based continuous delivery, written CD(e).
 
 The architecture represents an environment as a persistent model of infrastructure. The model contains instances, configuration, state, dependencies, access policies, and deployment records.
 
@@ -19,7 +19,7 @@ Requesters submit changes to an environment. The delivery system authorizes each
 
 This document defines the components, interfaces, lifecycle flows, security model, operational procedures, and conformance requirements.
 
-It compares environment-based CD with pipeline-based CD. It identifies Massdriver as a reference implementation.
+It compares CD(e) with pipeline-based CD. It identifies Massdriver as a reference implementation.
 
 ## Status
 
@@ -155,7 +155,7 @@ The organization requires additional records to establish the deployment history
 
 ## 3. The Environment Model
 
-Environment-based CD represents infrastructure as a persistent model.
+CD(e) represents infrastructure as a persistent model.
 
 An environment exists independently of any deployment. Its instances remain addressable before, during, and after execution.
 
@@ -702,7 +702,7 @@ In pipeline-based CD, a federation subject can identify a repository and a branc
 
 For example, a GitHub Actions subject can identify a branch in a source repository.
 
-In environment-based CD, a federation subject identifies the environment or instance that receives the change.
+In CD(e), a federation subject identifies the environment or instance that receives the change.
 
 ![Cloud trust subjects: a repository and ref versus an environment](/img/architecture/trust-subject-comparison.svg)
 
@@ -734,7 +734,7 @@ The environment model uses registered artifacts, environment authorization, and 
 
 The permissions assigned to each compromised component determine the available operations.
 
-| Compromised component | Pipeline-based CD | Environment-based CD |
+| Compromised component | Pipeline-based CD | CD(e) |
 | --- | --- | --- |
 | Source repository | Modified workflow code becomes eligible for execution. Credential access depends on workflow controls. | Modified code requires publication as a registered artifact before infrastructure execution. |
 | CI identity | The identity gains its assigned workflow permissions. Eligible jobs can expose infrastructure credentials. | The identity gains its assigned publication and request permissions. CI does not receive infrastructure execution credentials. |
