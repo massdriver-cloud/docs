@@ -10,7 +10,7 @@ image: /img/og/bundle-versioning.png
 
 Bundle versions follow [semantic versioning](https://semver.org/), `MAJOR.MINOR.PATCH`:
 
-- **MAJOR**: incompatible changes, such as a removed param.
+- **MAJOR**: incompatible changes, such as a removed param, or a dependency whose [cardinality](/bundle-development/dependencies-resources/cardinality#changing-a-dependencys-cardinality) changes between `one` and `many`.
 - **MINOR**: backward-compatible additions, such as a new optional param.
 - **PATCH**: backward-compatible fixes.
 
@@ -97,6 +97,8 @@ Use narrow channels where changes must be deliberate, such as `~2.5` in producti
 | Decommission running, pending, or waiting for approval | Yes | No |
 
 An instance that does not deploy stays on its channel. Its next deployment uses the version the channel resolves to then.
+
+An instance whose new version changes a dependency from `many` to `one` moves to the new version but does not deploy it, because Massdriver removes the connections into that dependency. See [Cardinality](/bundle-development/dependencies-resources/cardinality#many-to-one).
 
 ## Choosing an Instance's Version
 
