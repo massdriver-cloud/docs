@@ -39,7 +39,7 @@ variable "queues" {
 }
 ```
 
-Each value in the map is the same object a `one` dependency receives. Each key is a resource ID: `<instance>.<field>` for a resource that an instance created, such as `ecom-prod-mailer.queue`, or the ID of an imported resource. A resource keeps its ID for its whole life, so `for_each` can take the map directly, and adding or removing one source leaves the others alone:
+Each value in the map is the same object a `one` dependency receives. Each key is a resource ID: `<instance>.<field>` for a resource that an instance created, such as `ecom-prod-mailer.queue`, or the ID of an imported resource. A resource keeps its ID until its instance moves to another environment or component, so `for_each` can take the map directly, and adding or removing one source leaves the others alone:
 
 ```hcl
 resource "aws_lambda_event_source_mapping" "queues" {
@@ -76,11 +76,11 @@ params:
         label: .value.arn
 ```
 
-The IaC reads `var.queues[var.email_queue]`, and `app.envs` reads `.dependencies.queues[.params.email_queue]`. Each environment picks its own resource. If the picked resource goes away, a query in `app.envs` on that key returns nothing and Massdriver refuses the deployment. A bundle that reads the pick only in its IaC fails at plan. The user then picks again.
+The IaC reads `var.queues[var.email_queue]`, and `app.envs` reads `.dependencies.queues[.params.email_queue]`. Each environment picks its own resource. If the picked resource goes away, the saved value matches no option in the dropdown, and Massdriver refuses the deployment until the user picks again.
 
 ### Do not copy the pick
 
-The value of this param is a resource ID that exists only in its own environment. By default Massdriver does not copy a `$md.enum` param when it copies an instance, forks an environment, promotes an instance or creates a project from an environment. The target keeps its own pick. When the param is required and the target has no pick, Massdriver refuses its next deployment until someone picks a resource.
+The value of this param is a resource ID that exists only in its own environment. By default Massdriver does not copy a `$md.enum` param when it copies or promotes an instance, forks an environment or creates a project from an environment. The copy replaces the target's params, so the target has no pick afterwards. When the param is required, Massdriver refuses the target's next deployment until someone picks a resource there.
 
 Setting [`$md.copyable: true`](/bundle-development/schema-design/massdriver-annotations#mdcopyable) on this param copies the resource ID into an environment that does not have that resource. The value then matches no option in the target's dropdown, and Massdriver refuses the next deployment there. Leave `$md.copyable` unset on a `$md.enum` param that reads a `many` dependency.
 
@@ -118,7 +118,7 @@ Keying by your own field works only while each value is unique in the set. The p
 
 Massdriver supports sending one member of a `many` dependency into a `one` dependency through a reducer bundle. A link cannot do it alone, because someone must pick the member in each environment. The reducer bundle takes the `many` dependency, picks one member with a `$md.enum` param, and produces that member as a single resource that links into the `one` consumer.
 
-The members share a resource type. Its schema requires a `name`, so each member can be told apart in the dropdown:
+The members share a resource type. This one keeps three fields of a queue and requires a `name`, so each member can be told apart in the dropdown:
 
 ```yaml
 name: aws-sqs-queue
@@ -213,7 +213,7 @@ Link the sources into the reducer bundle, and link its `queue` resource into the
 
 Changing a dependency between `one` and `many` is a breaking change for the bundle's IaC. The variable changes between `object` and `map(object)`, so the IaC in that bundle version must change with it. Massdriver sets no rules for how you number bundle versions. Publish the change as a new major version, so instances on a release channel such as `~1` do not move to it by themselves.
 
-The same rules apply however an instance moves to the new version: **Edit Version**, a rollback, or a [release channel](/bundle-development/publishing/versioning#release-channels).
+The same rules apply however an instance moves to the new version: **Edit Version**, a rollback, or a [release channel](/bundle-development/publishing/versioning#release-channels). A rollback deployment itself uses the dependencies stored on the deployment it restores. The rules below apply to the deployments after it.
 
 ### `one` to `many`
 
@@ -224,7 +224,7 @@ The connection stays and becomes the only entry in the map. Every other link int
 Massdriver cannot know which resource to keep, so it removes every connection into the dependency, also when only one source fills it. The links stay on the project and the remote references stay on the instance.
 
 - When exactly one link covers the instance's new version, that link connects again.
-- When more than one link covers it, no link connects. A required dependency then has no resource, and unless an environment default fills it, Massdriver refuses the deployment with an error that names the links. Remove the extra links. The last one connects.
+- When more than one link covers it, no link connects. A required dependency then has no resource, and unless a single remote reference or an environment default fills it, Massdriver refuses the deployment with an error that names the links. Remove the extra links. The last one connects.
 - When one remote reference is left on the instance, the dependency uses it. When several are left, the dependency ignores them while it is `one`.
 - A release channel upgrade that removes connections this way does not deploy the instance by itself, also when a link connects again. The instance shows that its dependencies changed.
 

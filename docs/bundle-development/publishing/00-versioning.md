@@ -98,7 +98,7 @@ Use narrow channels where changes must be deliberate, such as `~2.5` in producti
 
 An instance that does not deploy stays on its channel. Its next deployment uses the version the channel resolves to then.
 
-An instance whose new version changes a dependency from `many` to `one` moves to the new version but does not deploy it, because Massdriver removes the connections into that dependency. See [Cardinality](/bundle-development/dependencies-resources/cardinality#many-to-one).
+When an upgrade changes a dependency from `many` to `one` and Massdriver removes the connections into it, the instance moves to the new version but does not deploy it. See [Cardinality](/bundle-development/dependencies-resources/cardinality#many-to-one).
 
 ## Choosing an Instance's Version
 
