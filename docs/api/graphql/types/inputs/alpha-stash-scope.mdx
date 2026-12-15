@@ -44,7 +44,7 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 
 Alpha: this API can change or be removed at any time, without notice.
 
-The project, environment, instance, or deployment that owns a stash. Set exactly one field.
+The project, environment, instance, deployment, or connection that owns a stash. Set exactly one field.
 
 Each one has its own stash. A key set on an environment is not returned when you read the stash of an
 instance in that environment.
@@ -56,6 +56,7 @@ input AlphaStashScope {
   environment: ID
   instance: ID
   deployment: ID
+  connection: ID
 }
 ```
 
@@ -78,6 +79,10 @@ An instance ID, for example `ecomm-prod-database`.
 
 #### [<code style={{ fontWeight: 'normal' }}>AlphaStashScope.<b>deployment</b></code>](#deployment)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ID</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#deployment\} 
 A deployment ID (a UUID).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AlphaStashScope.<b>connection</b></code>](#connection)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ID</b></code>](/api/graphql/types/scalars/id.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#connection\} 
+A connection ID (a UUID). A connection is the line between two instances in one environment, and each environment has its own.
 
 
 
