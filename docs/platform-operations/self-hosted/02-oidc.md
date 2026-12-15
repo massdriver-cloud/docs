@@ -6,7 +6,7 @@ sidebar_label: OIDC
 image: /img/og/self-hosted-oidc.png
 ---
 
-Self-hosted Massdriver authenticates users with [OpenID Connect (OIDC)](https://openid.net/connect/) providers: Google, GitHub, Microsoft Entra ID, and Okta.
+Self-hosted Massdriver authenticates users with [OpenID Connect (OIDC)](https://openid.net/connect/) providers: Google, GitHub, GitLab, Microsoft Entra ID, and Okta.
 
 ## Overview
 
@@ -29,17 +29,21 @@ Set this redirect (callback) URI in the provider's OAuth application:
 https://api.<your-domain>/auth/<provider>/callback
 ```
 
-Where `<provider>` is one of `google`, `github`, `microsoft`, or `okta`. For example, if your domain is `massdriver.example.com` and you're configuring GitHub:
+Where `<provider>` is one of `google`, `github`, `gitlab`, `microsoft`, or `okta`. For example, if your domain is `massdriver.example.com` and you're configuring GitHub:
 
 ```
 https://api.massdriver.example.com/auth/github/callback
 ```
 
+### Verified email addresses
+
+A person's first sign-in needs an email address that the provider has verified. Without one, they return to the login page and no account is created. For Microsoft, the address is the user principal name. Okta addresses are always accepted, because your Okta admins assign them.
+
 ## Configuration Reference
 
 | Field | Required | Description |
 |---|---|---|
-| `provider` | Yes | The OIDC provider: `google`, `github`, `microsoft`, or `okta` |
+| `provider` | Yes | The OIDC provider: `google`, `github`, `gitlab`, `microsoft`, or `okta` |
 | `authorizeUrl` | Yes | The provider's OAuth authorization endpoint |
 | `tokenUrl` | Yes | The provider's OAuth token endpoint |
 | `clientId` | Yes | The client/application ID from your OAuth app |
@@ -89,6 +93,40 @@ oidc:
     autojoinOrganization: "<your org>"
     uiLabel: "GitHub"
     uiIconUrl: "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/github.svg"
+```
+
+### GitLab
+
+Works with GitLab.com and self-managed GitLab.
+
+#### 1. Create an OAuth Application
+
+1. In GitLab, open the **Applications** page for a group (**Settings > Applications**), for your user (**Edit profile > Applications**), or for a whole self-managed instance (**Admin > Applications**).
+2. Click **Add new application**.
+3. Fill in the required fields:
+   - **Name**: e.g., `Massdriver`
+   - **Redirect URI**: `https://api.<your-domain>/auth/gitlab/callback`
+   - **Confidential**: selected
+   - **Scopes**: `openid`, `profile`, and `email`
+4. Click **Save application**.
+5. Copy the **Application ID** and **Secret**.
+
+For more details, see the [GitLab documentation on OAuth applications](https://docs.gitlab.com/integration/oauth_provider/).
+
+#### 2. Configure Massdriver
+
+For self-managed GitLab, replace `https://gitlab.com` with the URL of your instance.
+
+```yaml
+oidc:
+  - provider: "gitlab"
+    authorizeUrl: "https://gitlab.com/oauth/authorize"
+    tokenUrl: "https://gitlab.com/oauth/token"
+    clientId: "<your-gitlab-application-id>"
+    clientSecret: "<your-gitlab-secret>"
+    autojoinOrganization: "<your org>"
+    uiLabel: "GitLab"
+    uiIconUrl: "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/gitlab.svg"
 ```
 
 ### Google
