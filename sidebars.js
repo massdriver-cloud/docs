@@ -44,6 +44,7 @@ module.exports = {
             "bundle-development/dependencies-resources/resource-type-spec",
             "bundle-development/dependencies-resources/version-resolution",
             "bundle-development/dependencies-resources/massdriver-resource-types",
+            "bundle-development/dependencies-resources/cardinality",
           ],
         },
         {

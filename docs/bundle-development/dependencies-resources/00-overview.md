@@ -26,6 +26,7 @@ A **link** between two components on the project blueprint fills one bundle's de
 - **[Resource Type Specification](./resource-type-spec)**: authoring, versioning, and publishing a resource type.
 - **[Version Resolution](./version-resolution)**: how a version range picks a resource at deploy time.
 - **[Massdriver Resource Types](./massdriver-resource-types)**: official types for service accounts, Kubernetes clusters, and WireGuard tunnels.
+- **[Cardinality](./cardinality)**: dependencies that take a set of resources, and what changes when a dependency moves between `one` and `many`.
 
 ## Related documentation
 

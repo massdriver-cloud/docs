@@ -105,7 +105,7 @@ Each subnet saves its `id`, and its label reads like `Private Subnet 1 - 10.0.1.
 
 Massdriver resolves `$md.enum` when it returns the instance's params schema:
 
-1. Reads the payload of the resource that fills the dependency.
+1. Reads the payload of the resource that fills the dependency. For a `many` dependency, it reads a map from resource ID to payload. See [Cardinality](/bundle-development/dependencies-resources/cardinality#picking-one-resource-from-the-set).
 2. Runs `options` against it. The result must be an array. A result of `null` gives an empty dropdown.
 3. Runs `value` and `label` against each item.
 4. Replaces `$md.enum` with a `oneOf` of `const` (value) and `title` (label) pairs, sorted by title.
@@ -197,6 +197,8 @@ Controls whether a field is copied when params move from one instance to another
 - [`createProjectFromEnvironment`](/api/graphql/operations/mutations/create-project-from-environment) with `copyParams`
 
 `$md.copyable: false` leaves the field out of the copy. Without the annotation, a field is copied, except a field with `$md.enum`, whose options usually depend on the source environment. Set `$md.copyable: true` to copy it anyway.
+
+Do not set `$md.copyable: true` on a `$md.enum` param that reads a `many` dependency. Its value is a resource ID that exists only in the source environment, so the target gets an ID it does not have, and Massdriver refuses the next deployment there. See [Cardinality](/bundle-development/dependencies-resources/cardinality#do-not-copy-the-pick).
 
 The check recurses into nested objects that declare `properties`. It does not stop anyone from editing the field.
 

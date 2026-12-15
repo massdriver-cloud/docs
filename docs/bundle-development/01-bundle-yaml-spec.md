@@ -613,7 +613,7 @@ To migrate, turn each `properties` entry into a named entry with a `resource_typ
 |-------|------|----------|-------------|
 | `resource_type` | `string` | Yes | `name` or `name@<version or range>`. See [Version Resolution](/bundle-development/dependencies-resources/version-resolution). |
 | `required` | `boolean` | Yes | The dependency must be filled before the bundle can deploy. |
-| `cardinality` | `string` | No | `one` (default) or `many`. With `many`, the IaC receives a map from resource ID to resource. |
+| `cardinality` | `string` | No | `one` (default) or `many`. With `many`, the IaC receives a map from resource ID to resource. See [Cardinality](/bundle-development/dependencies-resources/cardinality). |
 
 ### Resources
 
