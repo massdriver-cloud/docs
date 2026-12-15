@@ -116,9 +116,45 @@ Keying by your own field works only while each value is unique in the set. The p
 
 ### One member of a set into a `one` dependency
 
-A `one` dependency cannot take a member of another bundle's `many` dependency, because someone must pick the member in each environment. Put a small reducer bundle between the two. It takes the `many` dependency, picks one member with a `$md.enum` param, and produces that member as a single resource for the `one` consumer:
+Massdriver supports sending one member of a `many` dependency into a `one` dependency through a reducer bundle. A link cannot do it alone, because someone must pick the member in each environment. The reducer bundle takes the `many` dependency, picks one member with a `$md.enum` param, and produces that member as a single resource that links into the `one` consumer.
+
+The members share a resource type. Its schema requires a `name`, so each member can be told apart in the dropdown:
 
 ```yaml
+name: aws-sqs-queue
+version: 2.0.0
+label: AWS SQS Queue
+
+schema:
+  title: AWS SQS Queue
+  type: object
+  additionalProperties: false
+  required:
+    - name
+    - arn
+    - url
+  properties:
+    name:
+      title: Queue Name
+      type: string
+      minLength: 1
+    arn:
+      title: Queue ARN
+      type: string
+      pattern: "^arn:aws(-[a-z]+)*:sqs:"
+    url:
+      title: Queue URL
+      type: string
+      pattern: ^https://
+```
+
+The reducer bundle's `massdriver.yaml` declares the set, the param that picks from it, and one resource of the same type:
+
+```yaml
+name: queue-picker
+description: Picks one queue from a set and provides it as a single queue.
+version: 1.0.0
+
 dependencies:
   queues:
     resource_type: aws-sqs-queue@~2.0
@@ -136,7 +172,7 @@ params:
         dependency: queues
         options: to_entries
         value: .key
-        label: .value.arn
+        label: .value.name
 
 resources:
   queue:
@@ -146,14 +182,28 @@ resources:
 steps:
   - path: src
     provisioner: opentofu
-    resources:
-      queue:
-        template: .outputs.queue
+
+ui:
+  ui:order:
+    - queue
 ```
 
+Its `src/main.tf` reads the picked member from the map and produces it as the `queue` resource:
+
 ```hcl
-output "queue" {
-  value = var.queues[var.queue]
+terraform {
+  required_providers {
+    massdriver = {
+      source  = "massdriver-cloud/massdriver"
+      version = "~> 2.0"
+    }
+  }
+}
+
+resource "massdriver_resource" "queue" {
+  field    = "queue"
+  name     = "SQS ${var.queues[var.queue].name}"
+  resource = jsonencode(var.queues[var.queue])
 }
 ```
 
@@ -177,6 +227,8 @@ Massdriver cannot know which resource to keep, so it removes every connection in
 - When more than one link covers it, no link connects. A required dependency then has no resource, and unless an environment default fills it, Massdriver refuses the deployment with an error that names the links. Remove the extra links. The last one connects.
 - When one remote reference is left on the instance, the dependency uses it. When several are left, the dependency ignores them while it is `one`.
 - A release channel upgrade that removes connections this way does not deploy the instance by itself, also when a link connects again. The instance shows that its dependencies changed.
+
+To keep several sources and still give the consumer a single resource, link the sources into a [reducer bundle](#one-member-of-a-set-into-a-one-dependency) and link the reducer bundle into the consumer.
 
 ### Back to `many`
 
