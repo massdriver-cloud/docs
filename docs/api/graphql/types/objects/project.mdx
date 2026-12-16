@@ -68,6 +68,7 @@ type Project {
   description: String
   attributes: Map!
   effectiveAttributes: Map!
+  icon: Icon
   createdAt: DateTime!
   updatedAt: DateTime!
   deletable: Deletable!
@@ -110,6 +111,10 @@ this project — the project's own user attributes plus auto-injected `md-*` sys
 System attributes always present on a project:
 - `md-id` — the project's identifier
 - `md-project` — the project's identifier
+
+
+#### [<code style={{ fontWeight: 'normal' }}>Project.<b>icon</b></code>](#icon)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Icon</b></code>](/api/graphql/types/objects/icon.mdx) <Badge class="badge badge--secondary " text="object"/> \{#icon\} 
+The project's icon, or `null` if it has none. A cloned project starts without one.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Project.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/api/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#created-at\} 

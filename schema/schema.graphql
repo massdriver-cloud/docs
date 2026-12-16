@@ -2176,6 +2176,36 @@ type RootMutationType {
   ): ProjectPayload
 
   """
+  Upload or replace a project's icon.
+
+  Accepts PNG, JPEG, GIF, or WebP images up to 1 MB, sent as a multipart file upload. Use `removeProjectIcon` to
+  remove the icon without a replacement. Requires the `project:update` action.
+  """
+  setProjectIcon(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The identifier of the project."
+    id: ID!
+
+    "The image file to upload (PNG, JPEG, GIF, or WebP, max 1 MB)."
+    icon: Upload!
+  ): IconPayload
+
+  """
+  Remove a project's icon. The result is `null`, whether or not the project had an icon.
+
+  Requires the `project:update` action.
+  """
+  removeProjectIcon(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The identifier of the project."
+    id: ID!
+  ): IconPayload
+
+  """
   Create a new environment in a project.
 
   The `id` in the input becomes the environment's permanent identifier and cannot be
@@ -2314,6 +2344,36 @@ type RootMutationType {
     "The identifier of the environment default to remove."
     id: UUID!
   ): EnvironmentDefaultPayload
+
+  """
+  Upload or replace an environment's icon.
+
+  Accepts PNG, JPEG, GIF, or WebP images up to 1 MB, sent as a multipart file upload. Use `removeEnvironmentIcon` to
+  remove the icon without a replacement. Requires the `environment:update` action.
+  """
+  setEnvironmentIcon(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The identifier of the environment."
+    id: ID!
+
+    "The image file to upload (PNG, JPEG, GIF, or WebP, max 1 MB)."
+    icon: Upload!
+  ): IconPayload
+
+  """
+  Remove an environment's icon. The result is `null`, whether or not the environment had an icon.
+
+  Requires the `environment:update` action.
+  """
+  removeEnvironmentIcon(
+    "Your organization's unique identifier."
+    organizationId: ID!
+
+    "The identifier of the environment."
+    id: ID!
+  ): IconPayload
 
   """
   Add a component to a project's blueprint.
@@ -11027,6 +11087,38 @@ type ConnectionsPage {
   items: [Connection]
 }
 
+"An image that stands for a project or an environment in the UI."
+type Icon {
+  "Unique identifier for this icon. A replaced icon has a new one."
+  id: ID!
+
+  """
+  URL of the image, for use in an `<img>` tag. It works without credentials, so share it only with people who may
+  see the icon. A replaced icon has a new URL, and the old one stops working.
+  """
+  url: String!
+
+  "MIME type of the image: `image\/png`, `image\/jpeg`, `image\/gif`, or `image\/webp`."
+  contentType: String!
+
+  "File size in bytes. The maximum is 1,048,576 (1 MB)."
+  fileSize: Int!
+
+  "When this icon was uploaded (UTC)."
+  createdAt: DateTime!
+}
+
+type IconPayload {
+  "Indicates if the mutation completed successfully or not."
+  successful: Boolean!
+
+  "A list of failed validations. May be blank or null if mutation succeeded."
+  messages: [ValidationMessage]
+
+  "The object created\/updated\/deleted by the mutation. May be null if mutation failed."
+  result: Icon
+}
+
 "Fields available for sorting the environments list."
 enum EnvironmentsSortField {
   "Sort alphabetically by environment name (A-Z or Z-A)."
@@ -11184,6 +11276,9 @@ type Environment {
     "The group whose policies are evaluated."
     groupId: UUID!
   ): [String!]!
+
+  "The environment's icon, or `null` if it has none. A forked environment starts without one."
+  icon: Icon
 
   "When this environment was created (UTC)."
   createdAt: DateTime!
@@ -11599,6 +11694,9 @@ type Project {
   - `md-project` — the project's identifier
   """
   effectiveAttributes: Map!
+
+  "The project's icon, or `null` if it has none. A cloned project starts without one."
+  icon: Icon
 
   "When this project was created (UTC)."
   createdAt: DateTime!
