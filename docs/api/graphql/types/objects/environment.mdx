@@ -68,6 +68,7 @@ type Environment {
   groupAllowedActions(
     groupId: UUID!
   ): [String!]!
+  icon: Icon
   createdAt: DateTime!
   updatedAt: DateTime!
   project: Project
@@ -136,6 +137,10 @@ error when the group is not in this organization.
 Requires the `organization:manageGroups` action.
 ##### [<code style={{ fontWeight: 'normal' }}>Environment.groupAllowedActions.<b>groupId</b></code>](#environment-group-allowed-actions-group-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>UUID!</b></code>](/api/graphql/types/scalars/uuid.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#environment-group-allowed-actions-group-id\} 
 The group whose policies are evaluated.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>Environment.<b>icon</b></code>](#icon)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Icon</b></code>](/api/graphql/types/objects/icon.mdx) <Badge class="badge badge--secondary " text="object"/> \{#icon\} 
+The environment's icon, or `null` if it has none. A forked environment starts without one.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Environment.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/api/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#created-at\} 
