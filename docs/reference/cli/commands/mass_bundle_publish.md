@@ -10,24 +10,13 @@ Publish bundle to Massdriver's package manager
 
 ### Synopsis
 
-# Publish a bundle
+# Publish a Bundle
 
-Builds, lints, and publishes a bundle to your organization's catalog. The bundle's repository must already exist (see `mass bundle create`).
+Builds, lints, and publishes a bundle to your organization's catalog. Create its repository first with `mass bundle create`.
 
-## Usage
+An application that sets `app.runtime` is published merged with the newest matching runtime. See [Runtimes and Applications](https://docs.massdriver.cloud/bundle-development/runtimes-and-applications) and [Bundle Versioning](https://docs.massdriver.cloud/bundle-development/publishing/versioning).
 
-```bash
-mass bundle publish [path] [flags]
-```
-
-An application that sets `app.runtime` is merged with the newest matching runtime and published as a single bundle. The published `massdriver.yaml` pins `app.runtime` to the exact runtime version, for example `lambda@1.2.7`, and keeps your constraint as `app.runtime_constraint: ~1.2`. See [Runtimes and Applications](https://docs.massdriver.cloud/bundle-development/runtimes-and-applications).
-
-## Flags
-
-- `--bundle-directory, -b`: Path to a directory containing a `massdriver.yaml` file.
-- `--development, -d`: Publish as a development release (`<version>-dev.<timestamp>`).
-- `--fail-warnings, -f`: Fail on warnings from the linter.
-- `--skip-lint, -s`: Skip linting.
+Changing a dependency's `cardinality` between `one` and `many` changes the bundle's IaC and the connections of every instance that upgrades, so publish it as a new major version. Do not set `$md.copyable: true` on a `$md.enum` param that reads a `many` dependency: the copied resource ID does not exist in the target environment. See [Cardinality](https://docs.massdriver.cloud/bundle-development/dependencies-resources/cardinality).
 
 ## Examples
 

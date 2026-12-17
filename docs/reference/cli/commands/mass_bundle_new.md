@@ -10,92 +10,32 @@ Create a new bundle from a template
 
 ### Synopsis
 
-# Create a new bundle from a template
+# Create a New Bundle
 
-Use a local template to start building a new bundle. Templates are expected at a configured path with the structure `{templates_path}/{template}/massdriver.yaml`.
+Creates a bundle from a template. Run it with no flags to be prompted, or set `--name` and `--template-name` to skip the prompts.
 
-This command can run both in an interactive mode or using flags.
+With `--name` and `--runtime`, it writes an application that runs on a runtime instead of using a template. See [Runtimes and Applications](https://docs.massdriver.cloud/bundle-development/runtimes-and-applications).
 
-To get started in interactive mode run `mass bundle new` then follow the prompts.
+Templates come from `MASSDRIVER_TEMPLATES_PATH`, or `templates_path` in your profile. List them with `mass bundle template list`.
 
-[Massdriver documentation on building bundles](https://docs.massdriver.cloud/bundles/development)
+See [Bundle Templates](https://docs.massdriver.cloud/bundle-development/publishing/bundle-templates).
 
-## Configuration
-
-Templates path can be configured in two ways (in order of precedence):
-
-1. **Environment variable**: `MD_TEMPLATES_PATH`
-2. **Config file**: `~/.config/massdriver/config.yaml`
-
-### Config file example
-
-```yaml
-templates_path: /path/to/your/templates
-```
-
-## Template Directory Structure
-
-Templates should be organized as:
-
-```
-templates_path/
-  opentofu/
-    massdriver.yaml
-    src/
-      main.tf
-      ...
-  helm-chart/
-    massdriver.yaml
-    chart/
-      Chart.yaml
-      ...
-  bicep/
-    massdriver.yaml
-    ...
-```
-
-## Examples with Flags
-
-Create a new bundle using an existing OpenTofu module to populate params:
+## Examples
 
 ```shell
-mass bundle new -n foo -o massdriver -t opentofu-module -c network=massdriver/vpc -p /path/to/opentofu/dir
-```
+# Answer the prompts
+mass bundle new
 
-Create a new bundle using an existing Helm chart's values.yaml to populate params:
+# Populate params from an existing OpenTofu module
+mass bundle new -n foo -t opentofu-module -c network=massdriver/vpc \
+  -p ./path/to/module
 
-```shell
-mass bundle new -n foo -o massdriver -t helm-chart -c network=massdriver/vpc -p /path/to/helm/values.yaml
-```
+# Populate params from a Helm chart's values.yaml
+mass bundle new -n foo -t helm-chart -c network=massdriver/vpc \
+  -p ./chart/values.yaml
 
-## Skeleton massdriver.yaml Example
-
-```yaml
-schema: draft-07
-name: "{{ name }}"
-description: "{{ description }}"
-source_url: github.com/YOUR_ORG/{{ name }}
-type: bundle
-access: private
-
-steps:
-  - path: src
-    provisioner: opentofu
-
-params:
-  required: []
-  properties: {}
-
-connections:
-  required: []
-  properties: {}
-
-artifacts:
-  required: []
-  properties: {}
-
-ui:
-  ui:order: []
+# An application on a runtime
+mass bundle new -n billing-api --runtime lambda@~1.2 -c database=postgresql
 ```
 
 
@@ -112,6 +52,7 @@ mass bundle new [flags]
   -n, --name string               Name of the new bundle. Setting this along with --template-name will disable the interactive prompt.
   -o, --output-directory string   Directory to output the new bundle (default ".")
   -p, --params-directory string   Path with existing params to use - opentofu module directory or helm chart values.yaml
+      --runtime string            Create an application that runs on this runtime (e.g. lambda@~1.2). Setting this along with --name will disable the interactive prompt.
   -t, --template-name string      Name of the bundle template to use. Setting this along with --name will disable the interactive prompt.
 ```
 
