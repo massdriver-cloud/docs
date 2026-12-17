@@ -50,6 +50,7 @@ input CreateDeploymentInput {
   action: DeploymentAction!
   message: String
   params: Map!
+  version: VersionConstraint
 }
 ```
 
@@ -68,6 +69,10 @@ A short message describing the reason for this deployment
 
 #### [<code style={{ fontWeight: 'normal' }}>CreateDeploymentInput.<b>params</b></code>](#params)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Map!</b></code>](/api/graphql/types/scalars/map.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#params\} 
 Bundle configuration parameters. Validated against the bundle's params schema.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>CreateDeploymentInput.<b>version</b></code>](#version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>VersionConstraint</b></code>](/api/graphql/types/scalars/version-constraint.mdx) <Badge class="badge badge--secondary " text="scalar"/> \{#version\} 
+Deploy this bundle version without setting it on the instance. Accepts a pinned tag (`1.2.3`), a release channel (`latest`, `~1.2`), or a release channel with `+dev` to include pre-release builds (`latest+dev`, `~1.2+dev`). Omit it to deploy the instance's version. To change the version the instance deploys from now on, set it with `updateInstance` instead.
 
 
 

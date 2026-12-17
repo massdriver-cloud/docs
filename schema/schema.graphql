@@ -3721,6 +3721,11 @@ type RootMutationType {
   once execution begins. Poll the `deployment` query or use the `status` field
   to monitor progress.
 
+  The deployment runs the instance's version. Pass `version` to run a different
+  bundle version without setting it on the instance, for example to `PLAN` an
+  upgrade before committing to it. To change the version the instance deploys
+  from now on, call `updateInstance` first and deploy without `version`.
+
   ```graphql
   mutation {
     createDeployment(
@@ -9639,6 +9644,9 @@ input CreateDeploymentInput {
 
   "Bundle configuration parameters. Validated against the bundle's params schema."
   params: Map!
+
+  "Deploy this bundle version without setting it on the instance. Accepts a pinned tag (`1.2.3`), a release channel (`latest`, `~1.2`), or a release channel with `+dev` to include pre-release builds (`latest+dev`, `~1.2+dev`). Omit it to deploy the instance's version. To change the version the instance deploys from now on, set it with `updateInstance` instead."
+  version: VersionConstraint
 }
 
 "Propose a deployment for human review. The deployment is created in PROPOSED status and will not execute until it is approved via approveDeployment. Params are validated against the bundle's params schema and snapshotted into the proposal."

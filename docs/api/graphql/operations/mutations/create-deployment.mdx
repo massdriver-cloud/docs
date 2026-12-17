@@ -55,6 +55,11 @@ The returned deployment starts in `PENDING` status and transitions to `RUNNING`
 once execution begins. Poll the `deployment` query or use the `status` field
 to monitor progress.
 
+The deployment runs the instance's version. Pass `version` to run a different
+bundle version without setting it on the instance, for example to `PLAN` an
+upgrade before committing to it. To change the version the instance deploys
+from now on, call `updateInstance` first and deploy without `version`.
+
 ```graphql
 mutation {
   createDeployment(
