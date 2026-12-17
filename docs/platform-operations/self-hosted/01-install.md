@@ -134,6 +134,18 @@ Massdriver deletes a whole month of events at a time, after the last day of the 
 
 `MD_STASH_MAX_VALUE_BYTES` (default `65536`) limits the size of one [stash](/guides/stash) value. `MD_STASH_MAX_KEYS_PER_SCOPE` (default `1000`) limits the number of keys in one stash.
 
+**Query cost limit**
+
+Every API query has a cost. A query that asks for one thing costs little. A query that asks for lists inside lists costs the product of their sizes, so asking for 100 projects, each with 100 environments, each with its instances, costs thousands. Massdriver adds up the cost before it runs the query and refuses a query above the limit, with an error like `Operation Nested is too complex: complexity is 30100 and maximum is 10000`. This stops a single request from making the server and its database do an unreasonable amount of work.
+
+`MD_GRAPHQL_V2_MAX_COMPLEXITY` sets the limit. The default is `10000`, and the value must be `1` or more. The limit applies to the V2 API, which the web interface, the CLI and the MCP server use.
+
+- **Leave it at the default** unless you see the error above in normal use. Everyday screens and CLI commands cost far less than the limit.
+- **Raise it** if your own scripts or integrations ask for large nested lists and get refused. Prefer asking for smaller pages or fewer nested lists first, because a raised limit lets every client, including a mistaken one, put more load on your installation.
+- **Lower it** to protect a small installation. Do not go far below `1000`, or the web interface may begin to fail.
+
+Massdriver records the cost of each query and the limit on the request's trace, as `graphql.query.complexity` and `graphql.query.max_complexity`, including for queries that are refused. To pick a value, sort your traces by `graphql.query.complexity` and look at the highest costs your real clients send. Set the limit comfortably above them.
+
 **UI notice lifetime**
 
 When a project or environment is created, Massdriver shows a [notice](/guides/stash/well-known-keys#mdv1ui-ephemeral-notice) in the notification bell. `MD_UI_NOTICE_TTL_SECONDS` sets how many seconds a notice stays. The default is `600`.
