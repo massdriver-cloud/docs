@@ -62,6 +62,7 @@ subscription {
   deploymentLogs(organizationId: "my-org", deploymentId: "a1b2c3...") {
     timestamp
     message
+    step
   }
 }
 ```
@@ -93,4 +94,5 @@ The deployment's unique identifier.
 A single batch of deployment logs emitted by the provisioner.
 
 One `DeploymentLog` corresponds to one worker flush, which may contain
-multiple log lines joined by `\n` in the `message` field.
+multiple log lines joined by `\n` in the `message` field. Once a deployment's
+logs are compacted, each entry is instead one uninterrupted run of a step.

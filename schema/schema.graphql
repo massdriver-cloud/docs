@@ -2003,6 +2003,7 @@ type RootSubscriptionType {
     deploymentLogs(organizationId: "my-org", deploymentId: "a1b2c3...") {
       timestamp
       message
+      step
     }
   }
   ```
@@ -9947,7 +9948,8 @@ type Deployment {
 A single batch of deployment logs emitted by the provisioner.
 
 One `DeploymentLog` corresponds to one worker flush, which may contain
-multiple log lines joined by `\n` in the `message` field.
+multiple log lines joined by `\n` in the `message` field. Once a deployment's
+logs are compacted, each entry is instead one uninterrupted run of a step.
 """
 type DeploymentLog {
   "When the provisioner flushed this batch of logs (UTC)."
@@ -9955,6 +9957,9 @@ type DeploymentLog {
 
   "Raw log text. May span multiple lines separated by `\\n`."
   message: String!
+
+  "The provisioning step that wrote this batch, such as `init` or `src`. Use it to group and collapse logs by step. Empty for logs of a deployment that finished before step names were kept."
+  step: String!
 }
 
 type DeploymentsPage {
