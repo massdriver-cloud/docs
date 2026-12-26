@@ -45,13 +45,15 @@ export const Details = ({ dataOpen, dataClose, children, startOpen = false }) =>
 A single batch of deployment logs emitted by the provisioner.
 
 One `DeploymentLog` corresponds to one worker flush, which may contain
-multiple log lines joined by `\n` in the `message` field.
+multiple log lines joined by `\n` in the `message` field. Once a deployment's
+logs are compacted, each entry is instead one uninterrupted run of a step.
 
 
 ```graphql
 type DeploymentLog {
   timestamp: DateTime!
   message: String!
+  step: String!
 }
 ```
 
@@ -66,6 +68,10 @@ When the provisioner flushed this batch of logs (UTC).
 
 #### [<code style={{ fontWeight: 'normal' }}>DeploymentLog.<b>message</b></code>](#message)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#message\} 
 Raw log text. May span multiple lines separated by `\n`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeploymentLog.<b>step</b></code>](#step)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/api/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> \{#step\} 
+The provisioning step that wrote this batch, such as `init` or `src`. Use it to group and collapse logs by step. Empty for logs of a deployment that finished before step names were kept.
 
 
 
